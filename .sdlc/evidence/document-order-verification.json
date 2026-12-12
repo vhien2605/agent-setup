@@ -29,5 +29,12 @@
   ],
   "compatibility": "Only new default paths change. Existing accepted canonical project paths, IDs and approval history are not renamed or rewritten automatically.",
   "limitations": "Static/installation checks do not establish interactive end-to-end workflow success.",
-  "publication": {"outcome": "PENDING"}
+  "publication": {
+    "outcome": "BLOCKED",
+    "upload": "PASS",
+    "upload_exit_code": 0,
+    "public_registry_latest": "0.1.2",
+    "public_version_0.1.3": "NOT_AVAILABLE",
+    "required_action": "Maintainer approves @hienvm6/sdlc-kit@0.1.3 in npm Staged Packages with 2FA, then verifies exact public version and latest tag."
+  }
 }
