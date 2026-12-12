@@ -14,6 +14,7 @@ Các lệnh mới dùng namespace `/sdlc-*`; procedure nội bộ dùng `sdlc-co
 
 Thiết lập tự động có từ **`0.1.2`**; chỉ dùng npm sau khi phiên bản này được duyệt
 trên registry. Nếu đang chờ npm Staged Packages, có thể cài từ GitHub bên dưới.
+`0.1.2` đã upload và đang chờ duyệt; `latest` được kiểm tra hiện là `0.1.1`.
 
 **Cài một lần, tự thiết lập ngay** tại root repository code đang làm:
 

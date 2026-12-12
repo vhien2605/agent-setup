@@ -33,5 +33,12 @@
     "Requires Python 3.10+ for setup, plus PyYAML for validation.",
     "No interactive end-to-end workflow claimed; native clean-project discovery remains unverified."
   ],
-  "publication": {"outcome": "PENDING"}
+  "publication": {
+    "outcome": "BLOCKED",
+    "upload": "PASS",
+    "upload_exit_code": 0,
+    "public_registry_latest": "0.1.1",
+    "public_version_0.1.2": "NOT_AVAILABLE",
+    "required_action": "Maintainer approves @hienvm6/sdlc-kit@0.1.2 in npm Staged Packages with 2FA. Verify exact public version before claiming release."
+  }
 }
