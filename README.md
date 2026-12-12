@@ -12,24 +12,35 @@ Các lệnh mới dùng namespace `/sdlc-*`; procedure nội bộ dùng `sdlc-co
 
 ### Qua npm
 
-**Bản layout ẩn `0.1.1` đã upload và đang chờ duyệt npm Staged Packages.**
-Trong lúc chờ, `latest` vẫn là `0.1.0`; dùng cách cài qua GitHub bên dưới nếu cần
-layout mới ngay.
+Thiết lập tự động có từ **`0.1.2`**; chỉ dùng npm sau khi phiên bản này được duyệt
+trên registry. Nếu đang chờ npm Staged Packages, có thể cài từ GitHub bên dưới.
 
-Package: `@hienvm6/sdlc-kit`. Chạy tại root repository code đang làm:
+**Cài một lần, tự thiết lập ngay** tại root repository code đang làm:
 
 ```bash
-npx @hienvm6/sdlc-kit init
+npm install --save-dev @hienvm6/sdlc-kit@0.1.2
+```
+
+`postinstall` tạo `.sdlc-kit/` và các entry point native; không cần chạy `init`.
+Settings đã có sẽ được giữ nguyên, không tự upgrade hoặc ghi đè.
+
+**Không muốn thêm dependency vào dự án:** dùng một lệnh:
+
+```bash
+npx @hienvm6/sdlc-kit@0.1.2
 ```
 
 Hoặc chỉ định repository đích:
 
 ```bash
-npx @hienvm6/sdlc-kit init --project /path/to/my-app
+npx @hienvm6/sdlc-kit@0.1.2 --project /path/to/my-app
 ```
 
 Cần Node.js 18+ và Python 3.10+; validator cần thêm PyYAML trong môi trường Python
 đang sử dụng. Installer không tự cài dependency hay thay đổi cấu hình global.
+Npm install chỉ tự thiết lập khi lifecycle scripts được cho phép. Nếu dùng
+`--ignore-scripts` hoặc package manager chặn scripts, dùng lệnh `npx` phía trên.
+Global install không tự thiết lập project. `init` vẫn là alias tương thích cũ.
 
 ### Qua GitHub — không cần chờ npm
 
@@ -37,7 +48,7 @@ Clone framework ra ngoài repository code, rồi chạy installer:
 
 ```bash
 git clone https://github.com/vhien2605/agent-setup.git
-node agent-setup/.sdlc-kit/bin/sdlc-kit.mjs init --project /path/to/my-app
+node agent-setup/.sdlc-kit/bin/sdlc-kit.mjs --project /path/to/my-app
 ```
 
 Không cần copy thư mục thủ công. Mở lại project/session OpenCode hoặc Claude Code

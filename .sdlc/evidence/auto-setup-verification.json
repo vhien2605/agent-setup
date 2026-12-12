@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "package": "@hienvm6/sdlc-kit",
+  "version": "0.1.2",
+  "scope": "automatic-project-setup",
+  "checks": [
+    {"command": "npm test", "outcome": "PASS", "tests": 37},
+    {"command": "mypy", "outcome": "PASS", "source_files": 2},
+    {"command": "git diff --check", "outcome": "PASS"},
+    {
+      "check": "CLI with no arguments",
+      "outcome": "PASS",
+      "note": "Sets up current project without init. Legacy init remains supported."
+    },
+    {
+      "check": "npm install from actual packed tarball",
+      "outcome": "PASS",
+      "note": "Postinstall automatically creates settings and 37 native commands in a clean consuming project."
+    },
+    {
+      "check": "npm exec from tarball with no init and fresh cache",
+      "outcome": "PASS",
+      "note": "Installs settings in consuming working directory, not npm cache."
+    },
+    {
+      "check": "Postinstall authority boundaries",
+      "outcome": "PASS",
+      "note": "Global installation and exec/cache lifecycle do not configure a project. Existing settings remain unchanged; no automatic upgrades or overwrite."
+    }
+  ],
+  "limitations": [
+    "Automatic npm setup depends on lifecycle scripts being enabled; otherwise use npx.",
+    "Requires Python 3.10+ for setup, plus PyYAML for validation.",
+    "No interactive end-to-end workflow claimed; native clean-project discovery remains unverified."
+  ],
+  "publication": {"outcome": "PENDING"}
+}

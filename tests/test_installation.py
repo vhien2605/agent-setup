@@ -1,6 +1,7 @@
 """Installation must isolate framework resources from the working project."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -12,6 +13,83 @@ ROOT = Path(__file__).parents[1]
 
 
 class InstallationTests(unittest.TestCase):
+    def test_cli_without_init_sets_up_current_project(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run(
+                ["node", str(ROOT / ".sdlc-kit/bin/sdlc-kit.mjs")],
+                cwd=directory, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((Path(directory) / ".sdlc-kit/installation.json").is_file())
+
+    def test_npm_install_automatically_sets_up_project(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            packed = subprocess.run(
+                ["npm", "pack", "--json", "--pack-destination", str(root)],
+                cwd=ROOT, capture_output=True, text=True, check=True,
+            )
+            tarball = root / json.loads(packed.stdout)[0]["filename"]
+            project = root / "project"
+            project.mkdir()
+            (project / "package.json").write_text('{"name":"fixture","version":"1.0.0"}\n')
+            result = subprocess.run([
+                "npm", "install", "--save-dev", "--foreground-scripts",
+                "--no-audit", "--no-fund", str(tarball),
+            ], cwd=project, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue((project / ".sdlc-kit/installation.json").is_file())
+            self.assertEqual(len(list((project / ".opencode/commands").glob("*.md"))), 37)
+            self.assertFalse((project / "sdlc").exists())
+
+    def test_postinstall_does_not_configure_global_or_npx_cache(self):
+        for command, global_flag in (("install", "true"), ("exec", "false")):
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as directory:
+                result = subprocess.run([
+                    "node", str(ROOT / ".sdlc-kit/bin/postinstall.mjs"),
+                ], env={**os.environ, "INIT_CWD": directory,
+                        "npm_config_local_prefix": directory, "npm_command": command,
+                        "npm_config_global": global_flag},
+                    capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_postinstall_leaves_existing_settings_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            kit = Path(directory) / ".sdlc-kit"
+            kit.mkdir()
+            marker = kit / "user.txt"
+            marker.write_text("custom settings\n")
+            result = subprocess.run([
+                "node", str(ROOT / ".sdlc-kit/bin/postinstall.mjs"),
+            ], env={**os.environ, "INIT_CWD": directory,
+                    "npm_config_local_prefix": directory, "npm_command": "install",
+                    "npm_config_global": "false"},
+                capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(marker.read_text(), "custom settings\n")
+            self.assertEqual({p.name for p in Path(directory).iterdir()}, {".sdlc-kit"})
+
+    def test_npm_exec_from_tarball_sets_up_without_init(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            packed = subprocess.run(
+                ["npm", "pack", "--json", "--pack-destination", str(root)],
+                cwd=ROOT, capture_output=True, text=True, check=True,
+            )
+            tarball = root / json.loads(packed.stdout)[0]["filename"]
+            project = root / "project"
+            project.mkdir()
+            result = subprocess.run([
+                "npm", "exec", "--yes", "--cache", str(root / "cache"),
+                "--package", str(tarball), "--", "sdlc-kit",
+            ], cwd=project, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual({p.name for p in project.iterdir()}, {
+                ".sdlc-kit", ".claude", ".opencode",
+            })
+            self.assertFalse((root / "cache/.sdlc-kit").exists())
+
     def test_source_runtime_and_cli_live_only_in_hidden_directories(self):
         self.assertFalse((ROOT / "sdlc").exists())
         self.assertFalse((ROOT / "bin").exists())

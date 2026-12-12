@@ -1,6 +1,6 @@
 {
   "name": "@hienvm6/sdlc-kit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Project-local SDLC workflows for OpenCode and Claude Code",
   "license": "MIT",
   "repository": {
@@ -19,6 +19,7 @@
   },
   "files": [
     ".sdlc-kit/bin/sdlc-kit.mjs",
+    ".sdlc-kit/bin/postinstall.mjs",
     ".claude/skills/sdlc-*/SKILL.md",
     ".opencode/commands/sdlc-*.md",
     ".sdlc-kit/contracts/",
@@ -32,6 +33,7 @@
     "LICENSE"
   ],
   "scripts": {
+    "postinstall": "node .sdlc-kit/bin/postinstall.mjs",
     "test": "python3 -m unittest discover -s tests -q"
   }
 }
