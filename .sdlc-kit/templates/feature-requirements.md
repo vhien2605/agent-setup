@@ -8,7 +8,7 @@ traceability: []
 # Software requirements and detailed guarantees
 
 ## Purpose
-Feature `05-srs.md` defines testable requirements, not a duplicate BRD or ADR.
+Feature `03-srs.md` defines testable requirements, not a duplicate BRD or ADR.
 
 ## Functional requirements
 | ID | Observable behavior | Source PR/BR | Measurable criterion | Error/edge case |
@@ -26,7 +26,7 @@ Given–When–Then. Reference FR/NFR rather than redefining their IDs.
 
 ## Detailed design and interfaces
 Describe only requirement-specific data/ERD, sequence, interface and failure
-details not owned by `03-adr.md`; link that canonical decision/design home.
+details not owned by `04-adr.md`; link that canonical decision/design home.
 Conditional executable contracts/diagrams are added only when needed.
 
 ## Dependencies and ambiguities

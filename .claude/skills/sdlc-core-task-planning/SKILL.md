@@ -17,7 +17,7 @@ Load governance and [planning methods](../../../.sdlc-kit/references/planning.md
    integrate/verify task; it never makes a failed mandatory phase pass.
 4. Quiz granularity and dependencies through native questions, then write one
    canonical plan/task set in `07-impl-plan.md`, with epic grouping in
-   `04-epics.md`; hotfix uses analysis sections. External trackers only index it
+   `05-epics.md`; hotfix uses analysis sections. External trackers only index it
    when authorized.
 
 **Rules:** Durable tickets describe behavior/contracts; dated likely-file hints

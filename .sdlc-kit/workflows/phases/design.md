@@ -3,7 +3,7 @@
 Read `../README.md`, contract `design`, accepted SRS/architecture and
 architecture-design. Translate boundaries into concrete responsibilities, data
 models, state transitions, interactions, errors, concurrency and compatibility.
-Update LLD/ERD/sequence sections in `03-adr.md` or `05-srs.md` per the output map;
+Update LLD/ERD/sequence sections in `04-adr.md` or `03-srs.md` per the output map;
 hotfix uses `01-analysis.md`. Prefer inline diagrams; separate sources are
 conditional on actual need. Each diagram has purpose and text explanation.
 Load frontend/migration/interface procedures only for applicable changes.

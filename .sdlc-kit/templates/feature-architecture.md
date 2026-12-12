@@ -8,8 +8,8 @@ traceability: []
 # Architecture and detailed design
 
 ## Purpose
-Canonical feature decision/design home `03-adr.md`; detailed requirement-specific
-design may instead live in `05-srs.md` with links, never duplicated.
+Canonical feature decision/design home `04-adr.md`; detailed requirement-specific
+design may instead live in `03-srs.md` with links, never duplicated.
 
 ## Ubiquitous language
 Link shared glossary and state only affected context/ownership terminology.

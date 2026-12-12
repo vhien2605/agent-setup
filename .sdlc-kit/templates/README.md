@@ -26,10 +26,10 @@ Before saving a real draft:
 | constraints | `CONSTRAINTS.md` |
 | discovery | `docs/features/<scope>/01-discovery.md` |
 | feature-product | `02-prd.md`, including business/BRD sections |
-| feature-requirements | `05-srs.md` |
+| feature-requirements | `03-srs.md` |
 | domain | `GLOSSARY.md` or scoped domain model |
-| feature-architecture | `03-adr.md`, including LLD/ERD/sequence/interfaces |
-| epics | `04-epics.md`, outcome groups only |
+| feature-architecture | `04-adr.md`, including LLD/ERD/sequence/interfaces |
+| epics | `05-epics.md`, outcome groups only |
 | test-design | `06-testcases.md` |
 | feature-plan | `07-impl-plan.md`, including TASK/TDD/implementation evidence |
 | feature-review | `08-review.md`, including verification/traceability/specialists |

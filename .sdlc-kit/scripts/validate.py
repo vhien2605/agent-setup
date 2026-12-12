@@ -26,6 +26,13 @@ COMMANDS = {
     "setup", "spec", "plan", "build", "test", "review", "ship", "greenfield", "feature",
     "module", "enhance", "hotfix", "migrate", "architecture-change", "incident",
 }
+OUTPUT_FILENAMES = {
+    "feature": [
+        "01-discovery.md", "02-prd.md", "03-srs.md", "04-adr.md", "05-epics.md",
+        "06-testcases.md", "07-impl-plan.md", "08-review.md", "09-ship.md",
+    ],
+    "hotfix": ["01-analysis.md", "02-review.md", "03-ship.md"],
+}
 PLACEHOLDER = re.compile(r"\b(TODO|TBD|FIXME)\b|\{\{[^}]+\}\}|<insert[^>]*>", re.I)
 
 
@@ -393,6 +400,8 @@ def validate_framework(root: Path) -> Json:
             documents = outputs[kind]["markdown_files"]
             if len(documents) != count or len({doc["path"] for doc in documents}) != count:
                 raise ValueError(f"Invalid {kind} output count or duplicate path")
+            if [doc["path"] for doc in documents] != OUTPUT_FILENAMES[kind]:
+                raise ValueError(f"Invalid {kind} document order or filenames")
             for doc in documents:
                 if doc["contract"] not in contracts or any(p not in PHASES for p in doc["phases"]):
                     raise ValueError(f"Invalid output contract or phase: {doc['path']}")

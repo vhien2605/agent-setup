@@ -8,7 +8,7 @@ traceability: []
 # Epics
 
 ## Purpose
-Feature `04-epics.md` groups user outcomes without duplicating TASK definitions.
+Feature `05-epics.md` groups user outcomes without duplicating TASK definitions.
 
 ## Epics and outcomes
 | Epic label | User outcome | PR/US/FR references | Observable completion |

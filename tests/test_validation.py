@@ -313,6 +313,27 @@ class ArtifactContractTests(unittest.TestCase):
 
 
 class FrameworkDiscoveryTests(unittest.TestCase):
+    def test_feature_outputs_follow_spec_then_plan_order(self):
+        root = MODULE_PATH.parents[2]
+        output_map = json.loads((root / ".sdlc-kit/contracts/output-map.json").read_text())
+        self.assertEqual([doc["path"] for doc in output_map["feature"]["markdown_files"]], [
+            "01-discovery.md", "02-prd.md", "03-srs.md", "04-adr.md", "05-epics.md",
+            "06-testcases.md", "07-impl-plan.md", "08-review.md", "09-ship.md",
+        ])
+
+    def test_framework_rejects_output_documents_out_of_order(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for folder in (".claude", ".opencode/commands", ".sdlc-kit"):
+                shutil.copytree(MODULE_PATH.parents[2] / folder, root / folder)
+            path = root / ".sdlc-kit/contracts/output-map.json"
+            mapping = json.loads(path.read_text())
+            mapping["feature"]["markdown_files"].reverse()
+            path.write_text(json.dumps(mapping))
+            result = validator().validate_framework(root)
+            self.assertEqual(result["outcome"], "FAIL")
+            self.assertTrue(any(c["code"] == "invalid-catalog" for c in result["checks"]))
+
     def test_real_pack_catalog_and_adapters_are_complete(self):
         result = validator().validate_framework(MODULE_PATH.parents[2])
         self.assertEqual(result["outcome"], "PASS", result)

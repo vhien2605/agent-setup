@@ -5,9 +5,9 @@
     "markdown_files": [
       {"path":"01-discovery.md","contract":"discovery","template":".sdlc-kit/templates/discovery.md","phases":["discovery"]},
       {"path":"02-prd.md","contract":"feature-product","template":".sdlc-kit/templates/feature-product.md","phases":["business","product"]},
-      {"path":"03-adr.md","contract":"feature-architecture","template":".sdlc-kit/templates/feature-architecture.md","phases":["investigation","domain","architecture","design","interfaces"]},
-      {"path":"04-epics.md","contract":"epics","template":".sdlc-kit/templates/epics.md","phases":["planning"]},
-      {"path":"05-srs.md","contract":"feature-requirements","template":".sdlc-kit/templates/feature-requirements.md","phases":["requirements","design","interfaces"]},
+      {"path":"03-srs.md","contract":"feature-requirements","template":".sdlc-kit/templates/feature-requirements.md","phases":["requirements","design","interfaces"]},
+      {"path":"04-adr.md","contract":"feature-architecture","template":".sdlc-kit/templates/feature-architecture.md","phases":["investigation","domain","architecture","design","interfaces"]},
+      {"path":"05-epics.md","contract":"epics","template":".sdlc-kit/templates/epics.md","phases":["planning"]},
       {"path":"06-testcases.md","contract":"test-design","template":".sdlc-kit/templates/test-design.md","phases":["test-design"]},
       {"path":"07-impl-plan.md","contract":"feature-plan","template":".sdlc-kit/templates/feature-plan.md","phases":["planning","implementation","refactoring"]},
       {"path":"08-review.md","contract":"feature-review","template":".sdlc-kit/templates/feature-review.md","phases":["verification","code-review","security","performance","retrospective"]},

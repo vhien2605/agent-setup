@@ -5,7 +5,7 @@ and characterization tests. Load refactoring and verification; use architecture
 deepening only for approved candidates. Compare smallest useful change to doing
 nothing. Preserve observable behavior, error semantics, public interfaces and
 performance budgets unless a separately accepted requirement changes them.
-Use `.sdlc-kit/templates/refactoring.md` as section guidance in `03-adr.md`; keep
+Use `.sdlc-kit/templates/refactoring.md` as section guidance in `04-adr.md`; keep
 implementation/evidence in `07-impl-plan.md` and `.sdlc` state. Hotfix uses
 `01-analysis.md`; no standalone default refactoring report.
 

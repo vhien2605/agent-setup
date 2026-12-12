@@ -361,7 +361,7 @@
     },
     {
       "local_path": ".sdlc-kit/references/interfaces.md",
-      "local_sha256": "4ceeff3cb671e10b9516d9a5373c8d4bb4a88445ab403bd9606dae57c892bfe2",
+      "local_sha256": "d0ff9fbe3c4259398414a4272676e0e5e76ccddb236e9b72b1cfe34d8a1f3942",
       "sources": [
         {
           "repo": "addy",
@@ -675,7 +675,7 @@
     },
     {
       "path": ".claude/skills/sdlc-core-interface-design/SKILL.md",
-      "sha256": "20927996de2583ebc9c71764166056f0eab40c80e20bf0ca5577e16c0034eaf3"
+      "sha256": "2a71da348340c8117057f4774a549b73c07f1da04b22cd278955b1331008aaed"
     },
     {
       "path": ".claude/skills/sdlc-core-migration/SKILL.md",
@@ -711,7 +711,7 @@
     },
     {
       "path": ".claude/skills/sdlc-core-task-planning/SKILL.md",
-      "sha256": "040cf0f5e900abcdb1fdca3343bed0dce67a5c2764bf0f922d5bd6fa893b0b77"
+      "sha256": "6e9b64c1f7b157e2ef18f4bf717eaa1e387c104ee438badf5c0a6d990ca17e94"
     },
     {
       "path": ".claude/skills/sdlc-core-test-driven-development/SKILL.md",

@@ -10,7 +10,7 @@ Load governance and [contract engineering](../../../.sdlc-kit/references/interfa
 
 ## Procedure
 1. Identify caller-visible behavior and invariants before implementation.
-2. Draft protocol/data contract sections in canonical `03-adr.md`/`05-srs.md`;
+2. Draft protocol/data contract sections in canonical `04-adr.md`/`03-srs.md`;
    create editable OpenAPI/AsyncAPI assets only when genuinely needed.
    Define inputs, outputs, errors, authorization, validation, ordering and versions.
 3. Specify pagination/cursors, retries and idempotency ownership/expiry for
