@@ -12,10 +12,6 @@ Các lệnh mới dùng namespace `/sdlc-*`; procedure nội bộ dùng `sdlc-co
 
 ### Qua npm
 
-**Trạng thái phát hành:** `0.1.0` đã upload, đang chờ maintainer duyệt trong npm
-**Staged Packages** bằng 2FA. Chưa dùng được lệnh npm bên dưới cho đến khi duyệt;
-trong lúc chờ, dùng cách cài qua GitHub.
-
 Package: `@hienvm6/sdlc-kit`. Chạy tại root repository code đang làm:
 
 ```bash

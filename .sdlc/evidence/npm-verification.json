@@ -34,13 +34,20 @@
     }
   ],
   "publish": {
-    "outcome": "BLOCKED",
+    "outcome": "PASS",
     "upload": "PASS",
     "upload_exit_code": 0,
-    "public_release": "PENDING_STAGE_APPROVAL",
-    "public_registry_versions": ["0.0.0-stage"],
+    "public_release": "VERIFIED",
+    "public_registry_versions": ["0.1.0"],
+    "latest": "0.1.0",
     "requested_version": "0.1.0",
-    "required_action": "Maintainer reviews @hienvm6/sdlc-kit@0.1.0 in npm Staged Packages and approves with 2FA.",
+    "registry_install": {
+      "command": "npx --yes @hienvm6/sdlc-kit@0.1.0 init",
+      "outcome": "PASS",
+      "note": "Executed in a clean project with a fresh temporary npm cache. Installed only .sdlc-kit, .claude, .opencode; installed framework validator PASS (61 checks)."
+    },
+    "tarball": "https://registry.npmjs.org/@hienvm6/sdlc-kit/-/sdlc-kit-0.1.0.tgz",
+    "integrity": "sha512-0A2uqHeEkVIz62ejljrXu+u4pPlASEa8OrcLGCpXOMGXzlOJ8JvH8egKvbteQEAv0hcCV3hGmr6eW/rlfeu2eA==",
     "reference": "https://docs.npmjs.com/staged-publishing",
     "attempt": "npm publish tarball --access public --registry https://registry.npmjs.org/",
     "earlier_attempt": {
@@ -49,6 +56,6 @@
       "registry_reason": "Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages."
     },
     "authenticated_account": "hienvm6",
-    "note": "Credential was used only in transient memory/environment, not stored in project files or npm configuration. Upload accepted but exact public version not yet available; no public release success is claimed."
+    "note": "Credential was used only in transient memory/environment, not stored in project files or npm configuration. After user-reported approval, exact version and latest tag verified on the public registry and installed successfully via npx."
   }
 }
