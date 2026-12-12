@@ -1,21 +1,47 @@
-# Agent Setup — SDLC cho OpenCode và Claude Code
+# SDLC Workflow Kit
 
-Bộ skill/command native để đi từ yêu cầu đến thiết kế, code có kiểm thử, review và
-release readiness. Hai runtime dùng chung workflow và engineering procedures;
-không có CLI điều phối, server, scheduler hay installer riêng.
+Bộ workflow đưa thay đổi phần mềm từ lúc xác định nhu cầu đến thiết kế, triển khai,
+kiểm thử, review và chuẩn bị release. Có thể dùng lệnh riêng cho từng công việc
+hoặc chọn flow gộp theo loại dự án/thay đổi. OpenCode và Claude Code dùng chung
+quy trình, checkpoint và cấu trúc đầu ra.
 
 **Giữ nguyên** agent, skill Java/brainstorming và provider/permission hiện có.
 Các lệnh mới dùng namespace `/sdlc-*`; procedure nội bộ dùng `sdlc-core-*`.
 
-## Bắt đầu
+## Cài đặt từ GitHub
 
-Mở repository này bằng OpenCode hoặc Claude Code, rồi gọi:
+### Cài vào repository hiện có
 
-```text
-/sdlc-feature payment-retry standard
-/sdlc-hotfix null-order lightweight
-/sdlc-greenfield order-service comprehensive
-```
+1. Clone repository từ GitHub:
+
+   ```bash
+   git clone https://github.com/vhien2605/agent-setup.git
+   ```
+
+   Hoặc tải ZIP từ trang GitHub.
+2. Chép các thành phần sau vào root của repository cần dùng:
+   - `sdlc/`
+   - `.claude/skills/sdlc-*`
+   - `.opencode/commands/sdlc-*`
+   - `AGENTS.md` và `CLAUDE.md`
+3. Nếu repository đích đã có `AGENTS.md` hoặc `CLAUDE.md`, hãy gộp hướng dẫn SDLC
+   tương ứng vào file hiện có; không ghi đè nội dung của dự án.
+4. Mở repository đích bằng OpenCode hoặc Claude Code. Nếu runtime đang mở trong lúc
+   cài, tải lại project/session để nhận lệnh mới.
+5. Để chạy validator, cài `PyYAML` trong môi trường Python của project.
+
+Không cần cài server hay CLI điều phối. Giữ nguyên các agent, skill và cấu hình
+đã có trong repository đích.
+
+### Dùng trực tiếp repository này
+
+Clone repository từ GitHub rồi mở thư mục vừa clone bằng OpenCode hoặc Claude Code.
+Các lệnh SDLC hoạt động trong phạm vi project, không tự cài vào cấu hình global.
+
+## Cách gọi lệnh
+
+Chọn **một lệnh phù hợp** với việc cần làm; các ví dụ không phải danh sách lệnh cần
+chạy nối tiếp.
 
 Cú pháp chung:
 
@@ -30,6 +56,14 @@ Cú pháp chung:
 - `focus`: giới hạn trọng tâm, ví dụ `authorization` hoặc `TASK-003`.
 - Thiếu scope/quyết định quan trọng: agent hỏi bằng native question trước khi ghi.
   Thiếu tool hỏi hoặc chưa có phản hồi: BLOCKED, không tự chấp thuận.
+
+Ví dụ lựa chọn:
+
+| Việc cần làm | Lệnh gợi ý |
+|---|---|
+| Thêm tính năng vào sản phẩm hiện có | `/sdlc-feature payment-retry standard` |
+| Sửa lỗi khẩn cấp | `/sdlc-hotfix null-order lightweight` |
+| Khởi tạo dự án mới | `/sdlc-greenfield order-service comprehensive` |
 
 OpenCode đọc `.opencode/commands/sdlc-*.md` và các shared skill trong
 `.claude/skills/`; Claude Code dùng thin public skill trong `.claude/skills/sdlc-*`.
@@ -74,8 +108,7 @@ Executable API/schema contracts hoặc diagram source riêng **chỉ** thêm khi
 cần; mặc định ưu tiên section/diagram inline.
 
 Lệnh lẻ chỉ tạo/cập nhật file liên quan, không tạo ngay chín file trống. Cùng một
-document được cập nhật qua nhiều phase; mỗi phiên bản đổi cần duyệt lại. Tên/count
-theo VSAF; nội dung template được viết riêng, không sao chép template VSAF.
+document được cập nhật qua nhiều phase; mỗi phiên bản đổi cần duyệt lại.
 Mapping máy đọc: [`sdlc/contracts/output-map.json`](sdlc/contracts/output-map.json).
 
 ## Lệnh gộp lifecycle — 7 lệnh
@@ -169,7 +202,7 @@ Ví dụ lẻ và resume:
 
 Gọi lại cùng scope để resume: agent đọc `.sdlc/state/<scope>.json`, rehash artifacts
 và dependencies rồi chỉ skip phase hoàn thành còn hợp lệ. State hỏng, thiếu
-approval hoặc upstream đã đổi sẽ chặn/reopen phase liên quan; chat history không
+approval hoặc dependency đã đổi sẽ chặn/reopen phase liên quan; chat history không
 phải nguồn approval duy nhất.
 
 ## Checkpoint, evidence và giới hạn
@@ -214,7 +247,7 @@ filesystem write và không phải tamper-proof enforcement. Static validation k
 chứng minh một interactive run đã xảy ra. Commit/push/deploy/production containment,
 destructive cleanup và dependency install cần ủy quyền riêng.
 
-## Cấu trúc và nguồn
+## Nguồn tham khảo và tài liệu
 
 - [`sdlc/workflows/catalog.json`](sdlc/workflows/catalog.json): 22 atomic,
   7 lifecycle, 8 scenario; dùng chung 22 canonical phase contracts.
@@ -224,5 +257,7 @@ destructive cleanup và dependency install cần ủy quyền riêng.
 - [`sdlc/references/README.md`](sdlc/references/README.md) và
   [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md): upstream pinned source,
   license, reuse/adaptation và provenance.
+- Số lượng file đầu ra tham khảo quy ước VSAF; nội dung template được biên soạn
+  riêng cho bộ workflow này.
 - [`docs/framework-design/`](docs/framework-design/): thiết kế/evidence và addendum;
   trạng thái chấp thuận nằm ở approval record tương ứng, không suy ra từ tên file.
