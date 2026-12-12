@@ -120,7 +120,7 @@ checkpoint riêng. Trong bảng dưới, tên file trần là file feature phía
 dùng section tương ứng trong bộ ba file của nó.
 
 | Lệnh gộp | Ghép từ lệnh lẻ (atomic) | Flow | Output |
-|---|---|---|
+|---|---|---|---|
 | `/sdlc-setup` | `/sdlc-onboard` → `/sdlc-constraints` → `/sdlc-domain` | onboarding → constraints → domain baseline | Shared overview/context, constraints và glossary; không tạo thêm numbered feature doc |
 | `/sdlc-spec` | `/sdlc-discover` → `/sdlc-brd` → `/sdlc-prd` → `/sdlc-srs` | discovery → business → product → requirements | `01-discovery.md`, business/product trong `02-prd.md`, `05-srs.md` |
 | `/sdlc-plan` | `/sdlc-domain` → `/sdlc-architect` → `/sdlc-design` → `/sdlc-api-design` nếu cần → `/sdlc-test-design` → `/sdlc-tasks` | domain → architecture → design → interfaces nếu cần → test-design → planning | `03-adr.md`, chi tiết trong `05-srs.md`, `04-epics.md`, `06-testcases.md`, `07-impl-plan.md` |
