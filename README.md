@@ -8,35 +8,61 @@ quy trình, checkpoint và cấu trúc đầu ra.
 **Giữ nguyên** agent, skill Java/brainstorming và provider/permission hiện có.
 Các lệnh mới dùng namespace `/sdlc-*`; procedure nội bộ dùng `sdlc-core-*`.
 
-## Cài đặt từ GitHub
+## Cài đặt
 
-### Cài vào repository hiện có
+### Qua npm
 
-1. Clone repository từ GitHub:
+Package: `@hienvm6/sdlc-kit`. Sau khi package được publish lên npm, chạy tại root
+repository code đang làm:
 
-   ```bash
-   git clone https://github.com/vhien2605/agent-setup.git
-   ```
+```bash
+npx @hienvm6/sdlc-kit init
+```
 
-   Hoặc tải ZIP từ trang GitHub.
-2. Chép các thành phần sau vào root của repository cần dùng:
-   - `sdlc/`
-   - `.claude/skills/sdlc-*`
-   - `.opencode/commands/sdlc-*`
-   - `AGENTS.md` và `CLAUDE.md`
-3. Nếu repository đích đã có `AGENTS.md` hoặc `CLAUDE.md`, hãy gộp hướng dẫn SDLC
-   tương ứng vào file hiện có; không ghi đè nội dung của dự án.
-4. Mở repository đích bằng OpenCode hoặc Claude Code. Nếu runtime đang mở trong lúc
-   cài, tải lại project/session để nhận lệnh mới.
-5. Để chạy validator, cài `PyYAML` trong môi trường Python của project.
+Hoặc chỉ định repository đích:
 
-Không cần cài server hay CLI điều phối. Giữ nguyên các agent, skill và cấu hình
-đã có trong repository đích.
+```bash
+npx @hienvm6/sdlc-kit init --project /path/to/my-app
+```
 
-### Dùng trực tiếp repository này
+Cần Node.js 18+ và Python 3.10+; validator cần thêm PyYAML trong môi trường Python
+đang sử dụng. Installer không tự cài dependency hay thay đổi cấu hình global.
 
-Clone repository từ GitHub rồi mở thư mục vừa clone bằng OpenCode hoặc Claude Code.
-Các lệnh SDLC hoạt động trong phạm vi project, không tự cài vào cấu hình global.
+### Qua GitHub — không cần chờ npm
+
+Clone framework ra ngoài repository code, rồi chạy installer:
+
+```bash
+git clone https://github.com/vhien2605/agent-setup.git
+node agent-setup/bin/sdlc-kit.mjs init --project /path/to/my-app
+```
+
+Không cần copy thư mục thủ công. Mở lại project/session OpenCode hoặc Claude Code
+để runtime nhận các command mới.
+
+**Trạng thái bản đầu:** tarball npm và cài đặt/validator đã được kiểm thử; publish
+registry đang bị chặn bởi yêu cầu 2FA của npm. Chưa xác nhận discovery OpenCode
+trong project mới bằng probe API; flow tương tác end-to-end chưa được kiểm thử.
+Không xem kiểm tra cấu trúc PASS là bằng chứng agent đã chạy thành công toàn bộ flow.
+
+### Tách framework khỏi dự án thật
+
+```text
+my-app/
+├── src/                    # Code của dự án
+├── .sdlc-kit/              # Workflow, contracts, templates, references, validator
+├── .claude/skills/sdlc-*/   # Entry points mỏng
+└── .opencode/commands/     # Entry points mỏng
+```
+
+- Installer không tạo `docs/`, `sdlc/` hay `.sdlc/` tại root dự án.
+- Không chép tài liệu nghiên cứu/phát triển, tests, approvals hoặc evidence của
+  framework sang dự án hay vào npm package.
+- Không ghi đè `AGENTS.md`, `CLAUDE.md`, agent, skill hay cấu hình hiện có.
+- Nếu tên skill/command hoặc `.sdlc-kit/` đã tồn tại, installer dừng trước khi ghi.
+  Bản đầu chưa hỗ trợ update/uninstall tự động; không xóa bản cũ khi chưa kiểm tra.
+- `.sdlc/` và tài liệu dự án chỉ sinh khi thực sự chạy flow. Agent không được ghi
+  code hoặc output của dự án vào `.sdlc-kit/`.
 
 ## Cách gọi lệnh
 
@@ -65,8 +91,8 @@ Ví dụ lựa chọn:
 | Sửa lỗi khẩn cấp | `/sdlc-hotfix null-order lightweight` |
 | Khởi tạo dự án mới | `/sdlc-greenfield order-service comprehensive` |
 
-OpenCode đọc `.opencode/commands/sdlc-*.md` và các shared skill trong
-`.claude/skills/`; Claude Code dùng thin public skill trong `.claude/skills/sdlc-*`.
+OpenCode đọc `.opencode/commands/sdlc-*.md`; Claude Code đọc entry points trong
+`.claude/skills/sdlc-*`. Cả hai đọc procedure từ `.sdlc-kit/`.
 Nếu vừa thêm pack vào một runtime đang mở, mở lại project/session hoặc reload theo
 runtime để cập nhật discovery. Không cần chép skill ra cấu hình global.
 
@@ -241,12 +267,13 @@ thực tế; NOT_RUN không phải gate success.
 Validator chỉ đọc dữ liệu, không chạy command lấy từ metadata:
 
 ```bash
-python3 sdlc/scripts/validate.py --project . --framework
-python3 sdlc/scripts/validate.py --project . --state .sdlc/state/payment-retry.json
+python3 .sdlc-kit/scripts/validate.py --project . --framework
+python3 .sdlc-kit/scripts/validate.py --project . --state .sdlc/state/payment-retry.json
 ```
 
-Python/PyYAML và development checks: xem `pyproject.toml`, `requirements-dev.txt`
-và hướng dẫn validator/test của repository. Artifact contracts và runtime state:
+Trong repository phát triển framework, validator nằm tại `sdlc/scripts/validate.py`;
+development checks cấu hình tại `pyproject.toml` và `requirements-dev.txt`.
+Artifact contracts và runtime state:
 [`sdlc/contracts/README.md`](sdlc/contracts/README.md).
 
 Prompt + JSON không chứng minh danh tính người duyệt, không ngăn mọi arbitrary

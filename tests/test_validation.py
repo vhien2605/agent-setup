@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import shutil
 
 
 MODULE_PATH = Path(__file__).parents[1] / "sdlc/scripts/validate.py"
@@ -297,8 +298,56 @@ class ArtifactContractTests(unittest.TestCase):
         self.accept()
         self.assertEqual(self.validate()["outcome"], "PASS")
 
+    def test_structured_artifact_cannot_have_two_ids_for_one_physical_file(self):
+        contracts_path = self.root / "sdlc/contracts/artifacts.json"
+        contracts_path.write_text(json.dumps({"contracts": {"plain": {"format": "text"}}}))
+        self.path.write_text("A reviewed executable contract.\n")
+        self.state["artifacts"][0]["contract"] = "plain"
+        self.state["artifacts"].append({
+            **self.state["artifacts"][0], "id": "DOC-002", "path": "./brief.md",
+        })
+        hashes = {key: self.hashes()["DOC-001"] for key in ("DOC-001", "DOC-002")}
+        self.state["semantic_review"]["artifact_hashes"] = hashes
+        self.accept(hashes)
+        self.assert_code("invalid-input", "FAIL")
+
 
 class FrameworkDiscoveryTests(unittest.TestCase):
+    def test_real_pack_catalog_and_adapters_are_complete(self):
+        result = validator().validate_framework(MODULE_PATH.parents[2])
+        self.assertEqual(result["outcome"], "PASS", result)
+
+    def test_missing_command_adapter_or_phase_resource_fails_framework_gate(self):
+        for missing in (".opencode/commands/sdlc-setup.md",
+                        "sdlc/workflows/phases/onboarding.md",
+                        "sdlc/templates/feature-plan.md"):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                for folder in (".claude", ".opencode/commands", "sdlc"):
+                    shutil.copytree(MODULE_PATH.parents[2] / folder, root / folder)
+                (root / missing).unlink()
+                result = validator().validate_framework(root)
+                self.assertEqual(result["outcome"], "FAIL", result)
+                self.assertTrue(any(c["code"] == "invalid-catalog" for c in result["checks"]))
+
+    def test_readme_documents_every_public_command_and_has_valid_table_columns(self):
+        root = MODULE_PATH.parents[2]
+        readme = (root / "README.md").read_text()
+        catalog = json.loads((root / "sdlc/workflows/catalog.json").read_text())
+        for command in catalog["commands"]:
+            self.assertIn(f"`/{command['id']}`", readme)
+        lines = readme.splitlines()
+        for i, line in enumerate(lines[:-1]):
+            if line.startswith("|") and lines[i + 1].startswith("|"):
+                separator = lines[i + 1]
+                if all(c in "|:- " for c in separator):
+                    columns = line.count("|")
+                    self.assertEqual(columns, separator.count("|"), f"Line {i + 1}")
+                    for row in lines[i + 2:]:
+                        if not row.startswith("|"):
+                            break
+                        self.assertEqual(columns, row.count("|"), f"Table at line {i + 1}")
+
     def test_portable_skills_reject_mismatched_names_and_broken_resource_links(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

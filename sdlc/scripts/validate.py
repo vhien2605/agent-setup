@@ -343,7 +343,12 @@ def validate_project(root: Path, state: Any) -> Json:
         state_shape(state)
         contracts = json.loads((root / "sdlc/contracts/artifacts.json").read_text())["contracts"]
         hashes: Json = {}
+        paths: set[Path] = set()
         for artifact in state.get("artifacts", []):
+            path = contained(root, artifact["path"])
+            if path in paths:
+                raise ValueError(f"Multiple artifact IDs for the same file: {artifact['path']}")
+            paths.add(path)
             fingerprint = validate_artifact(root, artifact, contracts, checks)
             if fingerprint:
                 hashes[artifact["id"]] = fingerprint
@@ -359,6 +364,45 @@ def validate_project(root: Path, state: Any) -> Json:
 
 def validate_framework(root: Path) -> Json:
     checks: list[Json] = []
+    try:
+        commands = json.loads((root / "sdlc/workflows/catalog.json").read_text())["commands"]
+        phases = json.loads((root / "sdlc/contracts/phases.json").read_text())["phases"]
+        phase_ids = [phase["id"] for phase in phases]
+        command_ids = [command["id"] for command in commands]
+        if set(phase_ids) != PHASES or len(phase_ids) != len(PHASES):
+            raise ValueError("Catalog must define every canonical phase exactly once")
+        if set(command_ids) != {f"sdlc-{name}" for name in COMMANDS} or len(command_ids) != len(COMMANDS):
+            raise ValueError("Catalog must define every public command exactly once")
+        resources = ["sdlc/workflows/README.md", "sdlc/gates/phase-gate.md"]
+        for command in commands:
+            if not command["phases"] or any(phase not in PHASES for phase in command["phases"]):
+                raise ValueError(f"Unknown or empty phase list: {command['id']}")
+            resources.extend([
+                command["workflow"],
+                f".claude/skills/{command['id']}/SKILL.md",
+                f".opencode/commands/{command['id']}.md",
+            ])
+        for phase in phases:
+            resources.append(f"sdlc/workflows/phases/{phase['id']}.md")
+            resources.append(phase["checkpoint"])
+            resources.extend(f".claude/skills/{name}/SKILL.md"
+                             for name in phase["skills"] + phase.get("conditional_skills", []))
+        contracts = json.loads((root / "sdlc/contracts/artifacts.json").read_text())["contracts"]
+        outputs = json.loads((root / "sdlc/contracts/output-map.json").read_text())
+        for kind, count in (("feature", 9), ("hotfix", 3)):
+            documents = outputs[kind]["markdown_files"]
+            if len(documents) != count or len({doc["path"] for doc in documents}) != count:
+                raise ValueError(f"Invalid {kind} output count or duplicate path")
+            for doc in documents:
+                if doc["contract"] not in contracts or any(p not in PHASES for p in doc["phases"]):
+                    raise ValueError(f"Invalid output contract or phase: {doc['path']}")
+                resources.append(doc["template"])
+        for resource in resources:
+            if not contained(root, resource).is_file():
+                raise ValueError(f"Missing framework resource: {resource}")
+        check(checks, "structural", "catalog-checked", "37 commands, 22 phases and 9/3 output mappings")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        check(checks, "structural", "invalid-catalog", str(error), "FAIL")
     skills = sorted((root / ".claude/skills").glob("sdlc-*/SKILL.md"))
     if not skills:
         check(checks, "structural", "missing-skills", "No SDLC skills discovered", "FAIL")

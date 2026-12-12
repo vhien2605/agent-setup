@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-12",
+  "scope": "framework-validation-regressions",
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "outcome": "PASS",
+      "exit_code": 0,
+      "tests": 26,
+      "note": "Synthetic temporary fixtures test validator behavior; they are not actual human approvals."
+    },
+    {
+      "command": "/tmp/opencode/sdlc-framework-venv/bin/mypy",
+      "outcome": "PASS",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 sdlc/scripts/validate.py --framework --project .",
+      "outcome": "PASS",
+      "exit_code": 0,
+      "checks": 61
+    },
+    {
+      "tool": "skills-ref 0.1.1 / agentskills validate",
+      "outcome": "PASS",
+      "portable_core_and_governance": 22,
+      "native_base_metadata_projections": 37,
+      "note": "Projection removes only argument-hint and disable-model-invocation; raw native wrappers are not claimed to pass the strict portable schema."
+    },
+    {
+      "tool": "opencode api command.list and skill.list",
+      "outcome": "PASS",
+      "public_commands": 37,
+      "skills": 59,
+      "note": "Native discovery only, not end-to-end workflow execution."
+    },
+    {
+      "tool": "Claude Code CLI",
+      "discovery": "PASS",
+      "skills": 59,
+      "behavioral_execution": "BLOCKED",
+      "exit_code": 1,
+      "reason": "CLI login expired before model execution; user must run claude auth login."
+    },
+    {
+      "command": "git diff --check",
+      "outcome": "PASS",
+      "exit_code": 0
+    }
+  ],
+  "fixes": [
+    {
+      "issue": "Framework validation reported PASS with a missing OpenCode adapter, phase guide or aggregate template.",
+      "red_evidence": "New missing-adapter and missing-phase regression cases failed before the fix.",
+      "resolution": "Validate catalog completeness, referenced command/phase/skill/gate/template resources, artifact contracts and 9/3 output mappings."
+    },
+    {
+      "issue": "Structured artifacts could use multiple IDs for the same physical file.",
+      "red_evidence": "New duplicate-path text artifact fixture incorrectly returned PASS before the fix.",
+      "resolution": "Reject duplicate resolved paths before artifact validation."
+    }
+  ],
+  "additional_regressions": [
+    "Missing aggregate template fails the framework gate.",
+    "README lists every public command and every table has matching header, separator and row column counts."
+  ],
+  "limitations": [
+    "No complete interactive setup/feature/hotfix workflow has been executed in this verification run.",
+    "No native human acceptance was simulated or manufactured.",
+    "Static metadata checks cannot prove semantic quality or authenticate an approver."
+  ]
+}

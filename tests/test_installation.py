@@ -1,0 +1,140 @@
+"""Installation must isolate framework resources from the working project."""
+
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import tarfile
+import unittest
+
+
+ROOT = Path(__file__).parents[1]
+
+
+class InstallationTests(unittest.TestCase):
+    def install(self, project):
+        return subprocess.run(
+            ["node", str(ROOT / "bin/sdlc-kit.mjs"), "init", "--project", str(project)],
+            capture_output=True, text=True,
+        )
+
+    def test_install_preserves_project_and_installed_gate_passes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            for name in ("AGENTS.md", "CLAUDE.md", "app.py"):
+                (project / name).write_text("existing project content\n")
+            result = self.install(project)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual({p.name for p in project.iterdir()}, {
+                "AGENTS.md", "CLAUDE.md", "app.py", ".sdlc-kit", ".claude", ".opencode",
+            })
+            self.assertEqual((project / "AGENTS.md").read_text(), "existing project content\n")
+            self.assertEqual((project / "CLAUDE.md").read_text(), "existing project content\n")
+            skills = list((project / ".claude/skills").glob("*/SKILL.md"))
+            self.assertEqual(len(skills), 59)
+            self.assertTrue(all(len(p.read_text().splitlines()) < 20 for p in skills))
+            self.assertIn("$ARGUMENTS", (project / ".claude/skills/sdlc-setup/SKILL.md").read_text())
+            self.assertEqual(len(list((project / ".opencode/commands").glob("*.md"))), 37)
+            protocol = (project / ".sdlc-kit/workflows/README.md").read_text()
+            self.assertIn(".sdlc/state/<scope>.json", protocol)
+            self.assertIn(".sdlc-kit/scripts/validate.py", protocol)
+            for path in (project / ".sdlc-kit").rglob("*.md"):
+                self.assertNotIn("..sdlc-kit/", path.read_text(), str(path))
+            gate = subprocess.run([
+                "python3", str(project / ".sdlc-kit/scripts/validate.py"),
+                "--project", str(project), "--framework",
+            ], capture_output=True, text=True)
+            self.assertEqual(gate.returncode, 0, gate.stdout + gate.stderr)
+            self.assertEqual(json.loads(gate.stdout)["outcome"], "PASS")
+            # Project artifacts remain outside the kit; missing human approval
+            # must block, rather than fail due to an installed contract path.
+            contract = json.loads((project / ".sdlc-kit/contracts/artifacts.json").read_text())[
+                "contracts"]["context"]
+            artifact = project / "overview.md"
+            artifact.write_text(
+                "---\nid: CONTEXT-001\nscope: installation-test\nstatus: IN_REVIEW\ndependencies: []\n"
+                "traceability: []\n---\n" +
+                "\n".join(f"## {section}\nVerified fixture facts.\n"
+                          for section in contract["required_sections"])
+            )
+            state = project / "state.json"
+            state.write_text(json.dumps({
+                "schema_version": 1, "scope": "installation-test", "workflow": "setup",
+                "phase": "onboarding", "profile": "standard",
+                "artifacts": [{"id": "CONTEXT-001", "path": "overview.md",
+                               "contract": "context", "status": "IN_REVIEW",
+                               "dependencies": [], "traceability": []}],
+            }))
+            checked = subprocess.run([
+                "python3", str(project / ".sdlc-kit/scripts/validate.py"),
+                "--project", str(project), "--state", "state.json",
+            ], capture_output=True, text=True)
+            self.assertEqual(checked.returncode, 1)
+            result = json.loads(checked.stdout)
+            self.assertEqual(result["outcome"], "BLOCKED", result)
+            self.assertTrue(any(c["code"] == "missing-approval" for c in result["checks"]))
+
+    def test_existing_command_conflict_leaves_project_untouched(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            command = project / ".opencode/commands/sdlc-setup.md"
+            command.parent.mkdir(parents=True)
+            command.write_text("user command\n")
+            result = self.install(project)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse((project / ".sdlc-kit").exists())
+            self.assertEqual(command.read_text(), "user command\n")
+
+    def test_symlinked_native_directory_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
+            project = Path(directory)
+            (project / ".claude").symlink_to(outside, target_is_directory=True)
+            result = self.install(project)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse((project / ".sdlc-kit").exists())
+            self.assertEqual(list(Path(outside).iterdir()), [])
+
+    def test_repeat_install_is_refused_without_overwriting(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            self.assertEqual(self.install(project).returncode, 0)
+            marker = project / ".sdlc-kit/installation.json"
+            original = marker.read_bytes()
+            self.assertNotEqual(self.install(project).returncode, 0)
+            self.assertEqual(marker.read_bytes(), original)
+
+    def test_npm_tarball_excludes_development_artifacts_and_installs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            packed = subprocess.run(
+                ["npm", "pack", "--json", "--pack-destination", str(root)],
+                cwd=ROOT, capture_output=True, text=True,
+            )
+            self.assertEqual(packed.returncode, 0, packed.stderr)
+            metadata = json.loads(packed.stdout)[0]
+            paths = [file["path"] for file in metadata["files"]]
+            allowed = {"bin", ".claude", ".opencode", "sdlc"}
+            allowed_files = {"package.json", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"}
+            for path in paths:
+                self.assertTrue(path in allowed_files or path.split("/")[0] in allowed, path)
+                self.assertNotIn("__pycache__", path)
+                self.assertNotIn("framework-design", path)
+                self.assertNotIn(".sdlc/", path)
+            with tarfile.open(root / metadata["filename"]) as archive:
+                archive.extractall(root / "unpacked", filter="data")
+            project = root / "project"
+            project.mkdir()
+            result = subprocess.run([
+                "node", str(root / "unpacked/package/bin/sdlc-kit.mjs"),
+                "init", "--project", str(project),
+            ], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            gate = subprocess.run([
+                "python3", str(project / ".sdlc-kit/scripts/validate.py"),
+                "--project", str(project), "--framework",
+            ], capture_output=True, text=True)
+            self.assertEqual(gate.returncode, 0, gate.stdout + gate.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

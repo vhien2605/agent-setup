@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "package": "@hienvm6/sdlc-kit",
+  "version": "0.1.0",
+  "checks": [
+    {"command": "npm test", "outcome": "PASS", "tests": 31},
+    {"command": "mypy", "outcome": "PASS", "source_files": 2},
+    {"command": "git diff --check", "outcome": "PASS"},
+    {"command": "npm publish --dry-run --json", "outcome": "PASS"},
+    {
+      "check": "Install and validate from the actual npm tarball",
+      "outcome": "PASS",
+      "note": "Source-independent CLI installation; installed framework gate passes."
+    },
+    {
+      "check": "Package contents",
+      "outcome": "PASS",
+      "note": "Allowlisted runtime resources only, plus package README, metadata, CLI and licenses. No docs/, tests/, .sdlc/, project approvals/evidence, development configuration or legacy agents."
+    },
+    {
+      "check": "Project isolation",
+      "outcome": "PASS",
+      "note": "Only .sdlc-kit and native entry points installed. Existing project files remain unchanged. Conflicts, repeated installs and symlinked target parents rejected. .sdlc/state paths preserved during relocation. Project artifact gate uses installed contracts and blocks missing approval."
+    },
+    {
+      "check": "OpenCode discovery in a newly created isolated fixture",
+      "outcome": "BLOCKED",
+      "note": "API returned zero installed commands/skills. A control fixture containing only a minimal .opencode/commands/example.md also returned zero; cause not established. Existing framework project still discovers 37 commands/59 skills. Do not treat existing-project discovery as proof of clean-install discovery."
+    },
+    {
+      "check": "Interactive end-to-end workflow",
+      "outcome": "NOT_RUN",
+      "note": "No fabricated human approvals. Claude CLI previously blocked by expired authentication."
+    }
+  ],
+  "publish": {
+    "outcome": "BLOCKED",
+    "attempt": "npm publish tarball --access public --registry https://registry.npmjs.org/",
+    "exit_code": 1,
+    "registry_status": 403,
+    "registry_reason": "Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages.",
+    "authenticated_account": "hienvm6",
+    "note": "Credential was used only in transient memory/environment, not stored in project files or npm configuration. No successful publication is claimed."
+  }
+}

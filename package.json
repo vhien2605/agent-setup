@@ -1,0 +1,37 @@
+{
+  "name": "@hienvm6/sdlc-kit",
+  "version": "0.1.0",
+  "description": "Project-local SDLC workflows for OpenCode and Claude Code",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vhien2605/agent-setup.git"
+  },
+  "bin": {
+    "sdlc-kit": "bin/sdlc-kit.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "files": [
+    "bin/sdlc-kit.mjs",
+    ".claude/skills/sdlc-*/SKILL.md",
+    ".opencode/commands/sdlc-*.md",
+    "sdlc/contracts/",
+    "sdlc/gates/",
+    "sdlc/references/",
+    "sdlc/templates/",
+    "sdlc/workflows/",
+    "sdlc/scripts/install.py",
+    "sdlc/scripts/validate.py",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "python3 -m unittest discover -s tests -q"
+  }
+}
