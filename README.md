@@ -12,6 +12,10 @@ Các lệnh mới dùng namespace `/sdlc-*`; procedure nội bộ dùng `sdlc-co
 
 ### Qua npm
 
+**Bản layout ẩn `0.1.1` đã upload và đang chờ duyệt npm Staged Packages.**
+Trong lúc chờ, `latest` vẫn là `0.1.0`; dùng cách cài qua GitHub bên dưới nếu cần
+layout mới ngay.
+
 Package: `@hienvm6/sdlc-kit`. Chạy tại root repository code đang làm:
 
 ```bash

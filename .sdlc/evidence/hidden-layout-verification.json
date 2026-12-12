@@ -39,6 +39,11 @@
     "No interactive end-to-end workflow or simulated human acceptance."
   ],
   "publication": {
-    "outcome": "PENDING"
+    "outcome": "BLOCKED",
+    "upload": "PASS",
+    "upload_exit_code": 0,
+    "public_registry_latest": "0.1.0",
+    "public_version_0.1.1": "NOT_AVAILABLE",
+    "required_action": "Maintainer approves @hienvm6/sdlc-kit@0.1.1 in npm Staged Packages with 2FA. Verify exact version and latest tag before claiming public release."
   }
 }
