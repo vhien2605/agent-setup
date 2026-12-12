@@ -145,16 +145,21 @@ architecture checkpoint; plan phát hiện mâu thuẫn thì reopen SRS, không 
 
 ## Lệnh scenario — 8 lệnh
 
-| Lệnh | Trường hợp / flow | Profile | Output tương ứng |
-|---|---|---|---|
-| `/sdlc-greenfield` | setup → spec → plan → build → test → review → ship | comprehensive | 9 feature files + shared baseline thực sự cần cập nhật |
-| `/sdlc-feature` | baseline check → spec delta → plan delta → build/test/review/ship | standard | 9 feature files; baseline được link, không nhân đôi |
-| `/sdlc-module` | feature flow + module ownership/interface boundary | standard | 9 feature files; boundary/contract sections trong `03-adr.md`/`05-srs.md` |
-| `/sdlc-enhance` | impact → delta requirements/design → TC/TASK → build/test/review/ship | standard | Cập nhật 9-file feature set; không thêm impact report mặc định |
-| `/sdlc-hotfix` | investigation → minimal spec/TC/TASK → fix/regression/review → ship | lightweight | Đúng bộ 3 hotfix files |
-| `/sdlc-migrate` | impact/data → ADR/design → rehearsal/rollback plan → build/test/review/ship | standard | 9 feature files; migration/TDD trong `07-impl-plan.md`, rollback trong `09-ship.md` |
-| `/sdlc-architecture-change` | assessment → ADR/domain → affected requirements/design → build/test/review/ship | standard | 9 feature files; giữ ADR supersession/history |
-| `/sdlc-incident` | investigation → containment proposal → remediation plan → retrospective | lightweight | Các section analysis/plan/review trong bộ feature mặc định; không tạo incident report riêng, không tự containment/deploy |
+Cột **Ghép từ** cho biết lifecycle/atomic commands tương ứng với các phase trong
+scenario. Đây là bản đồ thành phần để dễ hiểu flow; khi gọi scenario, không cần tự
+chạy các lệnh thành phần. Scenario thực thi phase trực tiếp và vẫn có checkpoint
+riêng cho từng phase.
+
+| Lệnh | Ghép từ lifecycle/atomic commands | Trọng tâm bổ sung | Profile | Output tương ứng |
+|---|---|---|---|---|
+| `/sdlc-greenfield` | `/sdlc-setup` → `/sdlc-spec` → `/sdlc-plan` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Khởi tạo baseline dự án | comprehensive | 9 feature files + shared baseline thực sự cần cập nhật |
+| `/sdlc-feature` | `/sdlc-spec` → `/sdlc-plan` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Kiểm tra và liên kết baseline hiện có | standard | 9 feature files; baseline được link, không nhân đôi |
+| `/sdlc-module` | Feature flow: `/sdlc-spec` → `/sdlc-plan` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Làm rõ ownership module và interface boundary | standard | 9 feature files; boundary/contract sections trong `03-adr.md`/`05-srs.md` |
+| `/sdlc-enhance` | `/sdlc-debug` → `/sdlc-srs` + `/sdlc-design` → `/sdlc-test-design` → `/sdlc-tasks` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Delta requirements/design dựa trên impact | standard | Cập nhật 9-file feature set; không thêm impact report mặc định |
+| `/sdlc-hotfix` | `/sdlc-debug` → `/sdlc-srs` → `/sdlc-test-design` → `/sdlc-tasks` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Reproduction, root cause và regression tối thiểu | lightweight | Đúng bộ 3 hotfix files |
+| `/sdlc-migrate` | `/sdlc-debug` → `/sdlc-architect` → `/sdlc-design` → `/sdlc-test-design` → `/sdlc-tasks` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Rehearsal, compatibility và rollback | standard | 9 feature files; migration/TDD trong `07-impl-plan.md`, rollback trong `09-ship.md` |
+| `/sdlc-architecture-change` | `/sdlc-debug` → `/sdlc-architect` + `/sdlc-domain` + `/sdlc-srs` → `/sdlc-design` → `/sdlc-test-design` → `/sdlc-tasks` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Đánh giá ảnh hưởng và lưu lịch sử ADR | standard | 9 feature files; giữ ADR supersession/history |
+| `/sdlc-incident` | `/sdlc-debug` → `/sdlc-design` → `/sdlc-tasks` → `/sdlc-retro` | Điều tra, đề xuất containment và remediation; không tự thực thi containment | lightweight | Các section analysis/plan/review trong bộ feature mặc định; không tạo incident report riêng, không tự containment/deploy |
 
 Scenario gọi canonical phases trực tiếp. “Build” ở đây là TDD từng slice có
 checkpoint, “ship” là readiness trừ khi có ủy quyền deploy riêng.
