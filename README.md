@@ -113,19 +113,21 @@ Mapping máy đọc: [`sdlc/contracts/output-map.json`](sdlc/contracts/output-ma
 
 ## Lệnh gộp lifecycle — 7 lệnh
 
-Mỗi mũi tên là canonical phase và checkpoint riêng, **không** gọi slash lệnh khác.
-Trong bảng dưới, tên file trần là file feature phía trên; hotfix dùng section tương
-ứng trong bộ ba file của nó.
+Cột **Ghép từ lệnh lẻ** cho biết atomic commands tương ứng với các phase trong
+lifecycle. Đây là bản đồ thành phần để dễ hiểu flow; khi gọi lifecycle, không cần tự
+chạy các lệnh lẻ thành phần. Lifecycle thực thi phase trực tiếp, mỗi phase có
+checkpoint riêng. Trong bảng dưới, tên file trần là file feature phía trên; hotfix
+dùng section tương ứng trong bộ ba file của nó.
 
-| Lệnh | Flow | Output |
+| Lệnh gộp | Ghép từ lệnh lẻ (atomic) | Flow | Output |
 |---|---|---|
-| `/sdlc-setup` | onboarding → constraints → domain baseline | Shared overview/context, constraints và glossary; không tạo thêm numbered feature doc |
-| `/sdlc-spec` | discovery → business → product → requirements | `01-discovery.md`, business/product trong `02-prd.md`, `05-srs.md` |
-| `/sdlc-plan` | domain → architecture → design → interfaces nếu cần → test-design → planning | `03-adr.md`, chi tiết trong `05-srs.md`, `04-epics.md`, `06-testcases.md`, `07-impl-plan.md` |
-| `/sdlc-build` | implementation lặp theo vertical slice | Code/tests/migrations thực tế; TASK/TDD/evidence trong `07-impl-plan.md` |
-| `/sdlc-test` | Chỉ verification | Results/traceability trong `08-review.md`; không tự sửa code |
-| `/sdlc-review` | code-review → security → performance, độ sâu theo rủi ro | Các section trong `08-review.md`; checkpoint từng phase |
-| `/sdlc-ship` | completion → release readiness | Shared knowledge/context updates và `09-ship.md`; không tự deploy |
+| `/sdlc-setup` | `/sdlc-onboard` → `/sdlc-constraints` → `/sdlc-domain` | onboarding → constraints → domain baseline | Shared overview/context, constraints và glossary; không tạo thêm numbered feature doc |
+| `/sdlc-spec` | `/sdlc-discover` → `/sdlc-brd` → `/sdlc-prd` → `/sdlc-srs` | discovery → business → product → requirements | `01-discovery.md`, business/product trong `02-prd.md`, `05-srs.md` |
+| `/sdlc-plan` | `/sdlc-domain` → `/sdlc-architect` → `/sdlc-design` → `/sdlc-api-design` nếu cần → `/sdlc-test-design` → `/sdlc-tasks` | domain → architecture → design → interfaces nếu cần → test-design → planning | `03-adr.md`, chi tiết trong `05-srs.md`, `04-epics.md`, `06-testcases.md`, `07-impl-plan.md` |
+| `/sdlc-build` | `/sdlc-implement` lặp cho từng vertical slice | implementation lặp theo vertical slice | Code/tests/migrations thực tế; TASK/TDD/evidence trong `07-impl-plan.md` |
+| `/sdlc-test` | `/sdlc-verify` | Chỉ verification | Results/traceability trong `08-review.md`; không tự sửa code |
+| `/sdlc-review` | `/sdlc-code-review` → `/sdlc-security` → `/sdlc-performance` (theo rủi ro) | code-review → security → performance, độ sâu theo rủi ro | Các section trong `08-review.md`; checkpoint từng phase |
+| `/sdlc-ship` | `/sdlc-complete` → `/sdlc-release` | completion → release readiness | Shared knowledge/context updates và `09-ship.md`; không tự deploy |
 
 Ví dụ chạy từng stage:
 
