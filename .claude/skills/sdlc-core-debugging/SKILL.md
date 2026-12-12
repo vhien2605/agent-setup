@@ -6,7 +6,7 @@ description: Diagnose failures or regressions using a tight red-capable reproduc
 # Debugging
 
 **Inputs:** exact symptom, environment, logs, change history and probe authority.
-Load governance and [stop-line/tight-loop methods](../../../sdlc/references/debugging.md).
+Load governance and [stop-line/tight-loop methods](../../../.sdlc-kit/references/debugging.md).
 
 ## Procedure
 1. Stop unrelated feature work; preserve/redact evidence.

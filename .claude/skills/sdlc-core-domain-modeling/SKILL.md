@@ -6,7 +6,7 @@ description: Sharpen domain language, bounded contexts and consequential ADRs wh
 # Domain modeling
 
 **Inputs:** accepted scope, glossary/context map, code and existing ADR convention.
-Load governance and [domain/ADR practice](../../../sdlc/references/domain.md).
+Load governance and [domain/ADR practice](../../../.sdlc-kit/references/domain.md).
 
 ## Procedure
 1. Challenge overloaded terms against concrete scenarios and actual code.

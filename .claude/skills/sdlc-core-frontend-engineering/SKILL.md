@@ -6,7 +6,7 @@ description: Build scoped production UI with existing design-system fidelity, re
 # Frontend engineering
 
 **Inputs:** accepted UI behavior/design/NFRs, existing components/tokens and TC.
-Load governance and [reference-led UI practice](../../../sdlc/references/frontend.md).
+Load governance and [reference-led UI practice](../../../.sdlc-kit/references/frontend.md).
 
 ## Procedure
 1. Inspect existing patterns and supplied references; define hierarchy, primary

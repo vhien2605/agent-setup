@@ -33,7 +33,7 @@ Clone framework ra ngoài repository code, rồi chạy installer:
 
 ```bash
 git clone https://github.com/vhien2605/agent-setup.git
-node agent-setup/bin/sdlc-kit.mjs init --project /path/to/my-app
+node agent-setup/.sdlc-kit/bin/sdlc-kit.mjs init --project /path/to/my-app
 ```
 
 Không cần copy thư mục thủ công. Mở lại project/session OpenCode hoặc Claude Code
@@ -54,7 +54,8 @@ my-app/
 └── .opencode/commands/     # Entry points mỏng
 ```
 
-- Installer không tạo `docs/`, `sdlc/` hay `.sdlc/` tại root dự án.
+- Installer không tạo `docs/`, `sdlc/` hay `bin/` tại root dự án; không tạo state
+  `.sdlc/` trước khi chạy flow.
 - Không chép tài liệu nghiên cứu/phát triển, tests, approvals hoặc evidence của
   framework sang dự án hay vào npm package.
 - Không ghi đè `AGENTS.md`, `CLAUDE.md`, agent, skill hay cấu hình hiện có.
@@ -62,6 +63,14 @@ my-app/
   Bản đầu chưa hỗ trợ update/uninstall tự động; không xóa bản cũ khi chưa kiểm tra.
 - `.sdlc/` và tài liệu dự án chỉ sinh khi thực sự chạy flow. Agent không được ghi
   code hoặc output của dự án vào `.sdlc-kit/`.
+
+Cấu trúc runtime này dùng thống nhất trong repository framework và npm package:
+`.sdlc-kit/`, `.claude/`, `.opencode/`. Chỉ README, metadata package và giấy phép
+nằm ngoài các thư mục ẩn. Tài liệu phát triển framework không được đưa vào npm.
+
+Tên thư mục có dấu `.` không tự ngăn Git track. Nếu dự án muốn giữ tooling cục bộ,
+hãy chủ động cấu hình `.gitignore` theo chính sách của dự án; installer không tự
+ẩn thay đổi khỏi Git hoặc sửa `.gitignore` hiện có.
 
 ## Cách gọi lệnh
 
@@ -134,7 +143,7 @@ cần; mặc định ưu tiên section/diagram inline.
 
 Lệnh lẻ chỉ tạo/cập nhật file liên quan, không tạo ngay chín file trống. Cùng một
 document được cập nhật qua nhiều phase; mỗi phiên bản đổi cần duyệt lại.
-Mapping máy đọc: [`sdlc/contracts/output-map.json`](sdlc/contracts/output-map.json).
+Mapping máy đọc: [`.sdlc-kit/contracts/output-map.json`](.sdlc-kit/contracts/output-map.json).
 
 ## Lệnh gộp lifecycle — 7 lệnh
 
@@ -270,10 +279,10 @@ python3 .sdlc-kit/scripts/validate.py --project . --framework
 python3 .sdlc-kit/scripts/validate.py --project . --state .sdlc/state/payment-retry.json
 ```
 
-Trong repository phát triển framework, validator nằm tại `sdlc/scripts/validate.py`;
+Trong repository phát triển framework, validator nằm tại `.sdlc-kit/scripts/validate.py`;
 development checks cấu hình tại `pyproject.toml` và `requirements-dev.txt`.
 Artifact contracts và runtime state:
-[`sdlc/contracts/README.md`](sdlc/contracts/README.md).
+[`.sdlc-kit/contracts/README.md`](.sdlc-kit/contracts/README.md).
 
 Prompt + JSON không chứng minh danh tính người duyệt, không ngăn mọi arbitrary
 filesystem write và không phải tamper-proof enforcement. Static validation không
@@ -282,12 +291,12 @@ destructive cleanup và dependency install cần ủy quyền riêng.
 
 ## Nguồn tham khảo và tài liệu
 
-- [`sdlc/workflows/catalog.json`](sdlc/workflows/catalog.json): 22 atomic,
+- [`.sdlc-kit/workflows/catalog.json`](.sdlc-kit/workflows/catalog.json): 22 atomic,
   7 lifecycle, 8 scenario; dùng chung 22 canonical phase contracts.
-- [`sdlc/workflows/README.md`](sdlc/workflows/README.md): start/resume và phase protocol.
-- [`sdlc/templates/`](sdlc/templates/): template gốc, stable IDs, dependencies,
+- [`.sdlc-kit/workflows/README.md`](.sdlc-kit/workflows/README.md): start/resume và phase protocol.
+- [`.sdlc-kit/templates/`](.sdlc-kit/templates/): template gốc, stable IDs, dependencies,
   traceability, required sections và acceptance criteria.
-- [`sdlc/references/README.md`](sdlc/references/README.md) và
+- [`.sdlc-kit/references/README.md`](.sdlc-kit/references/README.md) và
   [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md): upstream pinned source,
   license, reuse/adaptation và provenance.
 - Số lượng file đầu ra tham khảo quy ước VSAF; nội dung template được biên soạn

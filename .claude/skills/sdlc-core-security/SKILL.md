@@ -6,7 +6,7 @@ description: Threat-model trust boundaries and verify security, privacy, supply-
 # Security
 
 **Inputs:** accepted scope/NFRs, data flows/assets, diff, dependencies and policy.
-Load governance and [threat-model procedure](../../../sdlc/references/security.md).
+Load governance and [threat-model procedure](../../../.sdlc-kit/references/security.md).
 
 ## Procedure
 1. Map trust boundaries and assets; apply STRIDE and write abuse cases beside use cases.

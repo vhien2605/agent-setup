@@ -12,9 +12,15 @@ ROOT = Path(__file__).parents[1]
 
 
 class InstallationTests(unittest.TestCase):
+    def test_source_runtime_and_cli_live_only_in_hidden_directories(self):
+        self.assertFalse((ROOT / "sdlc").exists())
+        self.assertFalse((ROOT / "bin").exists())
+        package = json.loads((ROOT / "package.json").read_text())
+        self.assertEqual(package["bin"]["sdlc-kit"], ".sdlc-kit/bin/sdlc-kit.mjs")
+
     def install(self, project):
         return subprocess.run(
-            ["node", str(ROOT / "bin/sdlc-kit.mjs"), "init", "--project", str(project)],
+            ["node", str(ROOT / ".sdlc-kit/bin/sdlc-kit.mjs"), "init", "--project", str(project)],
             capture_output=True, text=True,
         )
 
@@ -113,7 +119,7 @@ class InstallationTests(unittest.TestCase):
             self.assertEqual(packed.returncode, 0, packed.stderr)
             metadata = json.loads(packed.stdout)[0]
             paths = [file["path"] for file in metadata["files"]]
-            allowed = {"bin", ".claude", ".opencode", "sdlc"}
+            allowed = {".claude", ".opencode", ".sdlc-kit"}
             allowed_files = {"package.json", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"}
             for path in paths:
                 self.assertTrue(path in allowed_files or path.split("/")[0] in allowed, path)
@@ -125,7 +131,7 @@ class InstallationTests(unittest.TestCase):
             project = root / "project"
             project.mkdir()
             result = subprocess.run([
-                "node", str(root / "unpacked/package/bin/sdlc-kit.mjs"),
+                "node", str(root / "unpacked/package/.sdlc-kit/bin/sdlc-kit.mjs"),
                 "init", "--project", str(project),
             ], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)

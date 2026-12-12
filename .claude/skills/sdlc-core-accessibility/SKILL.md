@@ -6,7 +6,7 @@ description: Audit existing UI accessibility with automated and manual runtime e
 # Accessibility
 
 **Inputs:** accepted accessibility NFR/version, target UI/URL, test plan and tools.
-Load governance and [manual/browser checks](../../../sdlc/references/accessibility.md).
+Load governance and [manual/browser checks](../../../.sdlc-kit/references/accessibility.md).
 
 ## Procedure
 1. Route new UI construction to `sdlc-core-frontend-engineering`.

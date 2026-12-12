@@ -17,5 +17,5 @@
 - Keep operations project-local and within explicit authority. Deployment, pushes,
   commits, destructive cleanup and dependency installation need scoped authority;
   no automatic reset, global linking or unrelated-work removal.
-- Upstream reuse and deviations: [reference index](sdlc/references/README.md) and
+- Upstream reuse and deviations: [reference index](.sdlc-kit/references/README.md) and
   [third-party notices](THIRD_PARTY_NOTICES.md).

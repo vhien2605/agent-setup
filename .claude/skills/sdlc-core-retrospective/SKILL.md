@@ -6,7 +6,7 @@ description: Turn observed session or incident friction into prioritized navigat
 # Retrospective
 
 **Inputs:** actual session/incident evidence, accepted outcomes and existing checks.
-Load governance and [upstream friction assessment](../../../sdlc/references/retrospective.md).
+Load governance and [upstream friction assessment](../../../.sdlc-kit/references/retrospective.md).
 
 ## Procedure
 1. Read primary session evidence and distinguish outcomes from anecdotes.

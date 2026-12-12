@@ -6,7 +6,7 @@ description: Perform separately controlled behavior-preserving simplification or
 # Refactoring
 
 **Inputs:** approved behavior boundary/candidate, callers, constraints and tests.
-Load governance and [simplification/deepening](../../../sdlc/references/refactoring.md).
+Load governance and [simplification/deepening](../../../.sdlc-kit/references/refactoring.md).
 
 ## Procedure
 1. Understand why the current structure exists before touching it.

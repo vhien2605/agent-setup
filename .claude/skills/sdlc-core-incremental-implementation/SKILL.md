@@ -7,7 +7,7 @@ description: Implement one accepted independently verifiable vertical slice, pre
 
 **Inputs:** accepted TASK/TC/spec/design snapshots and scoped edit authority.
 Load governance, `sdlc-core-test-driven-development`, and
-[slice discipline](../../../sdlc/references/implementation.md).
+[slice discipline](../../../.sdlc-kit/references/implementation.md).
 
 ## Procedure
 1. Confirm one task and its accepted prerequisite hashes; inspect baseline status.

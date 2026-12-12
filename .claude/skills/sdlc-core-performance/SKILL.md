@@ -6,7 +6,7 @@ description: Profile performance regressions, compare matched baseline measureme
 # Performance
 
 **Inputs:** workload, accepted budget, environment, baseline and scoped experiment.
-Load governance and [measurement discipline](../../../sdlc/references/performance.md).
+Load governance and [measurement discipline](../../../.sdlc-kit/references/performance.md).
 
 ## Procedure
 1. Measure representative baseline and variance before proposing optimization.

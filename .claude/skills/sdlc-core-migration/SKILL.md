@@ -7,7 +7,7 @@ description: Plan safe deprecation and API/schema migrations through additive ex
 
 **Inputs:** affected consumers/data, accepted compatibility policy/design,
 backfill/rehearsal/rollback constraints and operational authority.
-Load governance and [expand-contract procedure](../../../sdlc/references/migration.md).
+Load governance and [expand-contract procedure](../../../.sdlc-kit/references/migration.md).
 
 ## Procedure
 1. Inventory dependencies/owners and announce replacement/deprecation policy.

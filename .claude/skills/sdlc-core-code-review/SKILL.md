@@ -7,7 +7,7 @@ description: Review a pinned change against separate Spec and Standards axes, in
 
 **Inputs:** resolvable fixed point, diff plus untracked files, accepted spec/ADRs,
 documented standards and tested-content evidence. Load governance and
-[review methods](../../../sdlc/references/review.md).
+[review methods](../../../.sdlc-kit/references/review.md).
 
 ## Procedure
 1. Resolve baseline and inspected head/worktree state; establish exact review scope.

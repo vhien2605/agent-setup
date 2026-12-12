@@ -6,7 +6,7 @@ description: Establish engineering floors, measured budgets, ratchets and negati
 # Quality constraints
 
 **Inputs:** accepted context, existing standards/checks, stakeholder budgets.
-Load governance and [constraint engineering](../../../sdlc/references/constraints.md).
+Load governance and [constraint engineering](../../../.sdlc-kit/references/constraints.md).
 
 ## Procedure
 1. Detect existing stack-native lint/type/test/security/budget mechanisms.

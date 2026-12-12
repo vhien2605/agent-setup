@@ -6,7 +6,7 @@ description: Design agreed behavioral test seams and implement one RED to minima
 # Test-driven development
 
 **Inputs:** accepted criteria/test design/TASK, agreed public seams, stack commands.
-Load governance and [upstream TDD guidance](../../../sdlc/references/testing.md).
+Load governance and [upstream TDD guidance](../../../.sdlc-kit/references/testing.md).
 
 ## Procedure
 1. In test design, propose existing highest-leverage public seams, what each

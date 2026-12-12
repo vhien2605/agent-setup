@@ -7,8 +7,8 @@ description: Reconcile accepted feature deltas into baseline requirements, APIs,
 
 **Inputs:** accepted delta/design/verification/review, canonical baseline docs,
 glossary/ADRs, API contracts and existing documentation convention.
-Load governance, [domain/ADR rules](../../../sdlc/references/domain.md) and
-[spec evolution](../../../sdlc/references/requirements.md).
+Load governance, [domain/ADR rules](../../../.sdlc-kit/references/domain.md) and
+[spec evolution](../../../.sdlc-kit/references/requirements.md).
 
 ## Procedure
 1. Build a change-to-document matrix covering behavior, contracts, operations,

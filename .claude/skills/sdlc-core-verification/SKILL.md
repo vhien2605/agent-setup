@@ -6,7 +6,7 @@ description: Design requirement-to-test evidence mappings or execute verificatio
 # Verification
 
 **Inputs:** accepted requirements/design/TC/tasks, actual implementation and commands.
-Load governance and [behavioral criteria](../../../sdlc/references/testing.md).
+Load governance and [behavioral criteria](../../../.sdlc-kit/references/testing.md).
 
 ## Procedure
 1. Design branch: map every in-scope criterion to public seam, TC, task, source

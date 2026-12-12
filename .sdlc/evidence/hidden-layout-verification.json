@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "package": "@hienvm6/sdlc-kit",
+  "version": "0.1.1",
+  "scope": "hidden-runtime-layout",
+  "layout": {
+    "runtime_roots": [".sdlc-kit", ".claude", ".opencode"],
+    "root_package_files": ["package.json", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"],
+    "note": "Development tests/docs remain in the framework repository only, excluded from npm and project installation. Project output and state locations are unchanged."
+  },
+  "checks": [
+    {"command": "npm test", "outcome": "PASS", "tests": 32},
+    {"command": "mypy", "outcome": "PASS", "source_files": 2},
+    {"command": "git diff --check", "outcome": "PASS"},
+    {
+      "command": "python3 .sdlc-kit/scripts/validate.py --project . --framework",
+      "outcome": "PASS",
+      "checks": 61
+    },
+    {
+      "command": "npm pack --json",
+      "outcome": "PASS",
+      "files": 225,
+      "note": "Every packaged directory at root starts with a dot; no bin/, sdlc/, docs/, tests/ or .sdlc/ payload."
+    },
+    {
+      "check": "Legacy runtime path audit",
+      "outcome": "PASS",
+      "note": "No old sdlc/ references in runtime resources, native skills or commands. Source runtime and CLI are hidden. Project .sdlc/state paths retained."
+    },
+    {
+      "check": "Actual tarball installation and installed validator",
+      "outcome": "PASS",
+      "note": "CLI executed from the extracted hidden package layout. Installed framework passes; project files remain unchanged; missing approval blocks project artifact gate."
+    }
+  ],
+  "limitations": [
+    "Native clean-project discovery remains unverified; see npm-verification.json.",
+    "No interactive end-to-end workflow or simulated human acceptance."
+  ],
+  "publication": {
+    "outcome": "PENDING"
+  }
+}

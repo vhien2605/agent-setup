@@ -7,12 +7,12 @@ description: Govern SDLC phases, native artifact acceptance, traceability, stale
 
 ## Context and inputs
 
-Read the selected canonical definition in `sdlc/workflows/`, its contracts,
+Read the selected canonical definition in `.sdlc-kit/workflows/`, its contracts,
 profile, scope, applicable project rules, and `.sdlc/state/<scope>.json`.
 Definitions supply the phase's concrete inputs, outputs and mandatory evidence.
 Missing scope/profile or a material decision requires a native question before
 drafting. Existing artifact homes take precedence; record one canonical home.
-Use [canonical packaging](../../../sdlc/references/governance-state.md): default
+Use [canonical packaging](../../../.sdlc-kit/references/governance-state.md): default
 feature output is nine Markdown files, hotfix output three. Producing phases
 may update sections of the same document; they do not each create a new file.
 For `/sdlc-*`, legacy `.opencode/AGENTS.md` output/sequencing conventions do not
@@ -24,11 +24,11 @@ definitions and provider configuration without modifying them.
 
 ## Procedure
 
-1. **Revalidate inputs.** Read [state and resume](../../../sdlc/references/governance-state.md).
+1. **Revalidate inputs.** Read [state and resume](../../../.sdlc-kit/references/governance-state.md).
    Resolve every dependency to a contained project file; rehash and check its
    current acceptance, including transitive dependencies. Malformed or stale
    prerequisites block production of a dependent accepted phase.
-2. **Resolve decisions.** Follow [native checkpoints](../../../sdlc/references/governance-checkpoints.md).
+2. **Resolve decisions.** Follow [native checkpoints](../../../.sdlc-kit/references/governance-checkpoints.md).
    Research facts yourself; ask humans for decisions. Use advertised OpenCode
    `question` or Claude Code `AskUserQuestion`, never an invented universal schema.
 3. **Execute one phase.** Load only its required/conditional `sdlc-core-*`
@@ -39,7 +39,7 @@ definitions and provider configuration without modifying them.
    section obligations without adding a self-dependency or dependency cycle.
 4. **Check separately.** Apply structural contracts, semantic review and required
    engineering evidence. Run the read-only gate:
-   `python3 sdlc/scripts/validate.py --project . --state .sdlc/state/<scope>.json`.
+   `python3 .sdlc-kit/scripts/validate.py --project . --state .sdlc/state/<scope>.json`.
    Before acceptance it may report missing approval; resolve every other failure
    before presenting a checkpoint. The executable neither asks nor writes approval.
 5. **Present and ask.** Show every path and SHA-256, dependency snapshot, meaningful
@@ -81,6 +81,6 @@ filesystem writes; invoked validators check data, not runtime-wide enforcement.
 
 ## References
 
-- [Native checkpoint operations](../../../sdlc/references/governance-checkpoints.md)
-- [State, traceability and resume](../../../sdlc/references/governance-state.md)
-- [Reuse boundaries and provenance](../../../sdlc/references/README.md)
+- [Native checkpoint operations](../../../.sdlc-kit/references/governance-checkpoints.md)
+- [State, traceability and resume](../../../.sdlc-kit/references/governance-state.md)
+- [Reuse boundaries and provenance](../../../.sdlc-kit/references/README.md)

@@ -7,7 +7,7 @@ description: Discover intent and decision frontiers, synthesize BRD/PRD/SRS requ
 
 **Inputs:** accepted context/business scope, stakeholder statements, existing
 baseline, relevant preliminary ADRs. Load governance and
-[requirements methods](../../../sdlc/references/requirements.md).
+[requirements methods](../../../.sdlc-kit/references/requirements.md).
 
 ## Procedure
 1. Choose discovery or synthesis. Discovery resolves real uncertainties;

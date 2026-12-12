@@ -1,7 +1,7 @@
 [tool.mypy]
 python_version = "3.14"
 strict = true
-files = ["sdlc/scripts"]
+files = [".sdlc-kit/scripts"]
 
 [tool.ruff]
 line-length = 100

@@ -7,7 +7,7 @@ description: Design deep modules, select public seams, assess architectural fric
 
 **Inputs:** accepted requirements or preliminary decision brief, constraints,
 domain vocabulary, code/ADRs and affected quality attributes. Load governance and
-[deep-module methods](../../../sdlc/references/architecture.md).
+[deep-module methods](../../../.sdlc-kit/references/architecture.md).
 
 ## Procedure
 1. Scope by user pain and recent hotspots; inspect real friction before proposing.

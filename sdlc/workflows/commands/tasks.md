@@ -1,7 +1,0 @@
-# /sdlc-tasks
-Purpose: decompose accepted design/TC into dependency-linked vertical slices.
-Arguments: `<scope-or-artifact-path> [profile] [focus]`; default standard.
-Execute `sdlc/workflows/README.md`, `sdlc/workflows/phases/planning.md` and
-contract `planning` in `sdlc/contracts/phases.json`. Validate/checkpoint the plan,
-TASK graph and per-task validation. Stop on fresh PASS/Accept; suggest implement.
-No tracker publication or autonomous scheduler is implied.

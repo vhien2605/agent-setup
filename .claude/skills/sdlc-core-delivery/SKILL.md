@@ -7,7 +7,7 @@ description: Assess release readiness or selectively design CI gates, observabil
 
 **Inputs:** accepted verification/review/completion, operational constraints and
 explicit branch/action scope. Load governance and only the matching section of
-[delivery methods](../../../sdlc/references/delivery.md).
+[delivery methods](../../../.sdlc-kit/references/delivery.md).
 
 ## Procedure
 1. **Readiness:** verify quality/security/performance/accessibility/docs, flags,

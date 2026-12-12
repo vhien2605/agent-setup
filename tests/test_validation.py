@@ -9,7 +9,7 @@ import unittest
 import shutil
 
 
-MODULE_PATH = Path(__file__).parents[1] / "sdlc/scripts/validate.py"
+MODULE_PATH = Path(__file__).parents[1] / ".sdlc-kit/scripts/validate.py"
 
 
 def validator():
@@ -24,7 +24,7 @@ class ArtifactContractTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
-        contracts = self.root / "sdlc/contracts"
+        contracts = self.root / ".sdlc-kit/contracts"
         contracts.mkdir(parents=True)
         (contracts / "artifacts.json").write_text(json.dumps({
             "schema_version": 1,
@@ -239,7 +239,7 @@ class ArtifactContractTests(unittest.TestCase):
         self.assertFalse((self.root / "not-authorized").exists())
 
     def test_conditional_api_artifact_can_be_validated_without_markdown_frontmatter(self):
-        contracts_path = self.root / "sdlc/contracts/artifacts.json"
+        contracts_path = self.root / ".sdlc-kit/contracts/artifacts.json"
         contracts = json.loads(contracts_path.read_text())
         contracts["contracts"]["api"] = {
             "format": "yaml", "required_keys": ["openapi", "info", "paths"],
@@ -299,7 +299,7 @@ class ArtifactContractTests(unittest.TestCase):
         self.assertEqual(self.validate()["outcome"], "PASS")
 
     def test_structured_artifact_cannot_have_two_ids_for_one_physical_file(self):
-        contracts_path = self.root / "sdlc/contracts/artifacts.json"
+        contracts_path = self.root / ".sdlc-kit/contracts/artifacts.json"
         contracts_path.write_text(json.dumps({"contracts": {"plain": {"format": "text"}}}))
         self.path.write_text("A reviewed executable contract.\n")
         self.state["artifacts"][0]["contract"] = "plain"
@@ -319,11 +319,11 @@ class FrameworkDiscoveryTests(unittest.TestCase):
 
     def test_missing_command_adapter_or_phase_resource_fails_framework_gate(self):
         for missing in (".opencode/commands/sdlc-setup.md",
-                        "sdlc/workflows/phases/onboarding.md",
-                        "sdlc/templates/feature-plan.md"):
+                        ".sdlc-kit/workflows/phases/onboarding.md",
+                        ".sdlc-kit/templates/feature-plan.md"):
             with self.subTest(missing=missing), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
-                for folder in (".claude", ".opencode/commands", "sdlc"):
+                for folder in (".claude", ".opencode/commands", ".sdlc-kit"):
                     shutil.copytree(MODULE_PATH.parents[2] / folder, root / folder)
                 (root / missing).unlink()
                 result = validator().validate_framework(root)
@@ -333,7 +333,7 @@ class FrameworkDiscoveryTests(unittest.TestCase):
     def test_readme_documents_every_public_command_and_has_valid_table_columns(self):
         root = MODULE_PATH.parents[2]
         readme = (root / "README.md").read_text()
-        catalog = json.loads((root / "sdlc/workflows/catalog.json").read_text())
+        catalog = json.loads((root / ".sdlc-kit/workflows/catalog.json").read_text())
         for command in catalog["commands"]:
             self.assertIn(f"`/{command['id']}`", readme)
         lines = readme.splitlines()
@@ -365,12 +365,12 @@ class FrameworkDiscoveryTests(unittest.TestCase):
     def test_framework_detects_changed_vendored_reference(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            references = root / "sdlc/references"
+            references = root / ".sdlc-kit/references"
             references.mkdir(parents=True)
             (references / "method.md").write_text("Locally modified engineering procedure\n")
             (references / "provenance.json").write_text(json.dumps({
                 "schema_version": 1, "repositories": {},
-                "assets": [{"local_path": "sdlc/references/method.md", "local_sha256": "0" * 64}],
+                "assets": [{"local_path": ".sdlc-kit/references/method.md", "local_sha256": "0" * 64}],
                 "wrapper_hashes": [],
             }))
             result = validator().validate_framework(root)

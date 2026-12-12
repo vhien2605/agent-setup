@@ -6,7 +6,7 @@ description: Plan dependency-linked tracer-bullet tasks with acceptance and veri
 # Task planning
 
 **Inputs:** accepted requirements/design/test cases, canonical task home and scope.
-Load governance and [planning methods](../../../sdlc/references/planning.md).
+Load governance and [planning methods](../../../.sdlc-kit/references/planning.md).
 
 ## Procedure
 1. Plan read-only against real repository evidence; protect incomplete plans.

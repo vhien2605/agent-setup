@@ -6,7 +6,7 @@ description: Establish brownfield or greenfield project context, exact stack ver
 # Project context
 
 **Inputs:** scoped repository, existing rules/specs/ADRs, manifests and lockfiles.
-Load `sdlc-governance` and the [context/source excerpts](../../../sdlc/references/context.md).
+Load `sdlc-governance` and the [context/source excerpts](../../../.sdlc-kit/references/context.md).
 
 ## Procedure
 1. Inspect before asking: stack versions, build/test commands, architecture,

@@ -6,7 +6,7 @@ description: Define compatible API, event and data contracts with boundary valid
 # Interface design
 
 **Inputs:** accepted scope/design, consumers, data model and compatibility policy.
-Load governance and [contract engineering](../../../sdlc/references/interfaces.md).
+Load governance and [contract engineering](../../../.sdlc-kit/references/interfaces.md).
 
 ## Procedure
 1. Identify caller-visible behavior and invariants before implementation.
