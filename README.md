@@ -12,8 +12,11 @@ Các lệnh mới dùng namespace `/sdlc-*`; procedure nội bộ dùng `sdlc-co
 
 ### Qua npm
 
-Package: `@hienvm6/sdlc-kit`. Sau khi package được publish lên npm, chạy tại root
-repository code đang làm:
+**Trạng thái phát hành:** `0.1.0` đã upload, đang chờ maintainer duyệt trong npm
+**Staged Packages** bằng 2FA. Chưa dùng được lệnh npm bên dưới cho đến khi duyệt;
+trong lúc chờ, dùng cách cài qua GitHub.
+
+Package: `@hienvm6/sdlc-kit`. Chạy tại root repository code đang làm:
 
 ```bash
 npx @hienvm6/sdlc-kit init
@@ -40,8 +43,8 @@ node agent-setup/bin/sdlc-kit.mjs init --project /path/to/my-app
 Không cần copy thư mục thủ công. Mở lại project/session OpenCode hoặc Claude Code
 để runtime nhận các command mới.
 
-**Trạng thái bản đầu:** tarball npm và cài đặt/validator đã được kiểm thử; publish
-registry đang bị chặn bởi yêu cầu 2FA của npm. Chưa xác nhận discovery OpenCode
+**Trạng thái kiểm thử:** tarball npm và cài đặt/validator đã được kiểm thử.
+Chưa xác nhận discovery OpenCode
 trong project mới bằng probe API; flow tương tác end-to-end chưa được kiểm thử.
 Không xem kiểm tra cấu trúc PASS là bằng chứng agent đã chạy thành công toàn bộ flow.
 
