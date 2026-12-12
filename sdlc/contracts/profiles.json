@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "lightweight": {
+      "artifact_strategy": "Concise sections within exact nine-file feature or three-file hotfix output map; no extra brief, evidence or verification document.",
+      "output_map": "sdlc/contracts/output-map.json",
+      "default_root": "docs/features/<scope>/",
+      "minimum_controls": ["Every producing phase has its own exact artifact-set checkpoint.", "Preserve traceability and real regression evidence.", "Use for low-risk reversible changes; raise depth for security, data or architecture risk."]
+    },
+    "standard": {
+      "artifact_strategy": "Exactly nine feature Markdown files in output-map.json; combine business/product, architecture/design, plan/implementation, verification/review and completion/ship sections; link baseline.",
+      "default_root": "docs/features/<scope>/",
+      "minimum_controls": ["Every phase gate and actual acceptance remains mandatory.", "Explicit applicable specialist checks and ADRs.", "Trace each in-scope FR/NFR to TC and implementation/results."]
+    },
+    "comprehensive": {
+      "artifact_strategy": "Same nine-file feature output map with deeper analysis and shared baseline updates; conditional contracts/diagrams only when needed, not extra default numbered documents.",
+      "default_root": "docs/features/<scope>/",
+      "minimum_controls": ["All standard controls.", "Cross-scope baseline dependency snapshots.", "Explicit trade-offs, threat/workload analysis and operational rollback readiness."]
+    }
+  },
+  "common_rules": ["Record profile before drafting.", "Existing canonical document conventions win.", "Combining files never combines away checkpoints.", "Conditional N/A needs rationale and reviewer.", "When one combined file changes, earlier approvals for its old bytes become stale: revalidate and reaccept affected phase snapshots before advancement."]
+}

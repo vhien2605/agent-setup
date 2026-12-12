@@ -1,1 +1,228 @@
-Workflow Agent
+# Agent Setup — SDLC cho OpenCode và Claude Code
+
+Bộ skill/command native để đi từ yêu cầu đến thiết kế, code có kiểm thử, review và
+release readiness. Hai runtime dùng chung workflow và engineering procedures;
+không có CLI điều phối, server, scheduler hay installer riêng.
+
+**Giữ nguyên** agent, skill Java/brainstorming và provider/permission hiện có.
+Các lệnh mới dùng namespace `/sdlc-*`; procedure nội bộ dùng `sdlc-core-*`.
+
+## Bắt đầu
+
+Mở repository này bằng OpenCode hoặc Claude Code, rồi gọi:
+
+```text
+/sdlc-feature payment-retry standard
+/sdlc-hotfix null-order lightweight
+/sdlc-greenfield order-service comprehensive
+```
+
+Cú pháp chung:
+
+```text
+/sdlc-<command> <scope-or-artifact-path> [profile] [focus]
+```
+
+- `scope`: slug ổn định, ví dụ `payment-retry`; hoặc đường dẫn artifact hiện có.
+- `profile`: `lightweight`, `standard`, `comprehensive`. Khác nhau về độ sâu, **không**
+  giảm số checkpoint hay bỏ quality gate. Mặc định standard; greenfield dùng
+  comprehensive, hotfix/incident dùng lightweight.
+- `focus`: giới hạn trọng tâm, ví dụ `authorization` hoặc `TASK-003`.
+- Thiếu scope/quyết định quan trọng: agent hỏi bằng native question trước khi ghi.
+  Thiếu tool hỏi hoặc chưa có phản hồi: BLOCKED, không tự chấp thuận.
+
+OpenCode đọc `.opencode/commands/sdlc-*.md` và các shared skill trong
+`.claude/skills/`; Claude Code dùng thin public skill trong `.claude/skills/sdlc-*`.
+Nếu vừa thêm pack vào một runtime đang mở, mở lại project/session hoặc reload theo
+runtime để cập nhật discovery. Không cần chép skill ra cấu hình global.
+
+21 engineering core skills + governance dùng portable Agent Skills metadata.
+37 public Claude entry points có thêm native `disable-model-invocation` và
+`argument-hint` để giữ user-only invocation; strict portable validator có thể từ
+chối các extension này. Native discovery và portable-core compliance là hai phép
+kiểm riêng; không tuyên bố toàn bộ 59 skill cùng đạt strict portable schema.
+
+## Output mặc định: đúng 9 file feature, 3 file hotfix
+
+Một lifecycle feature hoàn chỉnh dùng `docs/features/<scope>/`:
+
+| File | Nội dung canonical |
+|---|---|
+| `01-discovery.md` | Vấn đề, stakeholders, scope, non-goals, quyết định |
+| `02-prd.md` | Business/BRD sections, BR, mục tiêu; PRD, PR và US |
+| `03-adr.md` | Domain delta, kiến trúc/ADR, LLD, interface, ERD/sequence nếu cần |
+| `04-epics.md` | Nhóm outcome/epic và liên kết các slice; không nhân đôi TASK |
+| `05-srs.md` | FR/NFR/UC, tiêu chí chấp nhận; chi tiết thiết kế gắn requirement |
+| `06-testcases.md` | Test strategy, seams, TC và coverage |
+| `07-impl-plan.md` | TASK/dependencies, implementation, TDD RED/GREEN và evidence |
+| `08-review.md` | Verification report, traceability, Spec/Standards, security/performance |
+| `09-ship.md` | Completion/handoff, readiness, migration/deploy/rollback plan |
+
+Hotfix dùng `docs/hotfixes/<scope>/`:
+
+| File | Nội dung canonical |
+|---|---|
+| `01-analysis.md` | Reproduction/root cause, delta spec/design, TC, TASK, fix/TDD evidence |
+| `02-review.md` | Regression/verification, traceability và review chuyên môn |
+| `03-ship.md` | Completion/handoff, readiness và rollback |
+
+Không sinh mặc định `10-completion.md`, test-report riêng, `implementation.json`,
+`traceability.json`, BRD/LLD riêng hay report riêng cho từng reviewer.
+Completion cập nhật shared `KNOWLEDGE.md`, `GLOSSARY.md` và context nếu bị ảnh hưởng.
+Metadata state/approval/evidence lưu nhẹ trong `.sdlc/`, không thêm Markdown feature.
+Executable API/schema contracts hoặc diagram source riêng **chỉ** thêm khi thực sự
+cần; mặc định ưu tiên section/diagram inline.
+
+Lệnh lẻ chỉ tạo/cập nhật file liên quan, không tạo ngay chín file trống. Cùng một
+document được cập nhật qua nhiều phase; mỗi phiên bản đổi cần duyệt lại. Tên/count
+theo VSAF; nội dung template được viết riêng, không sao chép template VSAF.
+Mapping máy đọc: [`sdlc/contracts/output-map.json`](sdlc/contracts/output-map.json).
+
+## Lệnh gộp lifecycle — 7 lệnh
+
+Mỗi mũi tên là canonical phase và checkpoint riêng, **không** gọi slash lệnh khác.
+Trong bảng dưới, tên file trần là file feature phía trên; hotfix dùng section tương
+ứng trong bộ ba file của nó.
+
+| Lệnh | Flow | Output |
+|---|---|---|
+| `/sdlc-setup` | onboarding → constraints → domain baseline | Shared overview/context, constraints và glossary; không tạo thêm numbered feature doc |
+| `/sdlc-spec` | discovery → business → product → requirements | `01-discovery.md`, business/product trong `02-prd.md`, `05-srs.md` |
+| `/sdlc-plan` | domain → architecture → design → interfaces nếu cần → test-design → planning | `03-adr.md`, chi tiết trong `05-srs.md`, `04-epics.md`, `06-testcases.md`, `07-impl-plan.md` |
+| `/sdlc-build` | implementation lặp theo vertical slice | Code/tests/migrations thực tế; TASK/TDD/evidence trong `07-impl-plan.md` |
+| `/sdlc-test` | Chỉ verification | Results/traceability trong `08-review.md`; không tự sửa code |
+| `/sdlc-review` | code-review → security → performance, độ sâu theo rủi ro | Các section trong `08-review.md`; checkpoint từng phase |
+| `/sdlc-ship` | completion → release readiness | Shared knowledge/context updates và `09-ship.md`; không tự deploy |
+
+Ví dụ chạy từng stage:
+
+```text
+/sdlc-setup payment-retry standard
+/sdlc-spec payment-retry standard
+/sdlc-plan payment-retry standard
+/sdlc-build payment-retry standard TASK-001
+/sdlc-test payment-retry standard
+/sdlc-review payment-retry standard
+/sdlc-ship payment-retry standard
+```
+
+Nếu thiếu prerequisite đã được duyệt, agent dừng để bổ sung; thứ tự câu lệnh
+không thay thế validation. SRS phụ thuộc quyết định kiến trúc thì có preliminary
+architecture checkpoint; plan phát hiện mâu thuẫn thì reopen SRS, không ép waterfall.
+
+## Lệnh scenario — 8 lệnh
+
+| Lệnh | Trường hợp / flow | Profile | Output tương ứng |
+|---|---|---|---|
+| `/sdlc-greenfield` | setup → spec → plan → build → test → review → ship | comprehensive | 9 feature files + shared baseline thực sự cần cập nhật |
+| `/sdlc-feature` | baseline check → spec delta → plan delta → build/test/review/ship | standard | 9 feature files; baseline được link, không nhân đôi |
+| `/sdlc-module` | feature flow + module ownership/interface boundary | standard | 9 feature files; boundary/contract sections trong `03-adr.md`/`05-srs.md` |
+| `/sdlc-enhance` | impact → delta requirements/design → TC/TASK → build/test/review/ship | standard | Cập nhật 9-file feature set; không thêm impact report mặc định |
+| `/sdlc-hotfix` | investigation → minimal spec/TC/TASK → fix/regression/review → ship | lightweight | Đúng bộ 3 hotfix files |
+| `/sdlc-migrate` | impact/data → ADR/design → rehearsal/rollback plan → build/test/review/ship | standard | 9 feature files; migration/TDD trong `07-impl-plan.md`, rollback trong `09-ship.md` |
+| `/sdlc-architecture-change` | assessment → ADR/domain → affected requirements/design → build/test/review/ship | standard | 9 feature files; giữ ADR supersession/history |
+| `/sdlc-incident` | investigation → containment proposal → remediation plan → retrospective | lightweight | Các section analysis/plan/review trong bộ feature mặc định; không tạo incident report riêng, không tự containment/deploy |
+
+Scenario gọi canonical phases trực tiếp. “Build” ở đây là TDD từng slice có
+checkpoint, “ship” là readiness trừ khi có ủy quyền deploy riêng.
+Incident chỉ tạo/cập nhật tài liệu liên quan, không giả tạo code/release để đủ file.
+
+## Lệnh lẻ atomic — 22 lệnh
+
+Mỗi lệnh dừng sau phase của nó và chỉ gợi ý bước kế tiếp. Lệnh refactor có safety
+envelope riêng: checkpoint investigation/proposal/tests trước thay đổi, rồi
+verification/review sau thay đổi; tái dùng phase canonical thay vì chép procedure.
+
+| Lệnh | Trách nhiệm | Output/file hoặc section |
+|---|---|---|
+| `/sdlc-onboard` | Hiểu repo, stack, evidence và unknowns | Existing shared overview/context |
+| `/sdlc-constraints` | Constraints, standards, quality floor | Existing constraints/policy và evidence `.sdlc` |
+| `/sdlc-discover` | Problem, scope, stakeholders | `01-discovery.md` |
+| `/sdlc-brd` | Mục tiêu đo được, BR/business rules | Business sections trong `02-prd.md` |
+| `/sdlc-prd` | Product requirements, PR/US | Product sections trong `02-prd.md` |
+| `/sdlc-srs` | FR/NFR/UC và measurable criteria | `05-srs.md` |
+| `/sdlc-domain` | Language, invariants, bounded contexts | Shared `GLOSSARY.md`, domain delta trong `03-adr.md` |
+| `/sdlc-architect` | Architecture, alternatives, ADR | `03-adr.md` |
+| `/sdlc-design` | LLD, data, interactions, failure modes | Sections trong `03-adr.md` hoặc `05-srs.md` |
+| `/sdlc-api-design` | API/event/module guarantees | Interface sections `03-adr.md`/`05-srs.md`; executable contracts chỉ khi cần |
+| `/sdlc-test-design` | Strategy, seams, TC/coverage | `06-testcases.md` |
+| `/sdlc-tasks` | Vertical slices, TASK, dependencies | `04-epics.md` + `07-impl-plan.md` |
+| `/sdlc-implement` | Một slice RED → minimal GREEN | Code/tests thực tế + evidence trong `07-impl-plan.md` |
+| `/sdlc-verify` | Chạy test/build/typecheck và traceability | Verification/traceability trong `08-review.md` |
+| `/sdlc-code-review` | Fixed diff, Spec/Standards riêng | Sections trong `08-review.md` |
+| `/sdlc-security` | Threats, findings, remediation evidence | Security section trong `08-review.md` |
+| `/sdlc-performance` | Workload, baseline, measurements | Performance section trong `08-review.md` |
+| `/sdlc-debug` | Repro, hypotheses, root cause/confidence | Analysis sections trong `03-adr.md` hoặc hotfix `01-analysis.md` |
+| `/sdlc-refactor` | Approved seam, behavior-preserving change | `03-adr.md`, TC/plan/review sections và code/tests liên quan |
+| `/sdlc-complete` | Đồng bộ docs/domain/knowledge | Shared knowledge/glossary/context + completion section `09-ship.md` |
+| `/sdlc-release` | Readiness, deployment/rollback plan | `09-ship.md`; không có deploy authorization ngầm |
+| `/sdlc-retro` | Lessons, owner và follow-up measure | Retrospective sections trong `08-review.md` |
+
+Ví dụ lẻ và resume:
+
+```text
+/sdlc-srs docs/features/payment-retry/05-srs.md standard errors
+/sdlc-test-design payment-retry standard
+/sdlc-implement payment-retry standard TASK-002
+/sdlc-feature payment-retry standard
+```
+
+Gọi lại cùng scope để resume: agent đọc `.sdlc/state/<scope>.json`, rehash artifacts
+và dependencies rồi chỉ skip phase hoàn thành còn hợp lệ. State hỏng, thiếu
+approval hoặc upstream đã đổi sẽ chặn/reopen phase liên quan; chat history không
+phải nguồn approval duy nhất.
+
+## Checkpoint, evidence và giới hạn
+
+Sau **mỗi phase**, agent trình bày paths/hashes, summary, decisions, assumptions,
+risks và kết quả structural/semantic/evidence, rồi hỏi bằng native question.
+Chọn Accept / Reject / Revise / Pause; Review là đọc/giải thích trước khi hỏi lại,
+không ép runtime nhận năm lựa chọn nếu tool chỉ hỗ trợ bốn:
+
+- **Accept:** rehash rồi ghi actual response cho đúng artifact set/dependency
+  snapshot; chỉ tiến khi gate PASS. Accept không override test FAIL.
+- **Reject:** giữ draft/history, chặn dependents; hỏi reconsider/regenerate/stop.
+- **Revise:** lấy feedback, sửa, validate và xin duyệt phiên bản mới.
+- **Review:** đọc artifact theo yêu cầu rồi hỏi lại; không phải approval.
+- **Pause/tool failure/cancel/không trả lời:** giữ state, không tự Accept.
+
+Một file được nhiều phase cập nhật vẫn có một stable artifact ID. Không tạo
+self-dependency hoặc alias/cycle giữa các phiên bản; lưu hash cũ trong approval
+history, revalidate kết luận bị ảnh hưởng rồi xin duyệt bytes hiện tại. Acceptance
+effective lấy từ state; không sửa YAML thành ACCEPTED sau khi đã hash.
+Approval ghi canonical `phase`; state `phase_artifacts` phân biệt output hiện tại
+với prerequisite. File không đổi nhưng sang phase mới vẫn cần checkpoint mới.
+
+Engineering policy: public behavioral seams, independent expected values và
+**RED → minimal GREEN** từng vertical slice; refactoring là activity review/refactor
+riêng có chạy lại tests. Không suy diễn PASS từ code. Ghi command/log/exit/hash
+thực tế; NOT_RUN không phải gate success.
+
+Validator chỉ đọc dữ liệu, không chạy command lấy từ metadata:
+
+```bash
+python3 sdlc/scripts/validate.py --project . --framework
+python3 sdlc/scripts/validate.py --project . --state .sdlc/state/payment-retry.json
+```
+
+Python/PyYAML và development checks: xem `pyproject.toml`, `requirements-dev.txt`
+và hướng dẫn validator/test của repository. Artifact contracts và runtime state:
+[`sdlc/contracts/README.md`](sdlc/contracts/README.md).
+
+Prompt + JSON không chứng minh danh tính người duyệt, không ngăn mọi arbitrary
+filesystem write và không phải tamper-proof enforcement. Static validation không
+chứng minh một interactive run đã xảy ra. Commit/push/deploy/production containment,
+destructive cleanup và dependency install cần ủy quyền riêng.
+
+## Cấu trúc và nguồn
+
+- [`sdlc/workflows/catalog.json`](sdlc/workflows/catalog.json): 22 atomic,
+  7 lifecycle, 8 scenario; dùng chung 22 canonical phase contracts.
+- [`sdlc/workflows/README.md`](sdlc/workflows/README.md): start/resume và phase protocol.
+- [`sdlc/templates/`](sdlc/templates/): template gốc, stable IDs, dependencies,
+  traceability, required sections và acceptance criteria.
+- [`sdlc/references/README.md`](sdlc/references/README.md) và
+  [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md): upstream pinned source,
+  license, reuse/adaptation và provenance.
+- [`docs/framework-design/`](docs/framework-design/): thiết kế/evidence và addendum;
+  trạng thái chấp thuận nằm ở approval record tương ứng, không suy ra từ tên file.

@@ -1,0 +1,332 @@
+"""Public validator seams approved in docs/framework-design/validation-plan.md."""
+
+import importlib.util
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+
+MODULE_PATH = Path(__file__).parents[1] / "sdlc/scripts/validate.py"
+
+
+def validator():
+    spec = importlib.util.spec_from_file_location("sdlc_validate", MODULE_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class ArtifactContractTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        contracts = self.root / "sdlc/contracts"
+        contracts.mkdir(parents=True)
+        (contracts / "artifacts.json").write_text(json.dumps({
+            "schema_version": 1,
+            "contracts": {"brief": {"required_sections": ["Problem", "Acceptance criteria"],
+                                    "required_metadata": ["id", "status", "dependencies",
+                                                          "traceability"],
+                                    "requires_acceptance_criteria": True}}
+        }))
+        self.path = self.root / "brief.md"
+        self.path.write_text(
+            "---\nid: DOC-001\nstatus: IN_REVIEW\ndependencies: []\ntraceability: []\n---\n"
+            "# Change brief\n## Problem\nA real user need.\n"
+            "## Acceptance criteria\n- A user can complete the agreed action.\n"
+        )
+        self.state = {
+            "schema_version": 1, "scope": "example", "workflow": "feature",
+            "phase": "discovery", "profile": "lightweight",
+            "artifacts": [{"id": "DOC-001", "path": "brief.md", "contract": "brief",
+                           "status": "IN_REVIEW", "dependencies": [], "traceability": []}],
+            "approvals": [], "required_evidence": [], "evidence": [],
+            "requirements": [], "test_cases": [], "tasks": [], "results": [],
+            "semantic_review": {"status": "PASS", "artifact_hashes": self.hashes(),
+                                "notes": "Problem and criteria reviewed."},
+        }
+
+    def hashes(self):
+        return {"DOC-001": hashlib.sha256(self.path.read_bytes()).hexdigest()}
+
+    def accept(self, fingerprints=None, dependencies=None):
+        self.state["approvals"].append({
+            "decision": "Accept", "artifacts": fingerprints or self.hashes(),
+            "dependencies": dependencies or {},
+            "phase": self.state["phase"],
+            "timestamp": "2026-12-12T00:00:00Z", "source": "question",
+            "response_ref": "synthetic test fixture, never a human approval",
+        })
+
+    def validate(self):
+        return validator().validate_project(self.root, self.state)
+
+    def assert_code(self, code, outcome=None):
+        result = self.validate()
+        self.assertTrue(any(c["code"] == code for c in result["checks"]), result)
+        if outcome:
+            self.assertEqual(result["outcome"], outcome, result)
+
+    def test_missing_artifact_fails_structure(self):
+        self.state["artifacts"][0]["path"] = "missing.md"
+        self.assert_code("missing-artifact", "FAIL")
+
+    def test_missing_required_section_and_placeholder_fail(self):
+        self.path.write_text(
+            "---\nid: DOC-001\nstatus: DRAFT\ndependencies: []\ntraceability: []\n---\n"
+            "## Problem\nTODO\n"
+        )
+        self.assert_code("missing-section", "FAIL")
+
+    def test_complete_draft_without_approval_is_blocked(self):
+        self.assert_code("missing-approval", "BLOCKED")
+
+    def test_only_explicit_fresh_acceptance_passes(self):
+        self.state["approvals"] = [{
+            "decision": "Reject", "artifacts": self.hashes(), "dependencies": {},
+            "phase": "discovery",
+            "timestamp": "2026-12-12T00:00:00Z", "source": "question",
+            "response_ref": "synthetic test fixture",
+        }]
+        self.assert_code("not-accepted", "BLOCKED")
+        self.state["approvals"][0]["decision"] = "Accept"
+        self.assertEqual(self.validate()["outcome"], "PASS")
+        self.path.write_text(self.path.read_text() + "\nAn edited scope.\n")
+        self.assert_code("stale-approval", "BLOCKED")
+
+    def test_resume_rejects_malformed_empty_or_ambiguous_state(self):
+        for value in ({}, {"schema_version": 99}, [],
+                      {**self.state, "artifacts": []},
+                      {**self.state, "artifacts": self.state["artifacts"] * 2}):
+            with self.subTest(value=value):
+                result = validator().validate_project(self.root, value)
+                self.assertEqual(result["outcome"], "FAIL", result)
+
+    def test_dependency_changes_invalidate_downstream_even_after_upstream_reacceptance(self):
+        self.accept()
+        downstream = self.root / "design.md"
+        downstream.write_text(self.path.read_text().replace("DOC-001", "DOC-002").replace(
+            "dependencies: []", "dependencies: [DOC-001]"))
+        self.state["artifacts"].append({
+            "id": "DOC-002", "path": "design.md", "contract": "brief",
+            "status": "IN_REVIEW", "dependencies": ["DOC-001"], "traceability": [],
+        })
+        design_hash = {"DOC-002": hashlib.sha256(downstream.read_bytes()).hexdigest()}
+        self.accept(design_hash, self.hashes())
+        self.state["semantic_review"]["artifact_hashes"].update(design_hash)
+        self.assertEqual(self.validate()["outcome"], "PASS")
+        self.path.write_text(self.path.read_text() + "\nChanged requirement.\n")
+        self.accept()
+        self.state["semantic_review"]["artifact_hashes"].update(self.hashes())
+        self.assert_code("stale-dependency", "BLOCKED")
+
+    def test_acceptance_cannot_override_failed_semantic_review_or_missing_tests(self):
+        self.accept()
+        self.state["semantic_review"]["status"] = "FAIL"
+        self.assert_code("semantic-review", "FAIL")
+        self.state["semantic_review"]["status"] = "PASS"
+        self.state["required_evidence"] = ["tests"]
+        self.assert_code("missing-evidence", "BLOCKED")
+        log = self.root / "test.log"
+        log.write_text("one test passed\n")
+        self.state["evidence"] = [{
+            "kind": "tests", "command": "python3 -m unittest", "exit_code": 0,
+            "output_path": "test.log", "artifact_hashes": self.hashes(),
+        }]
+        self.assertEqual(self.validate()["outcome"], "PASS")
+        self.state["evidence"][0]["exit_code"] = 1
+        self.assert_code("failed-evidence", "FAIL")
+
+    def test_requirement_needs_criteria_and_traceable_test_task_code_result(self):
+        self.accept()
+        self.state["requirements"] = [{
+            "id": "FR-001", "acceptance_criteria": [], "tests": [], "tasks": [],
+            "sources": [], "results": [],
+        }]
+        self.assert_code("missing-criteria", "FAIL")
+        source = self.root / "example.py"
+        source.write_text("def behavior(): return True\n")
+        test = self.root / "test_example.py"
+        test.write_text("from example import behavior\nassert behavior() is True\n")
+        log = self.root / "test.log"
+        log.write_text("passed\n")
+        self.state.update(
+            phase="verification",
+            requirements=[{"id": "FR-001", "acceptance_criteria": ["Returns true"],
+                           "tests": ["TC-001"], "tasks": ["TASK-001"],
+                           "sources": ["example.py"], "results": ["RESULT-001"]}],
+            tasks=[{"id": "TASK-001"}],
+            test_cases=[{"id": "TC-001", "path": "test_example.py", "result_id": "RESULT-001"}],
+            results=[{"id": "RESULT-001", "status": "PASS", "evidence": 0}],
+            required_evidence=["tests"],
+            evidence=[{"kind": "tests", "command": "python3 test_example.py", "exit_code": 0,
+                       "output_path": "test.log", "artifact_hashes": self.hashes(),
+                       "source_hashes": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                                         for p in (source, test)}}],
+        )
+        self.accept()
+        self.assertEqual(self.validate()["outcome"], "PASS")
+        self.state["requirements"][0]["tests"] = ["TC-404"]
+        self.assert_code("broken-traceability", "FAIL")
+
+    def test_evidence_becomes_stale_when_declared_source_or_test_changes(self):
+        self.accept()
+        source = self.root / "source.py"
+        source.write_text("answer = 42\n")
+        log = self.root / "test.log"
+        log.write_text("passed\n")
+        self.state["requirements"] = [{
+            "id": "FR-001", "acceptance_criteria": ["Answer is 42"], "tests": [],
+            "tasks": [], "sources": ["source.py"], "results": [],
+        }]
+        self.state["required_evidence"] = ["tests"]
+        self.state["evidence"] = [{
+            "kind": "tests", "command": "python3 -m unittest", "exit_code": 0,
+            "output_path": "test.log", "artifact_hashes": self.hashes(),
+            "source_hashes": {"source.py": hashlib.sha256(source.read_bytes()).hexdigest()},
+        }]
+        self.assertEqual(self.validate()["outcome"], "PASS")
+        source.write_text("answer = 43\n")
+        self.assert_code("stale-source-evidence", "BLOCKED")
+
+    def test_paths_cannot_escape_and_malformed_yaml_never_crashes(self):
+        for value in ("../outside.md", "/etc/passwd"):
+            with self.subTest(value=value):
+                self.state["artifacts"][0]["path"] = value
+                self.assert_code("invalid-input", "FAIL")
+        self.state["artifacts"][0]["path"] = "brief.md"
+        self.path.write_text("---\nid: [broken\n---\n## Problem\nA description\n")
+        self.assert_code("invalid-input", "FAIL")
+
+    def test_duplicate_yaml_keys_and_circular_dependencies_are_rejected(self):
+        original = self.path.read_text()
+        self.path.write_text(original.replace("id: DOC-001", "id: DOC-404\nid: DOC-001"))
+        self.assert_code("invalid-input", "FAIL")
+        self.path.write_text(original.replace("dependencies: []", "dependencies: [DOC-001]"))
+        self.state["artifacts"][0]["dependencies"] = ["DOC-001"]
+        self.assert_code("invalid-input", "FAIL")
+
+    def test_empty_acceptance_section_cannot_borrow_following_section_content(self):
+        self.path.write_text(
+            self.path.read_text().replace("- A user can complete the agreed action.",
+                                          "## Notes\nThis is not an acceptance criterion.")
+        )
+        self.assert_code("missing-criteria", "FAIL")
+
+    def test_artifact_local_reference_must_exist_inside_project(self):
+        self.path.write_text(self.path.read_text() + "\nSee [baseline](missing.md).\n")
+        self.assert_code("broken-artifact-link", "FAIL")
+
+    def test_symlink_escape_is_rejected_and_metadata_commands_are_never_executed(self):
+        with tempfile.TemporaryDirectory() as outside:
+            target = Path(outside) / "outside.md"
+            target.write_text(self.path.read_text())
+            link = self.root / "escape.md"
+            link.symlink_to(target)
+            self.state["artifacts"][0]["path"] = "escape.md"
+            self.assert_code("invalid-input", "FAIL")
+        self.state["artifacts"][0]["path"] = "brief.md"
+        self.state["required_evidence"] = ["tests"]
+        self.state["evidence"] = [{
+            "kind": "tests", "command": f"touch {self.root / 'not-authorized'}",
+            "exit_code": 0, "output_path": "absent.log", "artifact_hashes": self.hashes(),
+        }]
+        self.assert_code("missing-evidence-output", "BLOCKED")
+        self.assertFalse((self.root / "not-authorized").exists())
+
+    def test_conditional_api_artifact_can_be_validated_without_markdown_frontmatter(self):
+        contracts_path = self.root / "sdlc/contracts/artifacts.json"
+        contracts = json.loads(contracts_path.read_text())
+        contracts["contracts"]["api"] = {
+            "format": "yaml", "required_keys": ["openapi", "info", "paths"],
+        }
+        contracts_path.write_text(json.dumps(contracts))
+        self.path.write_text("openapi: 3.1.0\ninfo: {title: Example, version: 1.0.0}\npaths: {}\n")
+        self.state["artifacts"][0]["contract"] = "api"
+        self.state["semantic_review"]["artifact_hashes"] = self.hashes()
+        self.accept()
+        self.assertEqual(self.validate()["outcome"], "PASS")
+        self.path.write_text("openapi: 3.1.0\ninfo: {}\n")
+        self.assert_code("missing-structured-key", "FAIL")
+
+    def test_result_evidence_is_checked_even_if_not_in_required_kind_list(self):
+        self.accept()
+        self.state["results"] = [{"id": "RESULT-001", "status": "PASS", "evidence": 0}]
+        self.state["evidence"] = [{
+            "kind": "tests", "command": "python3 -m unittest", "exit_code": 0,
+            "output_path": "missing.log", "artifact_hashes": self.hashes(),
+        }]
+        self.assert_code("missing-evidence-output", "BLOCKED")
+
+    def test_revise_pause_and_newer_rejection_revoke_prior_acceptance(self):
+        self.accept()
+        self.assertEqual(self.validate()["outcome"], "PASS")
+        for decision in ("Revise", "Pause", "Reject"):
+            with self.subTest(decision=decision):
+                self.state["approvals"].append({
+                    **self.state["approvals"][0], "decision": decision,
+                })
+                self.assert_code("not-accepted", "BLOCKED")
+                self.accept()
+                self.assertEqual(self.validate()["outcome"], "PASS")
+
+    def test_unknown_resume_phase_or_workflow_cannot_skip_quality_checks(self):
+        self.accept()
+        for key in ("phase", "workflow"):
+            with self.subTest(key=key):
+                previous = self.state[key]
+                self.state[key] = "invented-phase-to-skip-tests"
+                self.assert_code("invalid-input", "FAIL")
+                self.state[key] = previous
+
+    def test_requirement_criteria_must_be_a_list_not_an_arbitrary_string(self):
+        self.accept()
+        self.state["requirements"] = [{
+            "id": "FR-001", "acceptance_criteria": "x", "tests": [], "tasks": [],
+            "sources": [], "results": [],
+        }]
+        self.assert_code("invalid-input", "FAIL")
+
+    def test_prior_phase_acceptance_cannot_complete_a_new_phase_on_unchanged_bytes(self):
+        self.accept()
+        self.state["phase"] = "requirements"
+        self.assert_code("missing-phase-approval", "BLOCKED")
+        self.accept()
+        self.assertEqual(self.validate()["outcome"], "PASS")
+
+
+class FrameworkDiscoveryTests(unittest.TestCase):
+    def test_portable_skills_reject_mismatched_names_and_broken_resource_links(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            skill = root / ".claude/skills/sdlc-example"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(
+                "---\nname: wrong-name\ndescription: Example skill for verification\n---\n"
+                "Read [missing guide](references/missing.md).\n"
+            )
+            result = validator().validate_framework(root)
+            self.assertEqual(result["outcome"], "FAIL")
+            self.assertTrue(any(c["code"] == "invalid-skill-name" for c in result["checks"]))
+            self.assertTrue(any(c["code"] == "broken-local-link" for c in result["checks"]))
+
+    def test_framework_detects_changed_vendored_reference(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            references = root / "sdlc/references"
+            references.mkdir(parents=True)
+            (references / "method.md").write_text("Locally modified engineering procedure\n")
+            (references / "provenance.json").write_text(json.dumps({
+                "schema_version": 1, "repositories": {},
+                "assets": [{"local_path": "sdlc/references/method.md", "local_sha256": "0" * 64}],
+                "wrapper_hashes": [],
+            }))
+            result = validator().validate_framework(root)
+            self.assertTrue(any(c["code"] == "provenance-mismatch" for c in result["checks"]), result)
+
+
+if __name__ == "__main__":
+    unittest.main()

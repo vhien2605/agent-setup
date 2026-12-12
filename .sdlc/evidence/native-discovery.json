@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "opencode": {
+    "version": "2.4.2",
+    "location": "/home/hvu6582/workflow/agent-setup",
+    "skill_discovery": {
+      "outcome": "PASS",
+      "count": 59,
+      "command": "opencode api skill.list --param location[directory]=/home/hvu6582/workflow/agent-setup",
+      "skill_load": "sdlc-governance successfully loaded by native skill tool in this session"
+    },
+    "command_discovery": {
+      "outcome": "PASS",
+      "count": 37,
+      "command": "opencode api command.list --param location[directory]=/home/hvu6582/workflow/agent-setup",
+      "names": [
+        "sdlc-api-design", "sdlc-architect", "sdlc-architecture-change", "sdlc-brd",
+        "sdlc-build", "sdlc-code-review", "sdlc-complete", "sdlc-constraints",
+        "sdlc-debug", "sdlc-design", "sdlc-discover", "sdlc-domain", "sdlc-enhance",
+        "sdlc-feature", "sdlc-greenfield", "sdlc-hotfix", "sdlc-implement",
+        "sdlc-incident", "sdlc-migrate", "sdlc-module", "sdlc-onboard",
+        "sdlc-performance", "sdlc-plan", "sdlc-prd", "sdlc-refactor",
+        "sdlc-release", "sdlc-retro", "sdlc-review", "sdlc-security",
+        "sdlc-setup", "sdlc-ship", "sdlc-spec", "sdlc-srs", "sdlc-tasks",
+        "sdlc-test", "sdlc-test-design", "sdlc-verify"
+      ]
+    }
+  },
+  "claude_code": {
+    "version": "2.1.341",
+    "skill_discovery": {
+      "outcome": "PASS",
+      "count": 59,
+      "source": "Actual CLI system/init event: skills and slash_commands",
+      "command": "claude -p 'Discovery smoke test only. Do not execute a workflow or edit files. Reply with the available sdlc skill names, if any.' --output-format stream-json --verbose --max-turns 1 --tools '' --setting-sources project"
+    },
+    "behavioral_execution": {
+      "outcome": "BLOCKED",
+      "reason": "CLI authentication expired before model execution",
+      "exit_code": 1,
+      "user_action": "Run claude auth login if interactive Claude behavioral tests are needed",
+      "note": "No successful end-to-end workflow execution or simulated human approval is claimed."
+    }
+  },
+  "agent_skills": {
+    "reference_validator": "skills-ref 0.1.1, console entry point agentskills",
+    "portable_core_and_governance": {
+      "count": 22,
+      "outcome": "PASS"
+    },
+    "native_entry_points": {
+      "count": 37,
+      "portable_base_metadata_projection": "PASS",
+      "strict_raw_validation": "FAIL",
+      "explanation": "The strict base-spec validator rejects Claude-native argument-hint and disable-model-invocation. These are documented native extensions; actual Claude/OpenCode discovery is checked separately. Projection strips only those known extensions and does not claim the original adapter is strict base-only portable."
+    }
+  }
+}

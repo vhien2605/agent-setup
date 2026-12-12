@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "scope": "framework",
+  "phase": "design",
+  "decision": "Accept",
+  "recorded_at": "2026-12-12T07:40:10Z",
+  "source": "OpenCode native question",
+  "response_ref": "Current implementation session: question header Duyệt thiết kế SDLC; user response Accept",
+  "artifacts": {
+    "docs/framework-design/design.md": "f7185884e0e6a79273ece1093247732ea86838ee0d55857d26c1654c00709643",
+    "docs/framework-design/native-runtime.md": "98ce08db682ac85cc7553dfc3b71c301acb77c095ba8140feed564b680a63948",
+    "docs/framework-design/upstream-capabilities.md": "fc27350458c88c622f2d25636ac511ecb48f21f0a717d5f3b93d1799e6a893d2",
+    "docs/framework-design/validation-plan.md": "dc38d8713061add3b352720be75831b07100e048fa2bd1ff8ee04d4e5b772a92",
+    "docs/framework-design/vsaf-artifacts.md": "e336ca4a8dc34bc6016410906b38896fb520cc6c30a085570da31cbaff10d635"
+  },
+  "accepted_scope": "Implement accepted design and agreed verification seams; commit, review fixes, push over SSH to vhien2605/agent-setup",
+  "note": "This records an actual native-tool response. It is not tamper-proof identity attestation."
+}

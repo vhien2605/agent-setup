@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "scope": "framework",
+  "source": "direct user instruction during accepted implementation",
+  "response_ref": "số lượng file output giống vsaf nhé, đừng đẻ quá nhiều file",
+  "decision": "Revise",
+  "policy": {
+    "default_feature_markdown": [
+      "01-discovery.md",
+      "02-prd.md",
+      "03-adr.md",
+      "04-epics.md",
+      "05-srs.md",
+      "06-testcases.md",
+      "07-impl-plan.md",
+      "08-review.md",
+      "09-ship.md"
+    ],
+    "default_hotfix_markdown": [
+      "01-analysis.md",
+      "02-review.md",
+      "03-ship.md"
+    ],
+    "verification_and_traceability": "Sections of 08-review.md, no extra default report",
+    "implementation_evidence": "Sections of 07-impl-plan.md, no extra default implementation JSON",
+    "completion": "Update existing shared knowledge and glossary; no numbered completion document",
+    "conditional_assets": "Only real executable tests, migrations, diagram or API contract sources when necessary",
+    "metadata": "Minimal .sdlc state and approval records remain separate from Markdown deliverables"
+  },
+  "note": "Records a real user-directed design amendment, not a native Accept for unfinished implementation. Original accepted design hashes remain historical; final output acceptance must cover amended implementation."
+}

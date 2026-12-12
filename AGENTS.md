@@ -1,0 +1,21 @@
+# Project routing
+
+- For SDLC work, load [sdlc-governance](.claude/skills/sdlc-governance/SKILL.md)
+  before changing artifacts or resuming `.sdlc/state/`. Public `/sdlc-*` entry
+  points select canonical workflows; `sdlc-core-*` skills supply engineering.
+- Preserve existing `.agents/` and `.opencode/` skills, agents and configuration.
+  Read applicable directory instructions before using their supplementary expertise.
+- For `/sdlc-*` only, the accepted canonical phase artifacts and test-before-code
+  policy govern. Legacy `.opencode/{spec,plan,doc}` conventions, post-code-only
+  tester sequencing and chat-only review output remain for old agents, not SDLC
+  commands. Do not create duplicate `doc/` files: default feature output is nine
+  Markdown files, hotfix three; review/evidence belong in canonical sections.
+  This scoping does not authorize edits to agent definitions or provider config.
+- Every producing phase needs its own passing gate and real native-question
+  acceptance of exact artifact/dependency hashes. A composite does not defer this
+  to one final approval. Missing interaction or evidence blocks progression.
+- Keep operations project-local and within explicit authority. Deployment, pushes,
+  commits, destructive cleanup and dependency installation need scoped authority;
+  no automatic reset, global linking or unrelated-work removal.
+- Upstream reuse and deviations: [reference index](sdlc/references/README.md) and
+  [third-party notices](THIRD_PARTY_NOTICES.md).

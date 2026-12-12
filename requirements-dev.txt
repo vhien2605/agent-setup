@@ -1,0 +1,4 @@
+PyYAML==6.0.3
+types-PyYAML==6.0.12.20250915
+mypy==1.19.1
+skills-ref==0.1.1

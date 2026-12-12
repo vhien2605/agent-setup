@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "feature": {
+    "root": "docs/features/<scope>/",
+    "markdown_files": [
+      {"path":"01-discovery.md","contract":"discovery","template":"sdlc/templates/discovery.md","phases":["discovery"]},
+      {"path":"02-prd.md","contract":"feature-product","template":"sdlc/templates/feature-product.md","phases":["business","product"]},
+      {"path":"03-adr.md","contract":"feature-architecture","template":"sdlc/templates/feature-architecture.md","phases":["investigation","domain","architecture","design","interfaces"]},
+      {"path":"04-epics.md","contract":"epics","template":"sdlc/templates/epics.md","phases":["planning"]},
+      {"path":"05-srs.md","contract":"feature-requirements","template":"sdlc/templates/feature-requirements.md","phases":["requirements","design","interfaces"]},
+      {"path":"06-testcases.md","contract":"test-design","template":"sdlc/templates/test-design.md","phases":["test-design"]},
+      {"path":"07-impl-plan.md","contract":"feature-plan","template":"sdlc/templates/feature-plan.md","phases":["planning","implementation","refactoring"]},
+      {"path":"08-review.md","contract":"feature-review","template":"sdlc/templates/feature-review.md","phases":["verification","code-review","security","performance","retrospective"]},
+      {"path":"09-ship.md","contract":"release","template":"sdlc/templates/release.md","phases":["completion","release"]}
+    ],
+    "rules": ["Exactly nine default Markdown documents across a full feature lifecycle; atomic commands create/update only relevant documents.", "Business/BRD is a section in 02-prd, not an extra feature BRD.", "LLD/ERD/sequence/interface details are sections in 03-adr or 05-srs.", "Implementation/TDD/evidence/tasks live in 07-impl-plan.", "Verification and traceability live in 08-review; machine links/evidence live in .sdlc state.", "Completion updates shared KNOWLEDGE/GLOSSARY/context and 09-ship without a separate completion file."]
+  },
+  "hotfix": {
+    "root": "docs/hotfixes/<scope>/",
+    "markdown_files": [
+      {"path":"01-analysis.md","contract":"hotfix-analysis","template":"sdlc/templates/hotfix-analysis.md","phases":["investigation","discovery","business","product","requirements","domain","architecture","design","interfaces","test-design","planning","implementation","refactoring"]},
+      {"path":"02-review.md","contract":"feature-review","template":"sdlc/templates/feature-review.md","phases":["verification","code-review","security","performance","retrospective"]},
+      {"path":"03-ship.md","contract":"release","template":"sdlc/templates/release.md","phases":["completion","release"]}
+    ]
+  },
+  "shared": {
+    "onboarding":"Existing project overview/context",
+    "constraints":"Existing CONSTRAINTS.md or canonical policy",
+    "domain":"Existing GLOSSARY.md",
+    "completion":"Existing KNOWLEDGE.md, GLOSSARY.md and context; no extra numbered completion document"
+  },
+  "conditional_outputs": ["Executable OpenAPI/AsyncAPI/schema contracts only when actually needed.", "Separate editable diagrams only when actually needed; prefer inline diagrams.", "Project-wide ADR or baseline documents only for actual shared decisions not adequately represented by existing canonical homes."],
+  "metadata_root": ".sdlc/",
+  "snapshot_rules": ["Reuse one artifact ID per physical canonical file.", "No self-dependency, duplicate path aliases or same-file version edges in the current artifact graph.", "Persist previous version hashes/decisions as approval history, not a cyclic dependency.", "After each changed file version validate and obtain fresh native approval.", "Revalidate affected earlier phase conclusions when a shared document changes; reaccept the current complete artifact set before downstream completion."]
+}
