@@ -245,5 +245,5 @@ stored user/third-party content remains untrusted at rendering or execution
 boundaries. The idempotency sketch requires production design for atomic claim,
 crash recovery/reconciliation, tenant/key scope and an unknown downstream outcome;
 it does not itself guarantee exactly-once external effects.
-Keep contract decisions in `04-adr.md`/`03-srs.md`; standalone OpenAPI/diagrams
+Keep contract decisions in `03-adr.md`/`05-srs.md`; standalone OpenAPI/diagrams
 are conditional assets, not default extra files.

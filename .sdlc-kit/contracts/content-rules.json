@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "policy": "Required content is phase-aware. No word-count gate or blanket semantic PASS. Canonical records define facts once; other sections link IDs. Conditional N/A needs a concrete applicability decision and reviewer rationale, not an empty mandatory record.",
+  "profiles": {
+    "discovery": {
+      "sections": ["Purpose", "Problem and stakeholders", "Clarification log", "Existing system and evidence", "Options and recommendation", "Domain research", "PRFAQ applicability", "Scope and exclusions", "Risks and decisions", "Decision", "Acceptance criteria"],
+      "tables": [
+        {"section":"Clarification log","columns":["Question","Answer","Source","Status"]},
+        {"section":"Domain research","columns":["Topic","Source","Relevance","Confidence and limits"]},
+        {"section":"Decision","columns":["Decision","Rationale","Reversal evidence","Owner"]},
+        {"section":"Existing system and evidence","columns":["Surface","Observation","Evidence","Impact"]},
+        {"section":"Options and recommendation","columns":["Option","Benefits","Costs and risks","Disposition"]}
+      ],
+      "semantic_criteria": ["problem_has_sources","grill_questions_are_grounded_in_existing_system","alternatives_support_recommendation","decision_is_proceed_pivot_or_kill_with_reversal_evidence","scope_and_unknowns_are_owned"]
+    },
+    "business": {
+      "sections": ["Purpose", "Document control", "Clarification log", "Objectives and measures", "Business requirements", "Business rules", "Acceptance criteria"],
+      "tables": [
+        {"section":"Document control","columns":["Field","Value"]},
+        {"section":"Clarification log","columns":["Question","Answer","Source","Status"]},
+        {"section":"Objectives and measures","columns":["Objective","Baseline","Target","Measurement","Owner"]},
+        {"section":"Business requirements","columns":["ID","Need","Source","Priority","Measure"]},
+        {"section":"Business rules","columns":["Rule","Authority","Exceptions","Owner"]}
+      ],
+      "semantic_criteria": ["objectives_are_observable","business_rules_have_authority"]
+    },
+    "product": {
+      "sections": ["Users and outcomes", "Product requirements and stories", "Validation and adversarial findings", "Impact assessment", "Scope and exclusions", "Acceptance criteria"],
+      "tables": [
+        {"section":"Product requirements and stories","columns":["ID","Capability","BR","Priority","Acceptance"]},
+        {"section":"Validation and adversarial findings","columns":["Finding","Severity","Disposition","Evidence"]},
+        {"section":"Impact assessment","columns":["Surface","Current","Proposed","Blast radius","Risk","Owner"]}
+      ],
+      "records": [
+        {"section":"Product requirements and stories","prefix":"US","fields":["Source","Actor","Goal","Acceptance criteria"]}
+      ],
+      "semantic_criteria": ["stories_trace_to_business_outcomes","criteria_cover_failure_paths","validation_and_impact_are_specific","high_blast_radius_has_human_approval_or_is_absent"]
+    },
+    "requirements": {
+      "chapters": ["0. Document control","1. Introduction","2. Business and system context","3. System overview","4. Provisional data model","5. Functional requirements","6. State and behavioral models","7. Business rules and validation","8. Quality requirements","9. Constraints and interfaces","10. Requirement traceability","11. Appendix"],
+      "sections": ["Purpose", "Document control", "Introduction", "Business and system context", "System overview", "Provisional data model", "Functional requirements", "State and behavioral models", "Business rules and validation", "Quality requirements", "Constraints and interfaces", "Use cases and acceptance scenarios", "Edge cases", "Detailed design and interfaces", "Impact and compatibility", "Requirement traceability", "Dependencies and ambiguities", "Acceptance criteria"],
+      "tables": [
+        {"section":"Document control","columns":["Field","Value"]},
+        {"section":"Business and system context","columns":["Actor","Goal","Permission","Source"]},
+        {"section":"Provisional data model","columns":["Entity","Field","Type","Validation","Sensitivity"]},
+        {"section":"State and behavioral models","columns":["State","Event","Condition","Next state","Observable result"]},
+        {"section":"Business rules and validation","columns":["Rule","Input or condition","Validation","Failure outcome","Source"]},
+        {"section":"Detailed design and interfaces","columns":["Operation","Input","Success","Errors","Authorization","Owner"]},
+        {"section":"Impact and compatibility","columns":["Surface","Before","After","Compatibility","Owner"]},
+        {"section":"Requirement traceability","columns":["Requirement","Source PR or US","Use case","TC or design frontier","Status"]}
+      ],
+      "forbidden_terms": [
+        {"section":"Functional requirements","terms":["should","might","optionally"]},
+        {"section":"Quality requirements","terms":["should","might","optionally"]}
+      ],
+      "records": [
+        {"section":"Edge cases","prefix":"EC","fields":["Condition","Expected behavior","Requirements"]},
+        {"section":"Functional requirements","prefix":"FR","fields":["Source","Actor","Preconditions","Inputs","Main flow","Postconditions","Error cases","Acceptance criteria"]},
+        {"section":"Quality requirements","prefix":"NFR","fields":["Source","Attribute","Environment","Metric","Threshold","Assessment"]}
+      ],
+      "semantic_criteria": ["frs_have_independent_oracles","data_states_rules_and_errors_agree","nfrs_are_measurable","interfaces_and_auth_are_unambiguous","traceability_and_decisions_are_complete_for_phase","upstream_defects_are_reopened_not_worked_around","records_are_proportionate_and_not_duplicated"]
+    },
+    "architecture": {
+      "sections": ["Purpose", "Ubiquitous language", "Current state and drivers", "Clarification log", "Context and boundaries", "Decisions and alternatives", "Readiness and risks", "Applicability", "Acceptance criteria"],
+      "tables": [
+        {"section":"Current state and drivers","columns":["Driver","Evidence","Constraint","Decision impact"]},
+        {"section":"Clarification log","columns":["Question","Answer","Source","Status"]},
+        {"section":"Readiness and risks","columns":["Risk or gap","Impact","Mitigation","Owner","Status"]}
+      ],
+      "records": [
+        {"section":"Decisions and alternatives","prefix":"ADR","fields":["Status","Context","Drivers","Options","Decision","Grill basis","Rationale","Consequences","Supersession"]}
+      ],
+      "semantic_criteria": ["decisions_compare_real_alternatives","boundaries_and_ownership_satisfy_requirements","readiness_has_no_hidden_blockers","shared_names_routes_fields_and_codes_agree_across_documents","testability_seams_are_declared_before_test_design"],
+      "by_phase": {
+        "design": {
+          "sections":["Components and interfaces","Data and interactions","Failure modes and compatibility"],
+          "tables":[{"section":"Components and interfaces","columns":["Component","Responsibility","Public seam","Inputs and outputs","Requirement"]}],
+          "semantic_criteria":["design_covers_data_interactions_and_failures"]
+        },
+        "interfaces": {
+          "tables":[{"section":"Components and interfaces","columns":["Operation","Request","Success","Errors","Authorization","Compatibility"]}],
+          "semantic_criteria":["protocol_and_error_contracts_are_testable"]
+        }
+      }
+    },
+    "epics": {
+      "sections": ["Purpose", "Epics and outcomes", "Requirement coverage", "Stories and ownership", "Conflict map", "Slice relationships", "Acceptance criteria"],
+      "tables": [
+        {"section":"Requirement coverage","columns":["Requirement","Epic","Story","Gap"]},
+        {"section":"Conflict map","columns":["Path","Stories","Owner","Resolution"]}
+      ],
+      "records": [
+        {"section":"Epics and outcomes","prefix":"EPIC","fields":["Value","Requirements","Scope","Owner","Dependencies","Definition of done"]},
+        {"section":"Stories and ownership","prefix":"STORY","fields":["Source","Acceptance criteria","Affected paths","Owner","Dependencies"]}
+      ],
+      "semantic_criteria": ["epics_deliver_vertical_outcomes","coverage_and_file_ownership_are_explicit","shared_names_routes_fields_and_codes_agree_across_documents","upstream_defects_are_reopened_not_worked_around","records_are_proportionate_and_not_duplicated"]
+    },
+    "test-design": {
+      "sections": ["Purpose", "Strategy and test seams", "Test cases", "Boundary and failure analysis", "Coverage and environments", "Coverage map", "Requirement traceability", "Acceptance criteria"],
+      "tables": [
+        {"section":"Boundary and failure analysis","columns":["Boundary or failure","Expected behavior","TC","Oracle"]},
+        {"section":"Coverage and environments","columns":["Environment","Prerequisites","Command or method","Limitations"]},
+        {"section":"Coverage map","columns":["Source path or seam","TC","Coverage gap"]},
+        {"section":"Requirement traceability","columns":["Requirement","US","TC","Coverage gap"]}
+      ],
+      "records": [
+        {"section":"Test cases","prefix":"TC","fields":["Requirements","Priority","Type","Preconditions","Data","Steps","Expected result","Oracle","Automation"]}
+      ],
+      "semantic_criteria": ["cases_have_independent_expected_results","negative_and_boundary_cases_cover_requirements","coverage_gaps_are_explicit","shared_names_routes_fields_and_codes_agree_across_documents","upstream_defects_are_reopened_not_worked_around","records_are_proportionate_and_not_duplicated"]
+    },
+    "planning": {
+      "sections": ["Purpose", "Vertical slices", "Tasks and dependencies", "Checkpoint review", "Validation and rollout", "Slice and changed paths", "Red and green evidence", "Design deviations and migrations", "Acceptance criteria"],
+      "tables": [
+        {"section":"Checkpoint review","columns":["Checkpoint","Tasks covered","Status","Human decision"]},
+        {"section":"Validation and rollout","columns":["Scope","Command","Environment","Failure action"]}
+      ],
+      "records": [
+        {"section":"Tasks and dependencies","prefix":"TASK","fields":["Outcome","Requirements and tests","Affected paths","Dependencies","Validation command","Definition of done","Status"]}
+      ],
+      "semantic_criteria": ["task_graph_is_vertical_and_acyclic","tasks_map_requirements_tests_and_paths","planned_work_is_not_reported_as_executed","shared_names_routes_fields_and_codes_agree_across_documents","upstream_defects_are_reopened_not_worked_around","records_are_proportionate_and_not_duplicated"],
+      "by_phase": {
+        "implementation": {
+          "tables":[{"section":"Red and green evidence","columns":["TASK","Stage","Command","Timestamp","Exit","Log","Fingerprint"]}],
+          "semantic_criteria":["red_precedes_green_with_independent_oracle","green_evidence_matches_current_source"]
+        }
+      }
+    },
+    "review": {
+      "sections": ["Purpose", "Test execution", "Requirement traceability", "Failures and limitations", "Review baseline", "Spec findings", "Standards findings", "Security findings", "Performance findings", "Resolution and evidence", "Severity summary", "Quality gate", "Impact", "Scope and working tree", "Acceptance criteria"],
+      "tables": [
+        {"section":"Severity summary","columns":["Finding","Severity","Resolution","Evidence"]},
+        {"section":"Impact","columns":["Area","Files changed","Blast radius","Confidence","Evidence"]},
+        {"section":"Scope and working tree","columns":["Check","Result","Evidence"]},
+        {"section":"Quality gate","columns":["Check","Result","Evidence","Blocks ship"]},
+        {"section":"Test execution","columns":["Check or TC","Command and environment","Exit or status","Log","Fingerprint"]},
+        {"section":"Requirement traceability","columns":["Requirement","TC","TASK","Source and test","Result or evidence"]}
+      ],
+      "semantic_criteria": ["execution_evidence_is_current","requirement_coverage_has_no_silent_gaps","limitations_are_not_passing_results","severity_levels_are_must_should_noted_and_must_fix_blocks_ship"],
+      "by_phase": {
+        "code-review": {
+          "tables":[{"section":"Resolution and evidence","columns":["Finding","Axis","Severity","Path or criterion","Resolution","Evidence"]}],
+          "semantic_criteria":["review_is_pinned_and_axes_separate","blocking_findings_are_resolved"]
+        },
+        "security": {
+          "tables":[{"section":"Security findings","columns":["Boundary","Threat","Control or check","Result","Evidence"]}],
+          "semantic_criteria":["security_checks_follow_actual_trust_boundaries"]
+        },
+        "performance": {
+          "tables":[{"section":"Performance findings","columns":["Workload","Environment","Measurement","Result","Budget","Evidence"]}],
+          "semantic_criteria":["performance_claims_have_matched_measurements_or_bounded_applicability"]
+        }
+      }
+    },
+    "hotfix-analysis": {
+      "sections": ["Purpose","Reproduction and impact","Hypotheses and experiments","Root cause and confidence","Containment and remediation proposal"],
+      "tables": [
+        {"section":"Hypotheses and experiments","columns":["Hypothesis","Experiment","Expected","Observed","Evidence"]}
+      ],
+      "semantic_criteria":["reproduction_and_cause_have_evidence","fix_scope_is_minimal_and_risks_owned"],
+      "by_phase": {
+        "requirements": {
+          "records":[{"section":"Requirements and criteria","prefix":"FR","fields":["Source","Preconditions","Inputs","Main flow","Postconditions","Error cases","Acceptance criteria"]}]
+        },
+        "test-design": {
+          "records":[{"section":"Test cases","prefix":"TC","fields":["Requirements","Preconditions","Data","Steps","Expected result","Oracle","Automation"]}]
+        },
+        "planning": {
+          "records":[{"section":"Tasks and dependencies","prefix":"TASK","fields":["Outcome","Requirements and tests","Affected paths","Dependencies","Validation command","Definition of done","Status"]}]
+        },
+        "implementation": {
+          "records":[
+            {"section":"Requirements and criteria","prefix":"FR","fields":["Source","Preconditions","Inputs","Main flow","Postconditions","Error cases","Acceptance criteria"]},
+            {"section":"Test cases","prefix":"TC","fields":["Requirements","Preconditions","Data","Steps","Expected result","Oracle","Automation"]},
+            {"section":"Tasks and dependencies","prefix":"TASK","fields":["Outcome","Requirements and tests","Affected paths","Dependencies","Validation command","Definition of done","Status"]}
+          ],
+          "tables":[{"section":"Red and green evidence","columns":["TASK","Stage","Command","Timestamp","Exit","Log","Fingerprint"]}],
+          "semantic_criteria":["regression_red_precedes_minimal_green"]
+        }
+      }
+    },
+    "release": {
+      "sections": ["Purpose", "Pull request", "Merge strategy", "Readiness and authorization", "Deployment and migration plan", "Rollback and verification", "Observability and ownership", "Commit and handoff scope", "Final traceability", "Post-pull setup", "Acceptance criteria"],
+      "tables": [
+        {"section":"Pull request","columns":["Repository","PR","URL","Status"]},
+        {"section":"Merge strategy","columns":["Strategy","Rationale","Conflicts","Final build"]},
+        {"section":"Readiness and authorization","columns":["Action","Status","Authority","Evidence"]},
+        {"section":"Deployment and migration plan","columns":["Step","Prerequisite","Command or action","Verification","Owner"]},
+        {"section":"Rollback and verification","columns":["Trigger","Recovery action","Verification","Authority"]},
+        {"section":"Commit and handoff scope","columns":["Path or artifact","Include or exclude","Reason","Status"]},
+        {"section":"Final traceability","columns":["Requirement","Verification evidence","Remaining risk","Disposition"]}
+      ],
+      "semantic_criteria": ["readiness_does_not_imply_operational_authority","recovery_and_post_pull_steps_are_verifiable","final_scope_traceability_and_risks_are_honest"]
+    }
+  }
+}

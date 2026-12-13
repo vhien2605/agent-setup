@@ -12,6 +12,8 @@ SHA-256 of actual file bytes, not fabricated example strings.
 | `phase_artifacts` | Optional nonempty array of current phase output artifact IDs; default all artifacts |
 | `approvals` | Array of `{phase,decision,artifacts:{id:sha256},dependencies:{id:sha256},timestamp,source,response_ref}` |
 | `semantic_review` | `{status:PASS|FAIL|BLOCKED,artifact_hashes:{id:sha256},notes}` |
+| `semantic_review.artifact_reviews` | `{artifact-id:{criterion-id:{status,rationale,sections:[actual-heading]}}}`; each selected content-profile criterion needs an inspected, grounded entry |
+| `semantic_review.contract_hashes` | `{artifact-id:sha256-of-expanded-contract}` from `contract_fingerprint(load_contracts(framework_root)[contract_id])`; binds the actual content policy, not only document bytes |
 | `evidence` | Array of `{kind,command,exit_code,output_path,artifact_hashes:{id:sha256},source_hashes:{project-relative-path:sha256}}` |
 | `required_evidence` | Array of required evidence kind strings |
 | `requirements` | Array of `{id,acceptance_criteria:[string],tests:[TC-id],tasks:[TASK-id],sources:[path],results:[result-id]}` |
@@ -38,6 +40,12 @@ effective acceptance derives from state, not an edit to approved bytes.
 Semantic review has nonempty notes and `artifact_hashes` exactly matching the
 complete current artifact set. Required evidence `source_hashes` covers every
 requirement `sources` path, test case `path` and optional state `source_files`.
+
+Read `content-quality.md` and `content-rules.json` for criterion-level review.
+Missing criteria or section references block progression; a failing criterion
+fails even when the top-level status claims PASS. N/A is a substantive
+applicability rationale assessed by a reviewer, not a waiver or automatically
+accepted status. Do not manufacture all-PASS reviews by enumerating profile IDs.
 
 Before Accept, validate structure/semantics/evidence; missing approval yields
 BLOCKED, which is expected at the pending checkpoint. After actual Accept, rehash,

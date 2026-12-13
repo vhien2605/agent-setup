@@ -111,15 +111,14 @@ Giữ 22 atomic entry points vì chúng có thể được gọi độc lập; t
 | Command | Canonical phases theo thứ tự |
 |---|---|
 | setup | onboarding → constraints → domain (baseline terminology only) |
-| spec | discovery → business → product → requirements |
-| plan | domain → architecture → design → interfaces (conditional) → test-design → planning |
+| spec | discovery → business → product |
+| plan | domain → architecture (ADR + epics) → requirements (SRS) → design → interfaces (conditional) → test-design → planning |
 | build | implementation (repeat by independently verifiable vertical slice) |
 | test | verification |
 | review | code-review → security → performance (risk-dependent depth) |
 | ship | completion → release |
 
-Nếu SRS phụ thuộc quyết định kiến trúc, chạy preliminary architecture và
-checkpoint trước khi chốt requirements. Khi `/plan` phát hiện mâu thuẫn, reopen
+Theo thứ tự VSAF, architecture (03-adr + 04-epics) luôn chạy trước requirements (05-srs); SRS suy ra từ PRD, ADR và epics. Khi `/plan` phát hiện mâu thuẫn, reopen
 requirements, invalidate dependencies, xin duyệt lại; không ép waterfall.
 
 Mỗi phase chỉ hoàn thành khi gate PASS và approval còn hiệu lực.

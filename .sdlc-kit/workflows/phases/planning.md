@@ -5,8 +5,8 @@ Read `../README.md`, contract `planning`, accepted design/TC and
 slices, including an early tracer bullet. Define TASK IDs, observable outcome,
 linked FR/NFR/TC, dependency edges, changed boundary, completion criteria and exact
 trusted validation commands. Use `.sdlc-kit/templates/feature-plan.md` for
-`07-impl-plan.md`; group outcomes in `05-epics.md` with `.sdlc-kit/templates/epics.md`
-without duplicating TASK definitions. Hotfix combines both in `01-analysis.md`.
+`07-impl-plan.md`; map each TASK to the STORY in `04-epics.md` (written in the architecture phase)
+without duplicating TASK or story definitions. Hotfix combines both in `01-analysis.md`.
 For wide migrations load migration and sequence expand/migrate/contract with
 rehearsal, rollback and integration-only exceptions explicitly approved.
 
@@ -14,3 +14,9 @@ Done when task dependencies are acyclic, granularity and seams are confirmed, an
 each slice can be validated without completing all implementation first. Missing
 design decisions become decision work, not speculative tasks. Validate and
 checkpoint; do not publish tickets or create an execution scheduler.
+
+Upstream defects: when this phase finds a defect, typo, contradiction or undeclared
+assumption in an earlier document, do not work around it and do not only list it as a
+deviation. Stop, name the owning document and the exact defect, and request a reopen of
+that phase (it invalidates dependents); continue only after the owner fixes it or
+explicitly accepts the deviation.

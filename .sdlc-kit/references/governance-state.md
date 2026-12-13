@@ -6,9 +6,9 @@ Default feature Markdown output is exactly:
 
 1. `01-discovery.md`
 2. `02-prd.md`
-3. `03-srs.md`
-4. `04-adr.md`
-5. `05-epics.md`
+3. `05-srs.md`
+4. `03-adr.md`
+5. `04-epics.md`
 6. `06-testcases.md`
 7. `07-impl-plan.md`
 8. `08-review.md`
@@ -21,7 +21,7 @@ retain their accepted canonical paths and IDs; never rename project artifacts or
 rewrite approval history merely to adopt the new default numbering.
 
 Default hotfix Markdown output is `01-analysis.md`, `02-review.md`, `03-ship.md`.
-Place LLD/API design in `04-adr.md`/`03-srs.md` sections, tasks and TDD evidence
+Place LLD/API design in `03-adr.md`/`05-srs.md` sections, tasks and TDD evidence
 in `07-impl-plan.md`, and verification plus requirement traceability matrix
 (RTM) in `08-review.md`. For hotfix, put the proportional scope/design/tasks
 in analysis and verification/RTM in review. Do not create separate default

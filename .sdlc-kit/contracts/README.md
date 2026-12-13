@@ -7,9 +7,13 @@ Framework-owned **static** contracts:
   `skills` / `conditional_skills`, semantic `gate`, `checkpoint`, `next`.
 - `artifacts.json`: `{schema_version: 1, contracts: {<contract-id>: {...}}}`.
   Each contract has `required_sections`, `required_metadata` and
-  `requires_acceptance_criteria`. Markdown headings match sections exactly.
+  `requires_acceptance_criteria`, plus optional `content_profile` (name or array).
+  Markdown headings match sections exactly.
   Template paths are in the phase definitions and template index.
 - `profiles.json`: profile names, artifact strategy and minimum control rules.
+- `content-rules.json`: per-document content sections, mandatory table columns
+  and filled rows, per-ID record fields, phase-specific rules and semantic
+  criterion IDs. `content-quality.md` is the drafting/review policy.
 - `output-map.json`: exact nine-file feature/three-file hotfix defaults, aggregate
   template/contract paths and section-to-phase mappings. `phases.json.outputs`
   names logical section obligations, not instructions to create extra files.
@@ -25,6 +29,12 @@ approval from static catalog contracts or copy synthetic fixtures into productio
 state. Validate read-only with:
 
 `python3 .sdlc-kit/scripts/validate.py --project . --state .sdlc/state/<scope>.json`
+
+For a nested app using a kit already installed once at the working project root,
+invoke that root's validator with `--framework-root <working-project-root>` and
+`--project <app-root>`. Artifact/evidence paths remain relative to the app; only
+contracts come from the explicitly selected shared root. Do not install another
+copy per feature or phase.
 
 Every Markdown artifact has YAML frontmatter with `id`, `status`, `scope`,
 `dependencies`, `traceability`. Dependencies identify actual canonical artifact

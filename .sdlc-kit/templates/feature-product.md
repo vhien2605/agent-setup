@@ -8,31 +8,80 @@ traceability: []
 # Business and product requirements
 
 ## Purpose
-Canonical business/product home for this feature delta; output `02-prd.md`.
+Define the product outcome and its business rationale in canonical `02-prd.md`.
+Business and product have separate checkpoints over this same stable artifact ID.
+Use the business contract before stories are authored; the product checkpoint
+uses the complete feature-product contract. Future sections are not prior approval.
+
+## Document control
+| Field | Value |
+|---|---|
+| Scope/version/owner | <actual scope, revision and responsible owner> |
+| Sources | <accepted discovery/baseline and actual response references> |
+| Approval location | <durable state/approval path; never a made-up marker> |
+
+Record meaningful changes and decisions separately. Preserve historical hashes;
+do not edit the document to ACCEPTED after calculating its approval hash.
+
+## Clarification log
+| Question | Answer | Source | Status |
+|---|---|---|---|
+| <new ambiguity or reused confirmed decision> | <actual answer> | <response/source> | <resolved/blocked with owner> |
 
 ## Objectives and measures
-Name outcome, observed baseline, target, measurement source, time horizon and owner.
+| Objective | Baseline | Target | Measurement | Owner |
+|---|---|---|---|---|
+| <user/business outcome> | <observed baseline or explicit unknown> | <observable target and horizon> | <how measured> | <owner> |
 
 ## Business requirements
-| ID | Business need | Discovery source | Priority | Measurable outcome |
+| ID | Need | Source | Priority | Measure |
 |---|---|---|---|---|
-| BR-001 | <need> | <source> | <priority> | <measure> |
+| BR-001 | <business need, not an implementation choice> | <discovery/source> | <priority with rationale> | <observable success> |
 
 ## Business rules
-Specify authoritative rules, exceptions and owners; link unchanged baseline.
+| Rule | Authority | Exceptions | Owner |
+|---|---|---|---|
+| <authoritative invariant/decision> | <source or decision owner> | <actual exception or reason none> | <owner> |
 
 ## Users and outcomes
-Identify affected users, journeys and explicit success conditions.
+Describe actors, entry conditions, journey, success, failure and excluded users.
+Distinguish the operator/decision owner from the feature's end user.
 
 ## Product requirements and stories
-| ID | Capability/story | BR reference | Observable criterion |
+| ID | Capability | BR | Priority | Acceptance |
+|---|---|---|---|---|
+| PR-001 | <capability> | <BR IDs> | <priority and reason> | <observable product outcome> |
+
+Repeat one record per actual story; link canonical BR/PR definitions rather than
+copying them. A one-line story without acceptance behavior is insufficient.
+
+### US-001 — <story title>
+- Source: <BR and PR IDs plus relevant decision>
+- Actor: <specific actor and starting context>
+- Goal: <desired behavior and value>
+- Acceptance criteria: <Given/When/Then for success, failure and important boundary; use numbered substeps after this summary as needed>
+
+## Validation and adversarial findings
+| Finding | Severity | Disposition | Evidence |
 |---|---|---|---|
-| PR-001 | <capability> | <BR> | <result> |
-| US-001 | As <user>, I want <behavior>, so <outcome> | <BR/PR> | <criterion> |
+| <contradiction, missing case, misuse or explicit reviewed absence of blockers> | <impact> | <fix/owned defer/block> | <specific review/criterion/source> |
+
+State who challenged assumptions, what was checked and reviewer independence.
+No findings is a conclusion requiring scope/evidence, not an empty table.
+
+## Impact assessment
+| Surface | Current | Proposed | Blast radius | Risk | Owner |
+|---|---|---|---|---|---|
+| <user flow/code/API/data/operations/security> | <observed baseline> | <change or bounded no-change> | <LOW / MEDIUM / HIGH with evidence> | <risk and mitigation> | <owner> |
+
+HIGH blast radius requires explicit human approval before the next phase.
 
 ## Scope and exclusions
-Define changed capabilities and deliberate non-goals without duplicating baseline.
+State the committed capability boundary and intentional non-goals. Record
+assumptions/dependencies with owner and resolution frontier; materially unresolved
+questions block the product checkpoint.
 
 ## Acceptance criteria
-- <Business success is measurable and PR/US trace to BR.>
-- <Business and product phases separately approved the actual current version.>
+- <Every PR/story traces to a BR and has observable success/error criteria.>
+- <Validation, adversarial review and impact findings are resolved or explicitly block.>
+- <Separate business/product decisions bind the actual complete current bytes.>

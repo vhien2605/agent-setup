@@ -10,7 +10,8 @@
     "standard": {
       "artifact_strategy": "Exactly nine feature Markdown files in output-map.json; combine business/product, architecture/design, plan/implementation, verification/review and completion/ship sections; link baseline.",
       "default_root": "docs/features/<scope>/",
-      "minimum_controls": ["Every phase gate and actual acceptance remains mandatory.", "Explicit applicable specialist checks and ADRs.", "Trace each in-scope FR/NFR to TC and implementation/results."]
+      "minimum_controls": ["Every phase gate and actual acceptance remains mandatory.", "Explicit applicable specialist checks and ADRs.", "Trace each in-scope FR/NFR to TC and implementation/results.",
+    "Granularity is proportionate: one record per distinct observable behavior, boundary variants inside one record, upstream content cited by ID not restated."]
     },
     "comprehensive": {
       "artifact_strategy": "Same nine-file feature output map with deeper analysis and shared baseline updates; conditional contracts/diagrams only when needed, not extra default numbered documents.",

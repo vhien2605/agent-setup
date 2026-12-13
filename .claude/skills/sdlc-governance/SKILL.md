@@ -10,6 +10,10 @@ description: Govern SDLC phases, native artifact acceptance, traceability, stale
 Read the selected canonical definition in `.sdlc-kit/workflows/`, its contracts,
 profile, scope, applicable project rules, and `.sdlc/state/<scope>.json`.
 Definitions supply the phase's concrete inputs, outputs and mandatory evidence.
+Read [content quality](../../../.sdlc-kit/contracts/content-quality.md) and selected
+content profiles before drafting: required record fields, tables and grounded
+criterion-level review apply, not just headings. Install the kit once at project
+root and reuse it; do not copy/install the library per feature or phase.
 Missing scope/profile or a material decision requires a native question before
 drafting. Existing artifact homes take precedence; record one canonical home.
 Use [canonical packaging](../../../.sdlc-kit/references/governance-state.md): default
@@ -42,6 +46,12 @@ definitions and provider configuration without modifying them.
    `python3 .sdlc-kit/scripts/validate.py --project . --state .sdlc/state/<scope>.json`.
    Before acceptance it may report missing approval; resolve every other failure
    before presenting a checkpoint. The executable neither asks nor writes approval.
+   Populate `semantic_review.artifact_reviews` from actual inspection, criterion
+   by criterion, with rationale and real section references; bind the actual
+   contract hashes in `semantic_review.contract_hashes`. Never auto-fill PASS
+   from a profile. State the authored frontier: a domain draft is not a full ADR,
+   planned TC/TASK work is not execution, and old acceptance cannot waive a newly
+   identified content gap.
 5. **Present and ask.** Show every path and SHA-256, dependency snapshot, meaningful
    changes, decisions, assumptions, risks and validation/evidence results. Ask
    Accept / Reject / Revise / Pause through the native tool. Review can be offered

@@ -12,14 +12,17 @@ Các lệnh mới dùng namespace `/sdlc-*`; procedure nội bộ dùng `sdlc-co
 
 ### Qua npm
 
-Thứ tự tài liệu theo flow có từ **`0.1.3`**; chỉ dùng npm sau khi phiên bản này
-được duyệt trên registry. Trong lúc chờ, có thể cài từ GitHub bên dưới.
-`0.1.3` đã upload và đang chờ duyệt; `latest` được kiểm tra hiện là `0.1.2`.
+**`0.2.0` bổ sung cổng chất lượng nội dung chặt hơn và đổi thứ tự output theo VSAF**
+(`03-adr` → `04-epics` → `05-srs`, trước đây `03-srs` → `04-adr` → `05-epics`); các draft cũ
+phải đổi tên, viết lại và duyệt lại. Chỉ dùng lệnh npm dưới đây khi phiên bản đã được duyệt trên
+registry; trạng thái phát hành phải được xác minh riêng.
+Nâng dependency npm không tự ghi đè kit/settings đã cài ở project; installer vẫn
+giữ nguyên bản hiện có. Không xem cập nhật package là đã migrate contract/output.
 
 **Cài một lần, tự thiết lập ngay** tại root repository code đang làm:
 
 ```bash
-npm install --save-dev @hienvm6/sdlc-kit@0.1.3
+npm install --save-dev @hienvm6/sdlc-kit@0.2.0
 ```
 
 `postinstall` tạo `.sdlc-kit/` và các entry point native; không cần chạy `init`.
@@ -28,13 +31,13 @@ Settings đã có sẽ được giữ nguyên, không tự upgrade hoặc ghi đ
 **Không muốn thêm dependency vào dự án:** dùng một lệnh:
 
 ```bash
-npx @hienvm6/sdlc-kit@0.1.3
+npx @hienvm6/sdlc-kit@0.2.0
 ```
 
 Hoặc chỉ định repository đích:
 
 ```bash
-npx @hienvm6/sdlc-kit@0.1.3 --project /path/to/my-app
+npx @hienvm6/sdlc-kit@0.2.0 --project /path/to/my-app
 ```
 
 Cần Node.js 18+ và Python 3.10+; validator cần thêm PyYAML trong môi trường Python
@@ -134,9 +137,9 @@ Một lifecycle feature hoàn chỉnh dùng `docs/features/<scope>/`:
 |---|---|
 | `01-discovery.md` | Vấn đề, stakeholders, scope, non-goals, quyết định |
 | `02-prd.md` | Business/BRD sections, BR, mục tiêu; PRD, PR và US |
-| `03-srs.md` | FR/NFR/UC, tiêu chí chấp nhận; chi tiết thiết kế gắn requirement |
-| `04-adr.md` | Domain delta, kiến trúc/ADR, LLD, interface, ERD/sequence nếu cần |
-| `05-epics.md` | Nhóm outcome/epic và liên kết các slice; không nhân đôi TASK |
+| `03-adr.md` | Domain delta, kiến trúc/ADR, LLD, interface, ERD/sequence nếu cần; chốt mọi tên route/field/cookie/mã trạng thái và seam kiểm thử |
+| `04-epics.md` | Nhóm outcome/epic và liên kết các slice, phủ PR/US; không nhân đôi TASK |
+| `05-srs.md` | FR/NFR/EC/UC, tiêu chí chấp nhận; suy ra từ PRD, ADR và epics, dùng lại nguyên văn tên của ADR |
 | `06-testcases.md` | Test strategy, seams, TC và coverage |
 | `07-impl-plan.md` | TASK/dependencies, implementation, TDD RED/GREEN và evidence |
 | `08-review.md` | Verification report, traceability, Spec/Standards, security/performance |
@@ -166,6 +169,58 @@ Lệnh lẻ chỉ tạo/cập nhật file liên quan, không tạo ngay chín fi
 document được cập nhật qua nhiều phase; mỗi phiên bản đổi cần duyệt lại.
 Mapping máy đọc: [`.sdlc-kit/contracts/output-map.json`](.sdlc-kit/contracts/output-map.json).
 
+## Ràng buộc nội dung output
+
+Đủ tên file/heading **không** có nghĩa tài liệu đạt yêu cầu:
+
+- **Discovery/PRD:** phải có nguồn và clarification thực tế, phương án/decision,
+  mục tiêu đo được, story có acceptance criteria, validation và impact.
+- **SRS:** đúng thứ tự chương **0–11** (control → introduction → context → overview
+  → data → FR → state → rules → NFR → constraints/interfaces → RTM → appendix);
+  từng FR có actor, inputs, pre/post-condition, luồng chính/lỗi và oracle;
+  từng NFR có môi trường, metric, threshold và cách đánh giá. Có data/state/rule
+  model, interface/auth/error guarantees, impact và RTM.
+- **Discovery** còn phải có Domain research, PRFAQ applicability và Decision
+  (Proceed/Pivot/Kill) kèm bằng chứng đảo ngược; **PRD** có Blast radius.
+- **ADR/Epics** (viết trước SRS): quyết định có alternatives/rationale/consequences
+  và Grill basis; boundaries, readiness/risk; seam kiểm thử; epic/story phủ PR/US,
+  có acceptance và file ownership (chỉ đường dẫn mã nguồn).
+- **SRS** có mục Edge cases (EC) và cấm từ mơ hồ `should/might/optionally`.
+- **TC/Plan:** case có dữ liệu, bước, expected result và oracle độc lập; task có
+  FR/NFR/TC, paths, dependencies và done criterion. Không ghi RED/GREEN trước khi chạy.
+- **Review/Ship:** kết quả thật với command/log/hash, traceability, severity
+  (MUST FIX/SHOULD FIX/NOTED), quality gate, impact; ship có PR và merge strategy;
+  phân biệt readiness với quyền commit/push/deploy và trạng thái đã thực hiện.
+
+**Nhất quán giữa các file:** mỗi file là nguồn của phần nó sở hữu; file sau dùng lại
+nguyên văn tên của file trước. Validator báo `dangling-identifier` nếu ID được trích
+mà file sở hữu không định nghĩa; khớp tên/route/mã kiểm bằng criterion semantic.
+Lỗi ở file trước là yêu cầu reopen phase sở hữu, không tự lách. Độ chi tiết tỷ lệ với
+rủi ro (một bản ghi cho một hành vi quan sát được), không padding.
+
+Validator kiểm tra section có nội dung, bảng có hàng dữ liệu, record có đủ trường,
+đúng contract của file và review theo từng criterion với lý do/section cụ thể.
+Review còn ràng buộc hash của contract/policy; đổi chuẩn nội dung làm review cũ
+hết hiệu lực dù chưa sửa bytes của tài liệu.
+Nó không chứng minh văn bản đúng về nghiệp vụ: vẫn cần review thật và native Accept.
+Không dùng số từ/số dòng làm thước đo; không chấp nhận blanket `PASS: reviewed`.
+
+Chi tiết: [content policy](.sdlc-kit/contracts/content-quality.md) và
+[content rules](.sdlc-kit/contracts/content-rules.json).
+Một bản domain nháp không phải ADR hoàn chỉnh; giữ rõ phase/frontier hiện tại.
+Khi nâng chuẩn hoặc sửa nội dung, không tự chuyển approval cũ sang bản mới.
+
+Framework cài **một lần tại root làm việc**, các phase đọc lại cùng bộ đó.
+Với app nằm dưới một workspace đã có kit, validator có thể dùng thư viện chung:
+
+```bash
+python3 /workspace/.sdlc-kit/scripts/validate.py \
+  --project /workspace/my-app --framework-root /workspace \
+  --state .sdlc/state/my-feature.json
+```
+
+Không cài npm hoặc copy kit thêm vào từng feature/thư mục tài liệu.
+
 ## Lệnh gộp lifecycle — 7 lệnh
 
 Cột **Ghép từ lệnh lẻ** cho biết atomic commands tương ứng với các phase trong
@@ -177,8 +232,8 @@ dùng section tương ứng trong bộ ba file của nó.
 | Lệnh gộp | Ghép từ lệnh lẻ (atomic) | Flow | Output |
 |---|---|---|---|
 | `/sdlc-setup` | `/sdlc-onboard` → `/sdlc-constraints` → `/sdlc-domain` | onboarding → constraints → domain baseline | Shared overview/context, constraints và glossary; không tạo thêm numbered feature doc |
-| `/sdlc-spec` | `/sdlc-discover` → `/sdlc-brd` → `/sdlc-prd` → `/sdlc-srs` | discovery → business → product → requirements | `01-discovery.md` → `02-prd.md` → `03-srs.md` |
-| `/sdlc-plan` | `/sdlc-domain` → `/sdlc-architect` → `/sdlc-design` → `/sdlc-api-design` nếu cần → `/sdlc-test-design` → `/sdlc-tasks` | domain → architecture → design → interfaces nếu cần → test-design → planning | `04-adr.md`, `05-epics.md`, `06-testcases.md`, `07-impl-plan.md`; bổ sung chi tiết vào `03-srs.md` khi cần |
+| `/sdlc-spec` | `/sdlc-discover` → `/sdlc-brd` → `/sdlc-prd` | discovery → business → product | `01-discovery.md` → `02-prd.md` |
+| `/sdlc-plan` | `/sdlc-domain` → `/sdlc-architect` → `/sdlc-srs` → `/sdlc-design` → `/sdlc-api-design` nếu cần → `/sdlc-test-design` → `/sdlc-tasks` | domain → architecture → requirements → design → interfaces nếu cần → test-design → planning | `03-adr.md` + `04-epics.md` → `05-srs.md` → `06-testcases.md` → `07-impl-plan.md`; theo thứ tự VSAF: SRS suy ra từ PRD, ADR và epics |
 | `/sdlc-build` | `/sdlc-implement` lặp cho từng vertical slice | implementation lặp theo vertical slice | Code/tests/migrations thực tế; TASK/TDD/evidence trong `07-impl-plan.md` |
 | `/sdlc-test` | `/sdlc-verify` | Chỉ verification | Results/traceability trong `08-review.md`; không tự sửa code |
 | `/sdlc-review` | `/sdlc-code-review` → `/sdlc-security` → `/sdlc-performance` (theo rủi ro) | code-review → security → performance, độ sâu theo rủi ro | Các section trong `08-review.md`; checkpoint từng phase |
@@ -211,7 +266,7 @@ riêng cho từng phase.
 |---|---|---|---|---|
 | `/sdlc-greenfield` | `/sdlc-setup` → `/sdlc-spec` → `/sdlc-plan` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Khởi tạo baseline dự án | comprehensive | 9 feature files + shared baseline thực sự cần cập nhật |
 | `/sdlc-feature` | `/sdlc-spec` → `/sdlc-plan` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Kiểm tra và liên kết baseline hiện có | standard | 9 feature files; baseline được link, không nhân đôi |
-| `/sdlc-module` | Feature flow: `/sdlc-spec` → `/sdlc-plan` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Làm rõ ownership module và interface boundary | standard | 9 feature files; boundary/contract sections trong `04-adr.md`/`03-srs.md` |
+| `/sdlc-module` | Feature flow: `/sdlc-spec` → `/sdlc-plan` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Làm rõ ownership module và interface boundary | standard | 9 feature files; boundary/contract sections trong `03-adr.md`/`05-srs.md` |
 | `/sdlc-enhance` | `/sdlc-debug` → `/sdlc-srs` + `/sdlc-design` → `/sdlc-test-design` → `/sdlc-tasks` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Delta requirements/design dựa trên impact | standard | Cập nhật 9-file feature set; không thêm impact report mặc định |
 | `/sdlc-hotfix` | `/sdlc-debug` → `/sdlc-srs` → `/sdlc-test-design` → `/sdlc-tasks` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Reproduction, root cause và regression tối thiểu | lightweight | Đúng bộ 3 hotfix files |
 | `/sdlc-migrate` | `/sdlc-debug` → `/sdlc-architect` → `/sdlc-design` → `/sdlc-test-design` → `/sdlc-tasks` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Rehearsal, compatibility và rollback | standard | 9 feature files; migration/TDD trong `07-impl-plan.md`, rollback trong `09-ship.md` |
@@ -235,20 +290,20 @@ verification/review sau thay đổi; tái dùng phase canonical thay vì chép p
 | `/sdlc-discover` | Problem, scope, stakeholders | `01-discovery.md` |
 | `/sdlc-brd` | Mục tiêu đo được, BR/business rules | Business sections trong `02-prd.md` |
 | `/sdlc-prd` | Product requirements, PR/US | Product sections trong `02-prd.md` |
-| `/sdlc-srs` | FR/NFR/UC và measurable criteria | `03-srs.md` |
-| `/sdlc-domain` | Language, invariants, bounded contexts | Shared `GLOSSARY.md`, domain delta trong `04-adr.md` |
-| `/sdlc-architect` | Architecture, alternatives, ADR | `04-adr.md` |
-| `/sdlc-design` | LLD, data, interactions, failure modes | Sections trong `04-adr.md` hoặc `03-srs.md` |
-| `/sdlc-api-design` | API/event/module guarantees | Interface sections `04-adr.md`/`03-srs.md`; executable contracts chỉ khi cần |
+| `/sdlc-srs` | FR/NFR/UC và measurable criteria | `05-srs.md` |
+| `/sdlc-domain` | Language, invariants, bounded contexts | Shared `GLOSSARY.md`, domain delta trong `03-adr.md` |
+| `/sdlc-architect` | Architecture, alternatives, ADR | `03-adr.md` |
+| `/sdlc-design` | LLD, data, interactions, failure modes | Sections trong `03-adr.md` hoặc `05-srs.md` |
+| `/sdlc-api-design` | API/event/module guarantees | Interface sections `03-adr.md`/`05-srs.md`; executable contracts chỉ khi cần |
 | `/sdlc-test-design` | Strategy, seams, TC/coverage | `06-testcases.md` |
-| `/sdlc-tasks` | Vertical slices, TASK, dependencies | `05-epics.md` + `07-impl-plan.md` |
+| `/sdlc-tasks` | Vertical slices, TASK, dependencies | `04-epics.md` + `07-impl-plan.md` |
 | `/sdlc-implement` | Một slice RED → minimal GREEN | Code/tests thực tế + evidence trong `07-impl-plan.md` |
 | `/sdlc-verify` | Chạy test/build/typecheck và traceability | Verification/traceability trong `08-review.md` |
 | `/sdlc-code-review` | Fixed diff, Spec/Standards riêng | Sections trong `08-review.md` |
 | `/sdlc-security` | Threats, findings, remediation evidence | Security section trong `08-review.md` |
 | `/sdlc-performance` | Workload, baseline, measurements | Performance section trong `08-review.md` |
-| `/sdlc-debug` | Repro, hypotheses, root cause/confidence | Analysis sections trong `04-adr.md` hoặc hotfix `01-analysis.md` |
-| `/sdlc-refactor` | Approved seam, behavior-preserving change | `04-adr.md`, TC/plan/review sections và code/tests liên quan |
+| `/sdlc-debug` | Repro, hypotheses, root cause/confidence | Analysis sections trong `03-adr.md` hoặc hotfix `01-analysis.md` |
+| `/sdlc-refactor` | Approved seam, behavior-preserving change | `03-adr.md`, TC/plan/review sections và code/tests liên quan |
 | `/sdlc-complete` | Đồng bộ docs/domain/knowledge | Shared knowledge/glossary/context + completion section `09-ship.md` |
 | `/sdlc-release` | Readiness, deployment/rollback plan | `09-ship.md`; không có deploy authorization ngầm |
 | `/sdlc-retro` | Lessons, owner và follow-up measure | Retrospective sections trong `08-review.md` |
@@ -256,7 +311,7 @@ verification/review sau thay đổi; tái dùng phase canonical thay vì chép p
 Ví dụ lẻ và resume:
 
 ```text
-/sdlc-srs docs/features/payment-retry/03-srs.md standard errors
+/sdlc-srs docs/features/payment-retry/05-srs.md standard errors
 /sdlc-test-design payment-retry standard
 /sdlc-implement payment-retry standard TASK-002
 /sdlc-feature payment-retry standard
@@ -320,7 +375,10 @@ destructive cleanup và dependency install cần ủy quyền riêng.
 - [`.sdlc-kit/references/README.md`](.sdlc-kit/references/README.md) và
   [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md): upstream pinned source,
   license, reuse/adaptation và provenance.
-- Số lượng file đầu ra tham khảo quy ước VSAF; nội dung template được biên soạn
-  riêng cho bộ workflow này.
+- Nội dung/coverage đối chiếu VSAF 6.19.0: discovery, PRD, architecture, SRS,
+  test-design, implementation, review, ship và SRS chi tiết trong `write-srs`.
+  Rich SRS là mức chi tiết chủ động áp dụng ở đây, không phải khẳng định template
+  SRS nhẹ của master VSAF có cùng yêu cầu. Template được biên soạn riêng, không
+  phân phối nguyên văn VSAF; thứ tự file giữ theo flow đã thống nhất.
 - [`docs/framework-design/`](docs/framework-design/): thiết kế/evidence và addendum;
   trạng thái chấp thuận nằm ở approval record tương ứng, không suy ra từ tên file.

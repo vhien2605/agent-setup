@@ -6,14 +6,19 @@ composite phases. `contracts/phases.json` adds the phase-specific semantic bar.
 | Dimension | PASS requires | Failure outcome |
 |---|---|---|
 | Inputs | Existing, applicable, fresh accepted prerequisites | BLOCKED |
-| Structure | Actual artifact set, metadata, required sections, stable IDs, resolving references and trace links validated | FAIL |
-| Semantics | Testable criteria, internally consistent scope/design, no unresolved material ambiguity or blocking findings | FAIL or BLOCKED for missing decision |
+| Structure | Actual artifact set, metadata, nonempty required sections, populated tables, per-ID record fields, stable IDs and resolving references validated | FAIL |
+| Semantics | Each content-profile criterion has actual section references and specific rationale; testable criteria, consistent scope/design and no material ambiguity/blocking findings | FAIL or BLOCKED for missing review/decision |
 | Evidence | Required actual checks pass against current content, with logs and fingerprints | FAIL; unavailable mandatory checks BLOCKED |
 | Human | Actual native Accept for exactly the presented output set and fresh dependency snapshot | BLOCKED |
 
 PASS is conjunctive. NOT_APPLICABLE applies only to a conditional artifact/check,
 with rationale and actual reviewer acceptance. Mandatory phase acceptance and
 failed mandatory checks cannot be waived. NOT_RUN is reporting, not gate success.
+Read `contracts/content-quality.md` from the kit root. A global PASS note,
+generic "reviewed" rationale or file with headings alone cannot satisfy this gate.
+Drafts are assessed at their producing frontier, not silently presented as a
+completed ADR/PRD/release. A stricter content standard reopens affected drafts;
+preserved old approvals do not approve a rewritten artifact or the new standard.
 
 Before asking, show paths, hashes, summary, decisions, assumptions, risks and all
 four quality dimensions. Offer native **Accept / Reject / Revise / Pause**;

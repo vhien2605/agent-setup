@@ -28,10 +28,24 @@ COMMANDS = {
 }
 OUTPUT_FILENAMES = {
     "feature": [
-        "01-discovery.md", "02-prd.md", "03-srs.md", "04-adr.md", "05-epics.md",
+        "01-discovery.md", "02-prd.md", "03-adr.md", "04-epics.md", "05-srs.md",
         "06-testcases.md", "07-impl-plan.md", "08-review.md", "09-ship.md",
     ],
     "hotfix": ["01-analysis.md", "02-review.md", "03-ship.md"],
+}
+DOCUMENT_CONTRACTS = {
+    "01-discovery.md": {"discovery"},
+    "02-prd.md": {"business", "product", "feature-product"},
+    "03-adr.md": {"domain", "architecture", "feature-architecture"},
+    "04-epics.md": {"epics"},
+    "05-srs.md": {"requirements", "feature-requirements"},
+    "06-testcases.md": {"test-design"},
+    "07-impl-plan.md": {"planning", "implementation", "feature-plan"},
+    "08-review.md": {"verification", "review", "feature-review"},
+    "09-ship.md": {"completion", "release"},
+    "01-analysis.md": {"investigation", "hotfix-analysis"},
+    "02-review.md": {"verification", "review", "feature-review"},
+    "03-ship.md": {"completion", "release"},
 }
 PLACEHOLDER = re.compile(r"\b(TODO|TBD|FIXME)\b|\{\{[^}]+\}\}|<insert[^>]*>", re.I)
 
@@ -92,12 +106,266 @@ def frontmatter(text: str) -> tuple[Json, str]:
     return metadata, parts[2]
 
 
+def visible_markdown(body: str) -> str:
+    lines: list[str] = []
+    fence = ""
+    for line in body.splitlines():
+        marker = re.match(r"^\s{0,3}(`{3,}|~{3,})", line)
+        if marker:
+            token = marker.group(1)
+            if not fence:
+                fence = token
+            elif token[0] == fence[0] and len(token) >= len(fence):
+                fence = ""
+            continue
+        if not fence:
+            lines.append(line)
+    return re.sub(r"<!--.*?-->", "", "\n".join(lines), flags=re.S)
+
+
+def section_key(name: str) -> str:
+    return re.sub(r"^\d+(?:\.\d+)*[.)]?[ \t]+", "", name.strip()).casefold()
+
+
+def document_sections(body: str) -> dict[str, str]:
+    """ATX sections outside fenced examples; parent sections include their children."""
+    text = visible_markdown(body)
+    headings = list(re.finditer(r"^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$", text, re.M))
+    result: dict[str, str] = {}
+    for index, heading in enumerate(headings):
+        end = next((other.start() for other in headings[index + 1:]
+                    if len(other.group(1)) <= len(heading.group(1))), len(text))
+        result[section_key(heading.group(2))] = text[heading.end():end].strip()
+    return result
+
+
+def validate_rule_shape(rules: Any, allow_phase: bool = True) -> None:
+    keys = {"sections", "tables", "records", "semantic_criteria", "chapters", "forbidden_terms"}
+    if allow_phase:
+        keys.add("by_phase")
+    if not isinstance(rules, dict) or set(rules) - keys:
+        raise ValueError("Unknown or malformed content rule")
+    for key in ("sections", "semantic_criteria", "chapters"):
+        if not isinstance(rules.get(key, []), list) or any(
+                not isinstance(value, str) or not value.strip() for value in rules.get(key, [])):
+            raise ValueError(f"Content {key} must be a list of nonempty strings")
+    for key, fields, minimum in (("tables", "columns", "min_rows"),
+                                 ("records", "fields", "min_records")):
+        if not isinstance(rules.get(key, []), list):
+            raise ValueError(f"Content {key} must be a list")
+        for rule in rules.get(key, []):
+            if (not isinstance(rule, dict) or not isinstance(rule.get("section"), str) or
+                    not rule["section"].strip() or not isinstance(rule.get(fields), list) or
+                    not rule[fields] or any(not isinstance(value, str) or not value.strip()
+                                           for value in rule[fields]) or
+                    len(set(rule[fields])) != len(rule[fields]) or
+                    type(rule.get(minimum, 1)) is not int or rule.get(minimum, 1) < 1):
+                raise ValueError(f"Invalid content {key}; required records/rows cannot be disabled")
+            if key == "records" and (not isinstance(rule.get("prefix"), str) or
+                                    not re.fullmatch(r"[A-Z][A-Z0-9]*", rule["prefix"])):
+                raise ValueError("Invalid content record prefix")
+    forbidden = rules.get("forbidden_terms", [])
+    if not isinstance(forbidden, list) or any(
+            not isinstance(rule, dict) or set(rule) != {"section", "terms"} or
+            not isinstance(rule["section"], str) or not rule["section"].strip() or
+            not isinstance(rule["terms"], list) or not rule["terms"] or
+            any(not isinstance(term, str) or not re.fullmatch(r"[A-Za-z]+", term)
+                for term in rule["terms"]) for rule in forbidden):
+        raise ValueError("Invalid forbidden_terms rule")
+    phases = rules.get("by_phase", {})
+    if not isinstance(phases, dict) or set(phases) - PHASES:
+        raise ValueError("Unknown content-rule phase")
+    for value in phases.values():
+        validate_rule_shape(value, False)
+
+
+def content_rules(contract: Json, phase: str | None) -> Json:
+    base = contract.get("content_rules", {})
+    validate_rule_shape(base)
+    current = base.get("by_phase", {}).get(phase, {})
+    return {key: base.get(key, []) + current.get(key, [])
+            for key in ("sections", "tables", "records", "semantic_criteria", "chapters",
+                         "forbidden_terms")}
+
+
+def load_contracts(root: Path) -> Json:
+    contracts: Json = json.loads((root / ".sdlc-kit/contracts/artifacts.json").read_text())[
+        "contracts"]
+    profiles: Json = {}
+    policy_hash = ""
+    guidance_hash = ""
+    for contract in contracts.values():
+        selected = contract.get("content_profile")
+        if selected:
+            if not profiles:
+                document = json.loads((root / ".sdlc-kit/contracts/content-rules.json").read_text())
+                if document.get("schema_version") != 1 or not isinstance(document.get("profiles"), dict):
+                    raise ValueError("Invalid content-profile schema")
+                profiles = document["profiles"]
+                policy_hash = digest(root / ".sdlc-kit/contracts/content-rules.json")
+                guidance_hash = digest(root / ".sdlc-kit/contracts/content-quality.md")
+            names = [selected] if isinstance(selected, str) else selected
+            combined: Json = {"by_phase": {}}
+            for name in names:
+                profile = profiles[name]
+                validate_rule_shape(profile)
+                for key in ("sections", "tables", "records", "semantic_criteria", "chapters",
+                            "forbidden_terms"):
+                    combined.setdefault(key, []).extend(profile.get(key, []))
+                for phase, rules in profile.get("by_phase", {}).items():
+                    target = combined["by_phase"].setdefault(phase, {})
+                    for key, value in rules.items():
+                        target.setdefault(key, []).extend(value)
+            contract["content_rules"] = combined
+            contract["content_policy_sha256"] = policy_hash
+            contract["content_guidance_sha256"] = guidance_hash
+            contract["required_sections"] = list(dict.fromkeys(
+                contract.get("required_sections", []) + combined.get("sections", [])))
+    return contracts
+
+
+def contract_fingerprint(contract: Json) -> str:
+    return hashlib.sha256(json.dumps(
+        contract, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def filled(value: str) -> bool:
+    return bool(value.strip()) and value.strip().casefold() not in {
+        "n/a", "not applicable",
+    } and not PLACEHOLDER.search(value) and not re.fullmatch(
+        r"`?<[^>]+>`?|\.\.\.|…|-+", value.strip())
+
+
+def table_cells(line: str) -> list[str]:
+    # Escaped pipes and pipes in inline-code spans are cell contents, not separators.
+    cells: list[str] = []
+    current = ""
+    code = 0
+    index = 0
+    line = line.strip().strip("|")
+    while index < len(line):
+        char = line[index]
+        if char == "\\" and index + 1 < len(line):
+            current += line[index + 1]
+            index += 2
+            continue
+        if char == "`":
+            end = index
+            while end < len(line) and line[end] == "`":
+                end += 1
+            count = end - index
+            if not code:
+                code = count
+            elif code == count:
+                code = 0
+            current += line[index:end]
+            index = end
+            continue
+        if char == "|" and not code:
+            cells.append(current.strip())
+            current = ""
+        else:
+            current += char
+        index += 1
+    return cells + [current.strip()]
+
+
+def validate_content(body: str, contract: Json, phase: str | None,
+                     identity: str, checks: list[Json]) -> None:
+    sections = document_sections(body)
+    rules = content_rules(contract, phase)
+    if rules["chapters"]:
+        actual = re.findall(r"^##[ \t]+(\d+[.)]?[ \t]+.+?)[ \t]*#*[ \t]*$",
+                            visible_markdown(body), re.M)
+        if [value.casefold() for value in actual] != [
+                value.casefold() for value in rules["chapters"]]:
+            check(checks, "structural", "wrong-document-chapters", identity, "FAIL")
+    for name in rules["sections"]:
+        text = sections.get(name.casefold(), "")
+        prose = re.sub(r"^#{1,6}[ \t]+.*$", "", text, flags=re.M)
+        if not re.search(r"\w", prose):
+            check(checks, "structural", "empty-required-section", f"{identity}: {name}", "FAIL")
+    for rule in rules["tables"]:
+        lines = sections.get(rule["section"].casefold(), "").splitlines()
+        columns = [name.casefold() for name in rule["columns"]]
+        found = False
+        for index, line in enumerate(lines[:-1]):
+            if not line.strip().startswith("|"):
+                continue
+            header = [name.casefold() for name in table_cells(line)]
+            separator = table_cells(lines[index + 1])
+            if (not set(columns).issubset(header) or len(separator) != len(header) or
+                    not all(re.fullmatch(r":?-{3,}:?", cell.strip()) for cell in separator)):
+                continue
+            rows = []
+            for row in lines[index + 2:]:
+                if not row.strip().startswith("|"):
+                    break
+                rows.append(table_cells(row))
+            if len(rows) < rule.get("min_rows", 1):
+                break
+            found = True
+            if len(set(header)) != len(header) or any(
+                    len(row) != len(header) or any(not filled(row[header.index(column)])
+                                                  for column in columns) for row in rows):
+                check(checks, "structural", "incomplete-content-table",
+                      f"{identity}: {rule['section']}", "FAIL")
+            break
+        if not found:
+            check(checks, "structural", "missing-content-table",
+                  f"{identity}: {rule['section']}", "FAIL")
+    for rule in rules["forbidden_terms"]:
+        text = sections.get(rule["section"].casefold(), "")
+        for term in rule["terms"]:
+            if re.search(rf"\b{re.escape(term)}\b", text, re.I):
+                check(checks, "structural", "vague-requirement-language",
+                      f"{identity}: {rule['section']}: {term}", "FAIL")
+    for rule in rules["records"]:
+        group = sections.get(rule["section"].casefold(), "")
+        identifiers = re.findall(
+            rf"^#{{1,6}}[ \t]+({re.escape(rule['prefix'])}-\d+)\b", group, re.M | re.I)
+        if len({identity.casefold() for identity in identifiers}) != len(identifiers):
+            check(checks, "structural", "duplicate-content-record",
+                  f"{identity}: {rule['prefix']}", "FAIL")
+        sections_in_group = document_sections(group)
+        records = [(name, text) for name, text in sections_in_group.items()
+                   if re.match(rf"^{re.escape(rule['prefix'])}-\d+\b", name, re.I)]
+        if len(records) < rule.get("min_records", 1):
+            check(checks, "structural", "missing-content-record",
+                  f"{identity}: {rule['prefix']}", "FAIL")
+        ids: set[str] = set()
+        for name, text in records:
+            record_id = re.match(r"[\w-]+", name)
+            if record_id is None:
+                continue
+            if record_id[0] in ids:
+                check(checks, "structural", "duplicate-content-record", f"{identity}: {name}", "FAIL")
+            ids.add(record_id[0])
+            for field in rule["fields"]:
+                values = [first + "\n" + rest for first, rest in re.findall(
+                    rf"^[ \t]*-[ \t]+{re.escape(field)}(?:[ \t]*\([^)\n]*\))?:[ \t]*(.*)$((?:\n[ \t]+\S.*|\n[ \t]*)*)",
+                    text, re.M | re.I)]
+                if len(values) != 1 or not filled(values[0]):
+                    check(checks, "structural", "incomplete-content-record",
+                          f"{identity}: {name}: {field}", "FAIL")
+
+
 def validate_artifact(root: Path, artifact: Json, contracts: Json,
-                      checks: list[Json]) -> str | None:
+                      checks: list[Json], phase: str | None = None) -> str | None:
     path = contained(root, artifact["path"])
     if not path.is_file():
         check(checks, "structural", "missing-artifact", str(artifact["path"]), "FAIL")
         return None
+    filename = Path(artifact["path"]).name
+    allowed = DOCUMENT_CONTRACTS.get(filename)
+    if filename == "03-adr.md" and phase in {"architecture", "design", "interfaces"}:
+        allowed = {"architecture", "feature-architecture"}
+    if filename == "02-prd.md" and phase == "product":
+        allowed = {"product", "feature-product"}
+    if filename in {"09-ship.md", "03-ship.md"} and phase == "release":
+        allowed = {"release"}
+    if allowed is not None and artifact.get("contract") not in allowed:
+        check(checks, "structural", "wrong-document-contract", artifact["path"], "FAIL")
     contract = contracts.get(str(artifact.get("contract", "")))
     if not isinstance(contract, dict):
         raise ValueError(f"Unknown artifact contract: {artifact.get('contract')}")
@@ -132,10 +400,9 @@ def validate_artifact(root: Path, artifact: Json, contracts: Json,
     for key in ("dependencies", "traceability"):
         if metadata.get(key) != artifact.get(key, []):
             check(checks, "structural", "metadata-mismatch", f"{artifact['id']}: {key}", "FAIL")
-    headings = {match.group(1).strip().casefold() for match in
-                re.finditer(r"^#{1,6}\s+(.+?)\s*#*\s*$", body, re.M)}
+    headings = set(document_sections(body))
     for section in contract.get("required_sections", []):
-        if section.casefold() not in headings:
+        if section_key(section) not in headings:
             check(checks, "structural", "missing-section", f"{artifact['id']}: {section}", "FAIL")
     if PLACEHOLDER.search(body):
         check(checks, "structural", "placeholder-content", artifact["id"], "FAIL")
@@ -146,11 +413,9 @@ def validate_artifact(root: Path, artifact: Json, contracts: Json,
         if not target.is_relative_to(root.resolve()) or not target.exists():
             check(checks, "structural", "broken-artifact-link", f"{artifact['id']}: {link}", "FAIL")
     if contract.get("requires_acceptance_criteria"):
-        section_match = re.search(
-            r"^#{1,6}[ \t]+Acceptance criteria[ \t]*\n(.*?)(?=^#{1,6}[ \t]|\Z)",
-            body, re.M | re.S | re.I)
-        if section_match is None or not section_match.group(1).strip():
+        if not document_sections(body).get("acceptance criteria", "").strip():
             check(checks, "structural", "missing-criteria", artifact["id"], "FAIL")
+    validate_content(body, contract, phase, artifact["id"], checks)
     check(checks, "structural", "artifact-checked", artifact["id"])
     return digest(path)
 
@@ -248,7 +513,7 @@ def state_shape(state: Any) -> None:
 
 
 def validate_review_and_evidence(root: Path, state: Json, hashes: Json,
-                                 checks: list[Json]) -> None:
+                                 checks: list[Json], contracts: Json | None = None) -> None:
     semantic = state.get("semantic_review", {})
     status = semantic.get("status")
     if status != "PASS" or not semantic.get("notes"):
@@ -258,6 +523,43 @@ def validate_review_and_evidence(root: Path, state: Json, hashes: Json,
         check(checks, "semantic", "stale-semantic-review", "Review snapshots differ", "BLOCKED")
     else:
         check(checks, "semantic", "semantic-review", "Recorded review matches current snapshots")
+    if contracts is None:
+        contracts = load_contracts(root)
+    reviews = semantic.get("artifact_reviews", {})
+    for artifact in state["artifacts"]:
+        phase = state["phase"] if artifact["id"] in state.get(
+            "phase_artifacts", [item["id"] for item in state["artifacts"]]) else None
+        rules = content_rules(contracts[artifact["contract"]], phase)
+        criteria = rules["semantic_criteria"]
+        if not criteria:
+            continue
+        expected_contract = contract_fingerprint(contracts[artifact["contract"]])
+        reviewed_contract = semantic.get("contract_hashes", {}).get(artifact["id"])
+        if reviewed_contract != expected_contract:
+            check(checks, "semantic", "stale-semantic-contract",
+                  f"{artifact['id']}: content contract was not reviewed at its current hash",
+                  "BLOCKED")
+        path = contained(root, artifact["path"])
+        sections = document_sections(path.read_text()) if path.is_file() else {}
+        for criterion in criteria:
+            entry = reviews.get(artifact["id"], {}).get(criterion)
+            if not isinstance(entry, dict):
+                check(checks, "semantic", "missing-semantic-criterion",
+                      f"{artifact['id']}: {criterion}", "BLOCKED")
+            elif (not isinstance(entry.get("rationale"), str) or
+                  not entry["rationale"].strip() or not isinstance(entry.get("sections"), list) or
+                  entry["rationale"].strip().casefold().rstrip(".!") in {
+                      "reviewed", "checked", "pass", "ok", "yes", "looks good", "n/a",
+                      "not applicable", "sufficient",
+                  } or
+                  not entry["sections"] or any(not isinstance(section, str) or
+                      section_key(section) not in sections for section in entry["sections"])):
+                check(checks, "semantic", "invalid-semantic-criterion",
+                      f"{artifact['id']}: {criterion}", "BLOCKED")
+            elif entry.get("status") != "PASS":
+                check(checks, "semantic", "unresolved-semantic-criterion",
+                      f"{artifact['id']}: {criterion}",
+                      "FAIL" if entry.get("status") == "FAIL" else "BLOCKED")
     evidence = state.get("evidence", [])
     source_paths = {path for req in state.get("requirements", []) for path in req.get("sources", [])}
     source_paths.update(test["path"] for test in state.get("test_cases", []))
@@ -344,11 +646,45 @@ def validate_traceability(root: Path, state: Json, checks: list[Json]) -> None:
             check(checks, "evidence", "failed-test-result", identity, "FAIL")
 
 
-def validate_project(root: Path, state: Any) -> Json:
+ID_OWNERS = {"FR": "05-srs.md", "NFR": "05-srs.md", "EC": "05-srs.md", "UC": "05-srs.md",
+             "RULE": "05-srs.md", "BR": "02-prd.md", "PR": "02-prd.md", "US": "02-prd.md",
+             "ADR": "03-adr.md", "EPIC": "04-epics.md", "STORY": "04-epics.md",
+             "TC": "06-testcases.md", "TASK": "07-impl-plan.md"}
+ID_PATTERN = re.compile(r"\b(" + "|".join(ID_OWNERS) + r")-(\d+)\b")
+
+
+def validate_cross_references(root: Path, state: Json, checks: list[Json]) -> None:
+    """Every ID cited in a feature document must be defined where its prefix is owned.
+
+    Only checked when the owning document is part of the project, so a document that
+    cites a phase not yet written is not penalised."""
+    by_name: dict[str, tuple[Path, str]] = {}
+    for artifact in state.get("artifacts", []):
+        path = contained(root, artifact["path"])
+        if path.name in set(ID_OWNERS.values()) and path.is_file():
+            by_name[path.name] = (path, visible_markdown(path.read_text(encoding="utf-8")))
+    defined: dict[str, set[str]] = {}
+    for name, (_, body) in by_name.items():
+        found = set()
+        for line in body.splitlines():
+            head = re.match(r"^[ \t]*(?:#{1,6}[ \t]+|[-*][ \t]+|\|[ \t]*)?\**((?:" +
+                            "|".join(ID_OWNERS) + r")-\d+)\b", line)
+            if head:
+                found.add(head.group(1))
+        defined[name] = found
+    for name, (_, body) in by_name.items():
+        missing = sorted({f"{m.group(1)}-{m.group(2)}" for m in ID_PATTERN.finditer(body)
+                          if ID_OWNERS[m.group(1)] in by_name and
+                          f"{m.group(1)}-{m.group(2)}" not in defined[ID_OWNERS[m.group(1)]]})
+        for identifier in missing:
+            check(checks, "structural", "dangling-identifier", f"{name}: {identifier}", "FAIL")
+
+
+def validate_project(root: Path, state: Any, framework_root: Path | None = None) -> Json:
     checks: list[Json] = []
     try:
         state_shape(state)
-        contracts = json.loads((root / ".sdlc-kit/contracts/artifacts.json").read_text())["contracts"]
+        contracts = load_contracts(root if framework_root is None else framework_root)
         hashes: Json = {}
         paths: set[Path] = set()
         for artifact in state.get("artifacts", []):
@@ -356,12 +692,15 @@ def validate_project(root: Path, state: Any) -> Json:
             if path in paths:
                 raise ValueError(f"Multiple artifact IDs for the same file: {artifact['path']}")
             paths.add(path)
-            fingerprint = validate_artifact(root, artifact, contracts, checks)
+            phase = state["phase"] if artifact["id"] in state.get(
+                "phase_artifacts", [item["id"] for item in state["artifacts"]]) else None
+            fingerprint = validate_artifact(root, artifact, contracts, checks, phase)
             if fingerprint:
                 hashes[artifact["id"]] = fingerprint
         validate_acceptance(state, hashes, checks)
-        validate_review_and_evidence(root, state, hashes, checks)
+        validate_review_and_evidence(root, state, hashes, checks, contracts)
         validate_traceability(root, state, checks)
+        validate_cross_references(root, state, checks)
         check(checks, "structural", "contracts", f"Loaded {len(contracts)} artifact contracts")
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError,
             yaml.YAMLError) as error:
@@ -394,7 +733,7 @@ def validate_framework(root: Path) -> Json:
             resources.append(phase["checkpoint"])
             resources.extend(f".claude/skills/{name}/SKILL.md"
                              for name in phase["skills"] + phase.get("conditional_skills", []))
-        contracts = json.loads((root / ".sdlc-kit/contracts/artifacts.json").read_text())["contracts"]
+        contracts = load_contracts(root)
         outputs = json.loads((root / ".sdlc-kit/contracts/output-map.json").read_text())
         for kind, count in (("feature", 9), ("hotfix", 3)):
             documents = outputs[kind]["markdown_files"]
@@ -405,6 +744,17 @@ def validate_framework(root: Path) -> Json:
             for doc in documents:
                 if doc["contract"] not in contracts or any(p not in PHASES for p in doc["phases"]):
                     raise ValueError(f"Invalid output contract or phase: {doc['path']}")
+                contract = contracts[doc["contract"]]
+                if not contract.get("content_rules"):
+                    raise ValueError(f"Missing content profile: {doc['path']}")
+                template = contained(root, doc["template"])
+                if template.is_file():
+                    headings = document_sections(template.read_text())
+                    required = list(contract["required_sections"])
+                    for rules in contract["content_rules"].get("by_phase", {}).values():
+                        required.extend(rules.get("sections", []))
+                    if any(name.casefold() not in headings for name in required):
+                        raise ValueError(f"Template does not cover content sections: {doc['template']}")
                 resources.append(doc["template"])
         for resource in resources:
             if not contained(root, resource).is_file():
@@ -460,17 +810,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, default=Path("."))
     parser.add_argument("--state")
+    parser.add_argument("--framework-root", type=Path,
+                        help="Read shared contracts from this explicit root; do not copy the kit into the app")
     parser.add_argument("--framework", action="store_true",
                         help="Validate pack structure, not project approval")
     args = parser.parse_args()
     try:
         if args.framework:
-            result = validate_framework(args.project)
+            result = validate_framework(args.project if args.framework_root is None
+                                        else args.framework_root)
         else:
             if args.state is None:
                 parser.error("--state or --framework is required")
             state = json.loads(contained(args.project, args.state).read_text())
-            result = validate_project(args.project, state)
+            result = validate_project(args.project, state, args.framework_root)
     except (OSError, ValueError, TypeError) as error:
         result = report([dict(category="structural", code="invalid-input",
                               message=str(error), outcome="FAIL")])

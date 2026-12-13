@@ -313,13 +313,30 @@ class ArtifactContractTests(unittest.TestCase):
 
 
 class FrameworkDiscoveryTests(unittest.TestCase):
-    def test_feature_outputs_follow_spec_then_plan_order(self):
+    def test_feature_outputs_follow_vsaf_architecture_then_srs_order(self):
         root = MODULE_PATH.parents[2]
         output_map = json.loads((root / ".sdlc-kit/contracts/output-map.json").read_text())
         self.assertEqual([doc["path"] for doc in output_map["feature"]["markdown_files"]], [
-            "01-discovery.md", "02-prd.md", "03-srs.md", "04-adr.md", "05-epics.md",
+            "01-discovery.md", "02-prd.md", "03-adr.md", "04-epics.md", "05-srs.md",
             "06-testcases.md", "07-impl-plan.md", "08-review.md", "09-ship.md",
         ])
+
+    def test_architecture_precedes_requirements_in_every_feature_flow_like_vsaf(self):
+        root = MODULE_PATH.parents[2]
+        catalog = json.loads((root / ".sdlc-kit/workflows/catalog.json").read_text())
+        rows = [row for key in catalog.values() if isinstance(key, list)
+                for row in key if isinstance(row, dict) and row.get("kind") == "scenario"
+                and "requirements" in row.get("phases", []) and "product" in row["phases"]
+                and "architecture" in row["phases"]]
+        self.assertTrue(rows)
+        for row in rows:
+            phases = row["phases"]
+            self.assertLess(phases.index("product"), phases.index("architecture"), row["id"])
+            self.assertLess(phases.index("architecture"), phases.index("requirements"), row["id"])
+        output_map = json.loads((root / ".sdlc-kit/contracts/output-map.json").read_text())
+        epics = next(d for d in output_map["feature"]["markdown_files"]
+                     if d["path"] == "04-epics.md")
+        self.assertEqual(epics["phases"], ["architecture"])
 
     def test_framework_rejects_output_documents_out_of_order(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -341,6 +358,7 @@ class FrameworkDiscoveryTests(unittest.TestCase):
     def test_missing_command_adapter_or_phase_resource_fails_framework_gate(self):
         for missing in (".opencode/commands/sdlc-setup.md",
                         ".sdlc-kit/workflows/phases/onboarding.md",
+                        ".sdlc-kit/contracts/content-rules.json",
                         ".sdlc-kit/templates/feature-plan.md"):
             with self.subTest(missing=missing), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)

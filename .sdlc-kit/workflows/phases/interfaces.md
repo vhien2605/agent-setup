@@ -6,7 +6,7 @@ Specify operations/messages, schemas, authorization, errors, idempotency,
 pagination, versioning and compatibility as applicable. Place actual editable
 OpenAPI/AsyncAPI or stack-native contracts under scope `contracts/` only when
 needed; validate with trusted stack tooling. Index/interface sections live in
-`04-adr.md` or `03-srs.md` (hotfix `01-analysis.md`), not a new index file.
+`03-adr.md` or `05-srs.md` (hotfix `01-analysis.md`), not a new index file.
 Include actual contract files in the checkpoint using `openapi-yaml`,
 `asyncapi-yaml`, `structured-json` or `file` contracts as appropriate.
 
