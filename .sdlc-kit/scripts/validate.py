@@ -448,6 +448,13 @@ def validate_acceptance(state: Json, hashes: Json, checks: list[Json]) -> None:
     for artifact in state.get("artifacts", []):
         identity = artifact["id"]
         parents = dependencies(identity, set())
+        if artifact.get("contract") == "file":
+            # Code, tests, config and logs are bound by evidence freshness (every evidence
+            # entry must match the current hash of the whole artifact set), not by a
+            # human approval of their bytes. Human Accept applies to document artifacts.
+            valid[identity] = True
+            check(checks, "acceptance", "evidence-bound-file", identity)
+            continue
         matching = [record for record in approvals if identity in record.get("artifacts", {})]
         valid[identity] = False
         if not matching:

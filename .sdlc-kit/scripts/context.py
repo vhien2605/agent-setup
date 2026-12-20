@@ -20,6 +20,7 @@ PHASES = {
     "implementation", "verification", "code-review", "security", "performance",
     "investigation", "refactoring", "completion", "release", "retrospective",
 }
+STATE_LIMIT = 1048576  # canonical state may grow with evidence; snapshots stay 131072
 UNSUPPORTED = {errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP, errno.EXDEV, errno.EINVAL}
 
 
@@ -268,9 +269,9 @@ def save_snapshot(project: Path, scope: str, summary: Any, *,
     try:
         _summary(summary, root, saving=True)
         own = f".sdlc/state/{scope}.json"
-        state_bytes = _file(root, own, limit=131072)
+        state_bytes = _file(root, own, limit=STATE_LIMIT)
         assert state_bytes is not None
-        state = _json(state_bytes, 131072)
+        state = _json(state_bytes, STATE_LIMIT)
         if (not isinstance(state, dict) or type(state.get("schema_version")) is not int or
                 state["schema_version"] != 1 or state.get("scope") != scope or
                 not isinstance(state.get("phase"), str) or state["phase"] not in PHASES or

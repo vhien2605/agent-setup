@@ -65,8 +65,9 @@ Load `sdlc-governance` before any producing phase. Engineering procedures live i
    the accepted plan. Redact secrets. Record unavailable checks as NOT_RUN.
 4. Present the **entire phase artifact set**, exact paths and hashes, input
    snapshots, decisions, assumptions, risks, blockers and validation/evidence.
-   Use the runtime's native question tool with **Accept / Reject / Revise /
-   Pause**. Offer Review as a separate inspect-and-reask action when needed,
+   Present documents only (code, tests and config are covered by the evidence in
+   step 3, not approved by hash). Use the runtime's native question tool with
+   **Accept / Reject / Revise / Pause**. Offer Review as a separate inspect-and-reask action when needed,
    respecting runtime option limits. Ask for this version, not blanket consent.
 5. Apply `../gates/phase-gate.md` and `sdlc-governance`: rehash before recording
    an actual Accept; any change requires re-presentation. Write a separate durable
@@ -91,6 +92,12 @@ find the frontier quickly. They are navigation only, never approval.
   blocker or before an expected handoff. Do not wait for the end of the session and
   do not run a timer. A save is a progress note: it never grants Accept, refreshes
   an old approval, runs the `next_action` or replaces `validate.py`.
+- **Optional Claude Code hooks (opt-in):** `.sdlc-kit/scripts/context_hook.py` runs on
+  `SessionStart` to inject the newest snapshot as navigation (status, summary or changed
+  paths, or a pointer to bounded canonical discovery) and on `Stop` to remind once to
+  save when canonical state changed since the last snapshot. It is read-only, never
+  approves and never fails a session. Add it yourself in `.claude/settings.json`; see
+  the root README. It does not replace the protocol above for other runtimes.
 - A failed or colliding save is reported as such; unpublished work is not claimed
   as checkpointed.
 
@@ -110,6 +117,10 @@ Accept checkpoint or the authority rules in `AGENTS.md`.
   phase checkpoint, where the user can still Revise.
 - **Batch** the remaining questions into one call (at most 4), each stating the
   recommended option first. Never ask the same question twice in a phase.
+- **Two kinds of box.** The Accept / Reject / Revise / Pause box approves *document*
+  outputs. Coding, design-choice and scope questions use ordinary decision questions
+  with concrete options and a recommended default. Never present code or a hash
+  manifest of code for approval; bind it with passing evidence instead.
 - **Small tasks** (typo, comment, single-file doc fix, rename without contract
   impact, running checks) are done directly and reported; no question box unless
   a rule above applies.
@@ -137,5 +148,6 @@ is explicit: explain impact, checkpoint changed inputs, then reaccept dependents
 Artifact acceptance permits progression, not a commit, push, tracker publication,
 dependency installation, production write, destructive containment or deployment.
 Obtain separate authorization for those actions. Preserve unrelated source/config
-and agent definitions. No scheduler, recursive slash execution or runtime hooks
-are introduced by this protocol.
+and agent definitions. No scheduler, recursive slash execution or per-tool-call hooks
+are introduced by this protocol. The only hooks are the optional, opt-in
+session hooks described under Session continuity; the installer never writes them.

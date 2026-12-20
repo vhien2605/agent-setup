@@ -1,0 +1,18 @@
+test_code_files_are_evidence_bound_not_human_approved (test_validation.ArtifactContractTests.test_code_files_are_evidence_bound_not_human_approved) ... FAIL
+
+======================================================================
+FAIL: test_code_files_are_evidence_bound_not_human_approved (test_validation.ArtifactContractTests.test_code_files_are_evidence_bound_not_human_approved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_validation.py", line 213, in test_code_files_are_evidence_bound_not_human_approved
+    self.assertEqual(result["outcome"], "PASS", result)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'BLOCKED' != 'PASS'
+- BLOCKED
++ PASS
+ : {'outcome': 'BLOCKED', 'checks': [{'category': 'structural', 'code': 'artifact-checked', 'message': 'DOC-001', 'outcome': 'PASS'}, {'category': 'structural', 'code': 'artifact-checked', 'message': 'FILE-001', 'outcome': 'PASS'}, {'category': 'acceptance', 'code': 'accepted-snapshot', 'message': 'DOC-001', 'outcome': 'PASS'}, {'category': 'acceptance', 'code': 'missing-approval', 'message': 'FILE-001', 'outcome': 'BLOCKED'}, {'category': 'semantic', 'code': 'semantic-review', 'message': 'Recorded review matches current snapshots', 'outcome': 'PASS'}, {'category': 'evidence', 'code': 'engineering-evidence', 'message': 'tests', 'outcome': 'PASS'}, {'category': 'structural', 'code': 'contracts', 'message': 'Loaded 2 artifact contracts', 'outcome': 'PASS'}]}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.010s
+
+FAILED (failures=1)

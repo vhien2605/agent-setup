@@ -23,7 +23,7 @@ giữ nguyên bản hiện có. Không xem cập nhật package là đã migrate
 **Cài một lần, tự thiết lập ngay** tại root repository code đang làm:
 
 ```bash
-npm install --save-dev @hienvm6/sdlc-kit@0.3.0
+npm install --save-dev @hienvm6/sdlc-kit@0.4.0
 ```
 
 `postinstall` tạo `.sdlc-kit/` và các entry point native; không cần chạy `init`.
@@ -32,13 +32,13 @@ Settings đã có sẽ được giữ nguyên, không tự upgrade hoặc ghi đ
 **Không muốn thêm dependency vào dự án:** dùng một lệnh:
 
 ```bash
-npx @hienvm6/sdlc-kit@0.3.0
+npx @hienvm6/sdlc-kit@0.4.0
 ```
 
 Hoặc chỉ định repository đích:
 
 ```bash
-npx @hienvm6/sdlc-kit@0.3.0 --project /path/to/my-app
+npx @hienvm6/sdlc-kit@0.4.0 --project /path/to/my-app
 ```
 
 Cần Node.js 18+ và Python 3.10+; validator cần thêm PyYAML trong môi trường Python
@@ -61,6 +61,27 @@ node .sdlc-kit/bin/sdlc-kit.mjs context read <scope> --project <project>
 summary; lỗi đầu vào hoặc I/O trả JSON trên stderr. Không đưa secrets hoặc full
 chat vào summary. Agent đọc snapshot khi bắt đầu/tiếp tục và lưu tại các safe boundary theo
 `.sdlc-kit/workflows/README.md` (mục Session continuity); thiếu context thì khám phá canonical có giới hạn.
+
+#### Hook tự động (tùy chọn, Claude Code)
+
+Installer không ghi settings của bạn. Muốn session tự đọc context khi mở/tiếp tục và
+được nhắc lưu khi dừng, thêm vào `.claude/settings.json` của project:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [{"matcher": "startup|resume|clear|compact", "hooks": [
+      {"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.sdlc-kit/scripts/context_hook.py"}]}],
+    "Stop": [{"hooks": [
+      {"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.sdlc-kit/scripts/context_hook.py"}]}]
+  }
+}
+```
+
+`SessionStart` chèn snapshot mới nhất làm navigation (CURRENT/STALE/MISSING); `Stop`
+chỉ nhắc lưu một lần khi `.sdlc/state/<scope>.json` đổi sau snapshot cuối. Hook chỉ đọc,
+không approve, không bao giờ làm hỏng session; không có timer hay hook từng tool call.
+Muốn tắt, xóa hai mục trên.
 
 ### Qua GitHub — không cần chờ npm
 

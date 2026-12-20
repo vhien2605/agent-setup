@@ -12,12 +12,15 @@
   Markdown files, hotfix three; review/evidence belong in canonical sections.
   This scoping does not authorize edits to agent definitions or provider config.
 - Every producing phase needs its own passing gate and real native-question
-  acceptance of exact artifact/dependency hashes. A composite does not defer this
+  acceptance of exact document artifact/dependency hashes; code, tests and config
+  (contract `file`) are bound by fresh passing evidence, not by a hash-approval box. A composite does not defer this
   to one final approval. Missing interaction or evidence blocks progression.
 - Ask native questions sparingly: only for material decisions or scoped authority,
   batched, with a recommended default; trivial choices use the default and are
   recorded as assumptions (see Question budget in `.sdlc-kit/workflows/README.md`).
-  This never waives the per-phase Accept gate.
+  This never waives the per-phase Accept gate for documents. Use two kinds of box:
+  an output-approval box only for documents, and ordinary decision questions (with
+  concrete options) for coding choices; never ask to approve code by hash.
 - Keep operations project-local and within explicit authority. Deployment, pushes,
   commits, destructive cleanup and dependency installation need scoped authority;
   no automatic reset, global linking or unrelated-work removal.

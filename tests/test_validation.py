@@ -182,6 +182,42 @@ class ArtifactContractTests(unittest.TestCase):
         if outcome:
             self.assertEqual(result["outcome"], outcome, result)
 
+    def test_code_files_are_evidence_bound_not_human_approved(self):
+        contracts_path = self.root / ".sdlc-kit/contracts/artifacts.json"
+        contracts = json.loads(contracts_path.read_text())
+        contracts["contracts"]["file"] = {"format": "text", "required_sections": [],
+                                          "required_metadata": [], "requires_acceptance_criteria": False}
+        contracts_path.write_text(json.dumps(contracts))
+        code = self.root / "src.py"
+        code.write_text("print('ok')\n")
+        self.state["artifacts"].append({"id": "FILE-001", "path": "src.py", "contract": "file",
+                                        "status": "IN_REVIEW", "dependencies": ["DOC-001"],
+                                        "traceability": []})
+        self.state["source_files"] = ["src.py"]
+        self.state["required_evidence"] = ["tests"]
+
+        def hashes():
+            return {"DOC-001": hashlib.sha256(self.path.read_bytes()).hexdigest(),
+                    "FILE-001": hashlib.sha256(code.read_bytes()).hexdigest()}
+
+        def record():
+            (self.root / "tests.log").write_text("ok\n")
+            self.state["semantic_review"]["artifact_hashes"] = hashes()
+            self.state["evidence"] = [{"kind": "tests", "command": "python3 -m unittest", "exit_code": 0,
+                                       "output_path": "tests.log", "artifact_hashes": hashes(),
+                                       "source_hashes": {"src.py": hashlib.sha256(code.read_bytes()).hexdigest()}}]
+
+        record()
+        self.accept(fingerprints={"DOC-001": hashes()["DOC-001"]})
+        result = self.validate()
+        self.assertEqual(result["outcome"], "PASS", result)
+        self.assertFalse(any(c["code"] in {"missing-approval", "unaccepted-dependency"}
+                             for c in result["checks"]), result)
+        code.write_text("print('changed')\n")
+        self.assert_code("stale-evidence", "BLOCKED")
+        record()
+        self.assertEqual(self.validate()["outcome"], "PASS")
+
     def test_missing_artifact_fails_structure(self):
         self.state["artifacts"][0]["path"] = "missing.md"
         self.assert_code("missing-artifact", "FAIL")

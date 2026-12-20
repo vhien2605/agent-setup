@@ -1,6 +1,6 @@
 {
   "name": "@hienvm6/sdlc-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Project-local SDLC workflows for OpenCode and Claude Code",
   "license": "MIT",
   "repository": {
@@ -29,6 +29,7 @@
     ".sdlc-kit/workflows/",
     ".sdlc-kit/scripts/install.py",
     ".sdlc-kit/scripts/context.py",
+    ".sdlc-kit/scripts/context_hook.py",
     ".sdlc-kit/scripts/validate.py",
     "THIRD_PARTY_NOTICES.md",
     "LICENSE"

@@ -194,6 +194,13 @@ class InstallationTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertEqual(json.loads(result.stderr)["code"], "MISSING")
 
+    def test_installed_project_gets_hook_script_but_no_settings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            self.assertEqual(self.install(project).returncode, 0)
+            self.assertTrue((project / ".sdlc-kit/scripts/context_hook.py").is_file())
+            self.assertFalse((project / ".claude/settings.json").exists())
+
     def test_repeat_install_is_refused_without_overwriting(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)

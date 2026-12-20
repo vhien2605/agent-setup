@@ -1,0 +1,137 @@
+test_current_snapshot_is_surfaced_as_navigation_not_approval (test_context_hook.SessionStartTests.test_current_snapshot_is_surfaced_as_navigation_not_approval) ... FAIL
+test_hook_is_read_only (test_context_hook.SessionStartTests.test_hook_is_read_only) ... ok
+test_malformed_input_never_breaks_the_session (test_context_hook.SessionStartTests.test_malformed_input_never_breaks_the_session) ... FAIL
+test_missing_snapshot_points_to_bounded_canonical_discovery (test_context_hook.SessionStartTests.test_missing_snapshot_points_to_bounded_canonical_discovery) ... FAIL
+test_no_sdlc_scope_is_silent (test_context_hook.SessionStartTests.test_no_sdlc_scope_is_silent) ... FAIL
+test_stale_snapshot_lists_changed_paths_and_demands_revalidation (test_context_hook.SessionStartTests.test_stale_snapshot_lists_changed_paths_and_demands_revalidation) ... FAIL
+test_changed_state_after_save_blocks_but_current_snapshot_does_not (test_context_hook.StopTests.test_changed_state_after_save_blocks_but_current_snapshot_does_not) ... ERROR
+test_no_sdlc_scope_never_blocks_stop (test_context_hook.StopTests.test_no_sdlc_scope_never_blocks_stop) ... FAIL
+test_unsaved_state_blocks_stop_once_with_a_save_reminder (test_context_hook.StopTests.test_unsaved_state_blocks_stop_once_with_a_save_reminder) ... FAIL
+
+======================================================================
+ERROR: test_changed_state_after_save_blocks_but_current_snapshot_does_not (test_context_hook.StopTests.test_changed_state_after_save_blocks_but_current_snapshot_does_not)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context_hook.py", line 114, in test_changed_state_after_save_blocks_but_current_snapshot_does_not
+    self.assertEqual(json.loads(run_hook(root, "Stop").stdout)["decision"], "block")
+                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+FAIL: test_current_snapshot_is_surfaced_as_navigation_not_approval (test_context_hook.SessionStartTests.test_current_snapshot_is_surfaced_as_navigation_not_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context_hook.py", line 53, in test_current_snapshot_is_surfaced_as_navigation_not_approval
+    text = self.context(run_hook(root, "SessionStart", source="resume"))
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context_hook.py", line 44, in context
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : python3: can't open file '/home/hvu6582/workflow/agent-setup/.sdlc-kit/scripts/context_hook.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_malformed_input_never_breaks_the_session (test_context_hook.SessionStartTests.test_malformed_input_never_breaks_the_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context_hook.py", line 83, in test_malformed_input_never_breaks_the_session
+    self.assertEqual((result.returncode, result.stdout.strip()), (0, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (2, '') != (0, '')
+
+First differing element 0:
+2
+0
+
+- (2, '')
+?  ^
+
++ (0, '')
+?  ^
+
+
+======================================================================
+FAIL: test_missing_snapshot_points_to_bounded_canonical_discovery (test_context_hook.SessionStartTests.test_missing_snapshot_points_to_bounded_canonical_discovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context_hook.py", line 73, in test_missing_snapshot_points_to_bounded_canonical_discovery
+    text = self.context(run_hook(root, "SessionStart", source="startup"))
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context_hook.py", line 44, in context
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : python3: can't open file '/home/hvu6582/workflow/agent-setup/.sdlc-kit/scripts/context_hook.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_no_sdlc_scope_is_silent (test_context_hook.SessionStartTests.test_no_sdlc_scope_is_silent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context_hook.py", line 79, in test_no_sdlc_scope_is_silent
+    self.assertEqual((result.returncode, result.stdout.strip()), (0, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (2, '') != (0, '')
+
+First differing element 0:
+2
+0
+
+- (2, '')
+?  ^
+
++ (0, '')
+?  ^
+
+
+======================================================================
+FAIL: test_stale_snapshot_lists_changed_paths_and_demands_revalidation (test_context_hook.SessionStartTests.test_stale_snapshot_lists_changed_paths_and_demands_revalidation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context_hook.py", line 65, in test_stale_snapshot_lists_changed_paths_and_demands_revalidation
+    text = self.context(run_hook(root, "SessionStart", source="startup"))
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context_hook.py", line 44, in context
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : python3: can't open file '/home/hvu6582/workflow/agent-setup/.sdlc-kit/scripts/context_hook.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_no_sdlc_scope_never_blocks_stop (test_context_hook.StopTests.test_no_sdlc_scope_never_blocks_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context_hook.py", line 119, in test_no_sdlc_scope_never_blocks_stop
+    self.assertEqual((result.returncode, result.stdout.strip()), (0, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (2, '') != (0, '')
+
+First differing element 0:
+2
+0
+
+- (2, '')
+?  ^
+
++ (0, '')
+?  ^
+
+
+======================================================================
+FAIL: test_unsaved_state_blocks_stop_once_with_a_save_reminder (test_context_hook.StopTests.test_unsaved_state_blocks_stop_once_with_a_save_reminder)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context_hook.py", line 100, in test_unsaved_state_blocks_stop_once_with_a_save_reminder
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : python3: can't open file '/home/hvu6582/workflow/agent-setup/.sdlc-kit/scripts/context_hook.py': [Errno 2] No such file or directory
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.286s
+
+FAILED (failures=7, errors=1)

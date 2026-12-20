@@ -1,0 +1,14 @@
+test_current_snapshot_is_surfaced_as_navigation_not_approval (test_context_hook.SessionStartTests.test_current_snapshot_is_surfaced_as_navigation_not_approval) ... ok
+test_hook_is_read_only (test_context_hook.SessionStartTests.test_hook_is_read_only) ... ok
+test_malformed_input_never_breaks_the_session (test_context_hook.SessionStartTests.test_malformed_input_never_breaks_the_session) ... ok
+test_missing_snapshot_points_to_bounded_canonical_discovery (test_context_hook.SessionStartTests.test_missing_snapshot_points_to_bounded_canonical_discovery) ... ok
+test_no_sdlc_scope_is_silent (test_context_hook.SessionStartTests.test_no_sdlc_scope_is_silent) ... ok
+test_stale_snapshot_lists_changed_paths_and_demands_revalidation (test_context_hook.SessionStartTests.test_stale_snapshot_lists_changed_paths_and_demands_revalidation) ... ok
+test_changed_state_after_save_blocks_but_current_snapshot_does_not (test_context_hook.StopTests.test_changed_state_after_save_blocks_but_current_snapshot_does_not) ... ok
+test_no_sdlc_scope_never_blocks_stop (test_context_hook.StopTests.test_no_sdlc_scope_never_blocks_stop) ... ok
+test_unsaved_state_blocks_stop_once_with_a_save_reminder (test_context_hook.StopTests.test_unsaved_state_blocks_stop_once_with_a_save_reminder) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.511s
+
+OK

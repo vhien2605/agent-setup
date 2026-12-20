@@ -52,12 +52,32 @@ migration command. Không sửa historical canonical docs của scope đang có.
 - Definition of done: RED/GREEN cho guard có thể automate, actual parent review cho prose; missing context dùng bounded canonical discovery, invalid/stale chặn dependent actions, no history body fallback; CURRENT không là Accept hoặc proof full-tree/test completion; real session assurance chưa chạy được ghi limitation; native slice Accept.
 - Status: COMPLETE và parent-verified; native Accept (nếu có) nằm ở approval record 17 và state, không sửa plan sau Accept. Parent coded trực tiếp theo chỉ đạo của user (không qua Terra). Guidance gồm context read newest-only khi start/resume, context save tại safe boundary, STALE/invalid/missing chặn hành động phụ thuộc, bounded canonical discovery khi thiếu context, và 'never approval'. Limitations: (1) guidance là văn bản, không có enforcement toàn runtime; (2) chưa chạy phiên agent thật nên không chứng minh agent tuân thủ end-to-end; (3) test guidance là kiểm tra chuỗi cố định, chỉ bắt hồi quy nội dung chứ không chứng minh hành vi agent; (4) test authority CURRENT≠Accept PASS ngay khi viết vì validator đã chặn sẵn, đóng vai regression control chứ không phải RED.
 
+### TASK-004 — Opt-in session hooks (scope extension theo chỉ đạo của user)
+- Outcome: SessionStart tự chèn snapshot mới nhất làm navigation; Stop nhắc lưu một lần khi canonical state đổi sau snapshot cuối. Chỉ đọc, không approve, không làm hỏng session.
+- Requirements and tests: bổ sung cho FR-004 (check-in/save tại safe boundary); tests/test_context_hook.py (9 test), assertion cài đặt trong tests/test_installation.py.
+- Affected paths: new `.sdlc-kit/scripts/context_hook.py`, `tests/test_context_hook.py`, `.claude/settings.json` (bật hook cho repo này), `package.json` (allowlist, version 0.4.0), `README.md` (cấu hình opt-in), `.sdlc-kit/workflows/README.md`, `tests/test_installation.py`.
+- Dependencies: TASK-002 và TASK-003 đã Accept (records 16, 17).
+- Validation command: `python3 -m unittest discover -s tests -p test_context_hook.py -q`; `npm test`; mypy; framework validator; `npm pack --dry-run --json`.
+- Definition of done: RED trước GREEN thật cho hook; mutation check guard `stop_hook_active`; installer không ghi settings của project người dùng; native Accept.
+- Status: COMPLETE và parent-verified; native Accept (nếu có) ở approval record 20 (record 19 là bản trước khi nâng giới hạn state, stale). Limitations: chưa chạy một phiên Claude Code thật nạp hook (đã mô phỏng bằng stdin JSON trên chính repo này); Stop chỉ nhắc, không tự lưu vì agent mới có nội dung summary; hook là Claude Code only.
+
+### TASK-005 — Chỉ duyệt tài liệu bằng hộp approval; code bind bằng evidence (chỉ đạo của user)
+- Outcome: hộp Accept/Reject/Revise/Pause chỉ dùng cho output tài liệu; code, test, config (contract `file`) bind bằng evidence còn mới; câu hỏi về coding/thiết kế dùng hộp quyết định thường có lựa chọn cụ thể.
+- Requirements and tests: bổ sung chính sách governance; `tests/test_validation.py::test_code_files_are_evidence_bound_not_human_approved`, assertion chính sách ở `tests/test_context.py::ProtocolTests`.
+- Affected paths: `.sdlc-kit/scripts/validate.py` (validate_acceptance), `.sdlc-kit/gates/phase-gate.md`, `AGENTS.md`, `.sdlc-kit/workflows/README.md`, `.claude/skills/sdlc-governance/SKILL.md`, `.sdlc-kit/contracts/runtime-state.md`, `.sdlc-kit/references/provenance.json`, `tests/test_validation.py`, `tests/test_context.py`.
+- Dependencies: TASK-001..004 hoàn tất.
+- Validation command: focused test_validation, `npm test`, mypy, framework validator, `npm pack --dry-run --json`.
+- Definition of done: RED thật rồi GREEN; sửa chính xác một nhánh validator; evidence cũ stale vẫn chặn khi code đổi; không nới nhánh approval của tài liệu.
+- Status: COMPLETE và parent-verified; native Accept cho plan (tài liệu) ở approval record 21. Limitations: gate Accept của tài liệu cũ đã ghi trong state vẫn giữ nguyên; chưa amend gate lên PRD/ADR; hiệu lực với runtime khác (OpenCode) phụ thuộc agent đọc guidance.
+
 ## Checkpoint review
 | Checkpoint | Tasks covered | Status | Human decision |
 |---|---|---|---|
 | Naming slice gate | TASK-001 | PASS at recorded checkpoint | Accept: `.sdlc/approvals/artifact-naming-session-continuity/14-implementation-task001.json` |
 | Context CLI slice gate | TASK-002 | PASS | Accept: `.sdlc/approvals/artifact-naming-session-continuity/16-implementation-task002.json` |
 | Protocol/integration slice gate | TASK-003 | PASS at parent verification | Chờ native Accept (record 17 nếu được Accept) |
+| Opt-in hooks slice gate | TASK-004 | PASS at parent verification | Chờ native Accept (record 20) |
+| Document-only approval policy | TASK-005 | PASS at parent verification | Chờ native Accept của plan (record 21) |
 | Final independent verification | TASK-001..003 | Not reached | Chưa nghiệm thu feature |
 
 Mỗi producing phase/slice vẫn có gate riêng; tổng hợp ba tasks không gộp approval.
@@ -140,6 +160,12 @@ historical failures, không là mandatory passing evidence.
 | TASK-002 | GREEN help | same focused help command | see json | 0 | `.sdlc/evidence/artifact-naming-session-continuity/task-002/18-help-green.log` | `18-help-green.json` in same folder |
 | TASK-003 | RED protocol | `python3 -m unittest discover -s tests -p test_context.py -k ProtocolTests -v` | log mtime | 1 | `.sdlc/evidence/artifact-naming-session-continuity/task-003/01-protocol-red.log` | log only; guidance và runtime-state assertions fail vì thiếu nội dung |
 | TASK-003 | GREEN protocol | same focused command | log mtime | 0 | `.sdlc/evidence/artifact-naming-session-continuity/task-003/02-protocol-green.log` | log only; test file sau đó thêm question-budget test |
+| TASK-004 | RED hook | `python3 -m unittest discover -s tests -p test_context_hook.py -v` | log mtime | 1 | `.sdlc/evidence/artifact-naming-session-continuity/task-004/01-hook-red.log` | log only; script chưa tồn tại |
+| TASK-004 | GREEN hook | same focused command | log mtime | 0 | `.sdlc/evidence/artifact-naming-session-continuity/task-004/02-hook-green.log` | log only; mutation bỏ guard stop_hook_active làm 1 test đỏ |
+| TASK-004 | RED state limit | `python3 -m unittest discover -s tests -p test_context.py -k test_cli_input_and_state_byte_limits -v` | log mtime | 1 | `.sdlc/evidence/artifact-naming-session-continuity/task-004/03-statelimit-red.log` | log only; ranh giới state mới 1048576 |
+| TASK-004 | GREEN state limit | same focused command | log mtime | 0 | `.sdlc/evidence/artifact-naming-session-continuity/task-004/04-statelimit-green.log` | log only |
+| TASK-005 | RED evidence-bound files | `python3 -m unittest discover -s tests -p test_validation.py -k test_code_files_are_evidence_bound -v` | log mtime | 1 | `.sdlc/evidence/artifact-naming-session-continuity/task-005/01-evidence-bound-red.log` | log only; file artifact đòi approval |
+| TASK-005 | GREEN evidence-bound files | same focused command | log mtime | 0 | `.sdlc/evidence/artifact-naming-session-continuity/task-005/02-evidence-bound-green.log` | log only |
 
 Legacy retention và symlink rejection đã có thêm behavioral controls; Markdown,
 JSON và YAML placeholder negative controls vẫn tồn tại. Intended later RED:
@@ -171,6 +197,25 @@ và planning tại record 13 trước code; implementation acceptance vẫn chư
 TASK-001 chỉ tách check này cho plain source text; giữ empty-file/contained-path
 checks và mọi Markdown/structured-document content controls. Không né bằng cách
 bỏ source khỏi output set hoặc sửa literal/fixtures cho dễ PASS.
+
+TASK-004 deviation: PRD/ADR/CONSTRAINTS đã Accept ghi "không hook/timer nếu chưa được cấp quyền
+và không sửa provider config". User đã chỉ đạo thêm hook sau TASK-003 nên làm ở phạm vi hẹp:
+chỉ hai hook cấp session (không per-tool-call), opt-in, installer không ghi settings,
+`.claude/settings.json` chỉ bật cho repo framework này. Các tài liệu upstream đã Accept
+không được viết lại và chưa có amendment chính thức cho requirements/ADR; đây là giới hạn
+đã biết, cần xử lý nếu muốn hook thành yêu cầu chính thức.
+
+TASK-004 state-limit deviation: dùng thật trên scope này cho thấy state `.sdlc/state/<scope>.json`
+đạt 334 KB (evidence/approval lặp full hash map) và vượt giới hạn 131072 byte của SRS/TC-002,
+làm `context save` trả `INVALID_INPUT` trên chính repo. Theo lựa chọn của user, giới hạn state
+nâng lên 1 MiB (`STATE_LIMIT`); giới hạn body snapshot và stdin giữ 131072/32768. SRS và TC-002
+chưa được amend (ranh giới state 131072/131073 trong test đã đổi thành 1048576/1048577); đây là
+giới hạn đã biết cần amendment chính thức. Nguyên nhân gốc là state phình theo evidence chưa xử lý.
+
+TASK-005 deviation: gate cũ bắt Accept cả đường dẫn code/test trong output set. User chỉ ra đó
+không phải tài liệu output và gây nhiều câu hỏi vô nghĩa, nên validator bỏ yêu cầu approval cho
+artifact contract `file`; staleness của chúng vẫn bị chặn qua evidence stale. Đây là đổi chính sách
+gate bắt buộc theo chỉ đạo trực tiếp của user, không phải suy luận của agent.
 
 ## Acceptance criteria
 - TASK-001 → TASK-002 → TASK-003 là acyclic và mỗi slice có user-visible outcome,

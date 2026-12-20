@@ -25,8 +25,12 @@ four quality dimensions. Offer native **Accept / Reject / Revise / Pause**;
 Review is separate inspection followed by re-asking, not a fifth required option
 or an acceptance decision.
 For Accept, rehash before persisting; if bytes or dependencies changed, ask again.
-Bind one approval to the whole declared phase output set, including executable
-code/test paths when the phase changes them. Exclude approval files themselves.
+Bind one approval to the whole declared phase **document** output set. Executable
+code, tests, config and logs (artifact contract `file`) are not presented for human
+approval: they are bound by the Evidence dimension, whose entries must match the
+current hash of the whole artifact set, so any change to them stales the evidence.
+Never ask the user to approve a hash manifest of code; ask real decision questions
+instead. Exclude approval files themselves.
 Set state `phase_artifacts` to this nonempty output ID set; preserve prerequisite
 records separately in `artifacts`. Record `phase` in each decision; the latest
 decision for every current output must match the current phase even if its bytes

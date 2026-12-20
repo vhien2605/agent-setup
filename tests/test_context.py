@@ -140,7 +140,7 @@ class ContextCliTests(unittest.TestCase):
             state.parent.mkdir(parents=True)
             state_json = b'{"schema_version":1,"scope":"demo","phase":"design","artifacts":[]}'
             summary = b'{"phase":"design","task":null,"completed":[],"in_progress":[],"blockers":[],"decisions":[],"verification":[],"next_action":"review"}'
-            state.write_bytes(state_json + b" " * (131072 - len(state_json)))
+            state.write_bytes(state_json + b" " * (1048576 - len(state_json)))
             command = ["node", str(CLI), "context", "save", "demo", "--project", directory]
             payload = summary + b" " * (32768 - len(summary))
             result = subprocess.run(command, input=payload, capture_output=True)
@@ -537,6 +537,8 @@ class ProtocolTests(unittest.TestCase):
         self.assertIn("never waives the phase", workflow)
         self.assertIn("Question budget", agents)
         self.assertIn("never waives the per-phase Accept gate", agents)
+        self.assertIn("Two kinds of box", workflow)
+        self.assertIn("never ask to approve code by hash", agents)
 
     def test_runtime_state_contract_describes_context_as_navigation_only(self):
         text = self.read(".sdlc-kit/contracts/runtime-state.md")

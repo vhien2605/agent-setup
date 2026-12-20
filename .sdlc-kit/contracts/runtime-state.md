@@ -59,7 +59,8 @@ artifacts and source files, and are read newest-only through `context read`.
 They never replace this state, approvals or evidence and carry no acceptance.
 
 Source code, tests, editable API contracts and logs can participate in the artifact
-set. Use an applicable contract; plain executable files do not need Markdown
+set. Artifacts with contract `file` need no approval record: they are bound by
+evidence whose `artifact_hashes` must equal the current hashes of the whole set. Use an applicable contract; plain executable files do not need Markdown
 frontmatter. Dependency IDs refer to artifacts; requirement/test/task IDs belong
 in traceability, not in the artifact dependency graph. Include cross-scope inputs
 as resolvable artifact records with explicit scope qualification.

@@ -1,0 +1,6 @@
+test_cli_input_and_state_byte_limits (test_context.ContextCliTests.test_cli_input_and_state_byte_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.365s
+
+OK

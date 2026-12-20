@@ -58,7 +58,9 @@ definitions and provider configuration without modifying them.
    identified content gap.
 5. **Present and ask.** Show every path and SHA-256, dependency snapshot, meaningful
    changes, decisions, assumptions, risks and validation/evidence results. Ask
-   Accept / Reject / Revise / Pause through the native tool. Review can be offered
+   Accept / Reject / Revise / Pause through the native tool for document outputs only;
+   code, tests and config (contract `file`) are bound by fresh passing evidence, and
+   coding questions use ordinary decision questions, never a hash-approval box. Review can be offered
    as an inspection action followed by the same checkpoint, not an approval.
 6. **Record actual response.** Rehash the entire presented set immediately before
    recording. If any byte or dependency changed, re-present and ask again.
