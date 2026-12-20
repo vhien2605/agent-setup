@@ -1,0 +1,21 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_validation.py",
+    "-k",
+    "test_recorded_custom_home_conflict_and_symlink_are_rejected",
+    "-v"
+  ],
+  "timestamp": "2026-12-20T16:26:39.425103+00:00",
+  "exit": 0,
+  "hashes": {
+    "tests/test_validation.py": "479724dc9c36e021a69c6ec539b117bbe4ac37d6b5445a2e0625751cc51c50dc",
+    ".sdlc-kit/scripts/validate.py": "a870cae4633a03006f4e6fa893b119add16ac6a2339ce0845cd6094056cca14f"
+  }
+}

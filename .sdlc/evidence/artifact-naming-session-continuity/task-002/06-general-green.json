@@ -1,0 +1,23 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_context.py",
+    "-k",
+    "test_general_summary_and_fingerprint_drift",
+    "-v"
+  ],
+  "timestamp": "2026-12-20T16:40:14.193929+00:00",
+  "exit": 0,
+  "hashes": {
+    "tests/test_context.py": "7fc1bb7712fcfeef76b48c1c93e7a10ee7b644f0918a0147852c764ead9bf704",
+    ".sdlc-kit/scripts/context.py": "ae5cf0a8e15bbc738c4c713d20cbb8b16f22cf1f6a5b59a1a23fb6cf2d3c906c",
+    ".sdlc-kit/bin/sdlc-kit.mjs": "3790120bf261a491843f24f30167d14427d55874d1262f8e5fac642bcc7f0a41",
+    "package.json": "6a557508527c9d8c47285607ef095fec8587df583e614a5525d22aa17c2a1481"
+  }
+}

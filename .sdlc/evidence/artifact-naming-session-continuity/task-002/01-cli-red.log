@@ -1,0 +1,16 @@
+test_save_valid_summary_returns_saved (test_context.ContextCliTests.test_save_valid_summary_returns_saved) ... FAIL
+
+======================================================================
+FAIL: test_save_valid_summary_returns_saved (test_context.ContextCliTests.test_save_valid_summary_returns_saved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context.py", line 28, in test_save_valid_summary_returns_saved
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Usage: sdlc-kit [init] [--project <existing-directory>]
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.099s
+
+FAILED (failures=1)

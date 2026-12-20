@@ -1,0 +1,8 @@
+
+> @hienvm6/sdlc-kit@0.2.0 test
+> python3 -m unittest discover -s tests -q
+
+----------------------------------------------------------------------
+Ran 107 tests in 7.878s
+
+OK

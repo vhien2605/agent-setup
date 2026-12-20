@@ -1,0 +1,16 @@
+{
+  "phase": "onboarding",
+  "decision": "Accept",
+  "artifacts": {
+    "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25"
+  },
+  "dependencies": {},
+  "timestamp": "2026-12-20T14:50:56.217713+00:00",
+  "source": "functions.question",
+  "response_ref": ".sdlc/approvals/artifact-naming-session-continuity/01-onboarding.json#native_response",
+  "native_response": {
+    "question": "Bạn duyệt context đã sửa tại `docs/project/overview.md`, hash `0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25`?",
+    "answer": "Accept"
+  },
+  "timestamp_note": "UTC recorded immediately after actual response; runtime did not expose a tool response ID."
+}

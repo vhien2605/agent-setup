@@ -5,7 +5,7 @@
     "markdown_files": [
       {"path":"01-discovery.md","contract":"discovery","template":".sdlc-kit/templates/discovery.md","phases":["discovery"]},
       {"path":"02-prd.md","contract":"feature-product","template":".sdlc-kit/templates/feature-product.md","phases":["business","product"]},
-      {"path":"03-adr.md","contract":"feature-architecture","template":".sdlc-kit/templates/feature-architecture.md","phases":["investigation","domain","architecture","design","interfaces"]},
+      {"path":"03-design.md","contract":"feature-architecture","template":".sdlc-kit/templates/feature-architecture.md","phases":["investigation","domain","architecture","design","interfaces"]},
       {"path":"04-epics.md","contract":"epics","template":".sdlc-kit/templates/epics.md","phases":["architecture"]},
       {"path":"05-srs.md","contract":"feature-requirements","template":".sdlc-kit/templates/feature-requirements.md","phases":["requirements","design","interfaces"]},
       {"path":"06-testcases.md","contract":"test-design","template":".sdlc-kit/templates/test-design.md","phases":["test-design"]},
@@ -13,7 +13,7 @@
       {"path":"08-review.md","contract":"feature-review","template":".sdlc-kit/templates/feature-review.md","phases":["verification","code-review","security","performance","retrospective"]},
       {"path":"09-ship.md","contract":"release","template":".sdlc-kit/templates/release.md","phases":["completion","release"]}
     ],
-    "rules": ["Exactly nine default Markdown documents across a full feature lifecycle; atomic commands create/update only relevant documents.", "Order follows VSAF/SDLC: Discovery, PRD, Architecture (03-adr with 04-epics), then SRS (05-srs) derived from PRD, ADR and epics, then test cases, plan, review, ship.", "Business/BRD is a section in 02-prd, not an extra feature BRD.", "LLD/ERD/sequence/interface details are sections in 03-adr or 05-srs.", "Implementation/TDD/evidence/tasks live in 07-impl-plan.", "Verification and traceability live in 08-review; machine links/evidence live in .sdlc state.", "Completion updates shared KNOWLEDGE/GLOSSARY/context and 09-ship without a separate completion file."]
+    "rules": ["Exactly nine default Markdown documents across a full feature lifecycle; atomic commands create/update only relevant documents.", "Order follows VSAF/SDLC: Discovery, PRD, Architecture (03-design with 04-epics), then SRS (05-srs) derived from PRD, ADR and epics, then test cases, plan, review, ship.", "Business/BRD is a section in 02-prd, not an extra feature BRD.", "LLD/ERD/sequence/interface details are sections in 03-design or 05-srs.", "Existing scopes retain their recorded 03-adr.md canonical home and approval history.", "Implementation/TDD/evidence/tasks live in 07-impl-plan.", "Verification and traceability live in 08-review; machine links/evidence live in .sdlc state.", "Completion updates shared KNOWLEDGE/GLOSSARY/context and 09-ship without a separate completion file."]
   },
   "hotfix": {
     "root": "docs/hotfixes/<scope>/",

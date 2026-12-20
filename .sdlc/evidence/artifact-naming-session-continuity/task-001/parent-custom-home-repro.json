@@ -1,0 +1,8 @@
+{
+  "timestamp": "2026-12-20T16:25:38.044446+00:00",
+  "fixture": "Synthetic test fixture approvals, never human acceptance",
+  "case": "Both regular design homes in a recorded nondefault canonical directory",
+  "expected": "FAIL conflicting-design-homes",
+  "actual": "PASS",
+  "checks": []
+}

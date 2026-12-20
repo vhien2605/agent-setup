@@ -1,0 +1,20 @@
+{
+  "kind": "baseline-investigation-not-TDD-RED",
+  "timestamp": "2026-12-20T16:12:41.097847+00:00",
+  "seam": "validate_artifact(format=text via file contract)",
+  "rows": [
+    {
+      "path": ".sdlc-kit/scripts/validate.py",
+      "outcome": "FAIL",
+      "exception": "Invalid structured artifact: baseline-file"
+    },
+    {
+      "path": ".sdlc-kit/templates/discovery.md",
+      "outcome": "PASS"
+    },
+    {
+      "path": ".sdlc-kit/contracts/content-quality.md",
+      "outcome": "PASS"
+    }
+  ]
+}

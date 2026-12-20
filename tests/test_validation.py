@@ -20,6 +20,117 @@ def validator():
 
 
 class ArtifactContractTests(unittest.TestCase):
+    def test_recorded_custom_home_conflict_and_symlink_are_rejected(self):
+        folder = self.root / "custom/features/example"
+        folder.mkdir(parents=True)
+        legacy = folder / "03-adr.md"
+        alternate = folder / "03-design.md"
+        legacy.write_text(self.path.read_text())
+        contracts_path = self.root / ".sdlc-kit/contracts/artifacts.json"
+        contracts = json.loads(contracts_path.read_text())
+        contracts["contracts"]["feature-architecture"] = contracts["contracts"]["brief"]
+        contracts_path.write_text(json.dumps(contracts))
+        self.state["artifacts"][0].update(
+            path="custom/features/example/03-adr.md", contract="feature-architecture")
+        self.accept()
+        before = legacy.read_bytes(), json.dumps(self.state["approvals"])
+        self.assertEqual(self.validate()["outcome"], "PASS")
+        alternate.write_text("other home\n")
+        with self.subTest("both regular"):
+            self.assert_code("conflicting-design-homes", "FAIL")
+            self.assertEqual(alternate.read_text(), "other home\n")
+        alternate.unlink()
+        alternate.symlink_to(legacy.name)
+        with self.subTest("unsafe alternate"):
+            self.assert_code("unsafe-design-home", "FAIL")
+            self.assertTrue(alternate.is_symlink())
+        self.assertEqual((legacy.read_bytes(), json.dumps(self.state["approvals"])), before)
+
+    def test_legacy_home_is_accepted_and_symlinked_alternative_is_rejected(self):
+        folder = self.root / "docs/features/example"
+        folder.mkdir(parents=True)
+        legacy = folder / "03-adr.md"
+        legacy.write_text(self.path.read_text())
+        contracts_path = self.root / ".sdlc-kit/contracts/artifacts.json"
+        contracts = json.loads(contracts_path.read_text())
+        contracts["contracts"]["feature-architecture"] = contracts["contracts"]["brief"]
+        contracts_path.write_text(json.dumps(contracts))
+        self.state["artifacts"][0].update(
+            path="docs/features/example/03-adr.md", contract="feature-architecture")
+        self.state["semantic_review"]["artifact_hashes"] = self.hashes()
+        self.accept()
+        before = legacy.read_bytes(), json.dumps(self.state["approvals"])
+        self.assertEqual(self.validate()["outcome"], "PASS")
+        (folder / "03-design.md").symlink_to(legacy.name)
+        self.assert_code("unsafe-design-home", "FAIL")
+        self.assertEqual((legacy.read_bytes(), json.dumps(self.state["approvals"])), before)
+
+    def test_document_placeholder_controls_remain_for_json_yaml_and_markdown(self):
+        module = validator()
+        artifact = {"id": "DOC-001", "path": "brief.md", "contract": "doc",
+                    "status": "IN_REVIEW", "dependencies": [], "traceability": []}
+        for fmt, body in (("json", '{"value":"TODO"}'), ("yaml", "value: TODO\n")):
+            with self.subTest(fmt=fmt):
+                self.path.write_text(body)
+                with self.assertRaises(ValueError):
+                    module.validate_artifact(self.root, artifact, {"doc": {"format": fmt}}, [])
+        self.path.write_text(
+            "---\nid: DOC-001\nstatus: IN_REVIEW\ndependencies: []\ntraceability: []\n"
+            "---\n## Problem\nTODO\n")
+        checks = []
+        module.validate_artifact(self.root, artifact, {"doc": {}}, checks)
+        self.assertTrue(any(c["code"] == "placeholder-content" and c["outcome"] == "FAIL"
+                            for c in checks), checks)
+
+    def test_new_design_home_rejects_wrong_document_contract(self):
+        folder = self.root / "docs/features/example"
+        folder.mkdir(parents=True)
+        (folder / "03-design.md").write_text(self.path.read_text())
+        self.state["artifacts"][0]["path"] = "docs/features/example/03-design.md"
+        self.assert_code("wrong-document-contract", "FAIL")
+
+    def test_new_design_home_owns_adr_references(self):
+        folder = self.root / "docs/features/example"
+        folder.mkdir(parents=True)
+        (folder / "03-design.md").write_text("# Design\n### ADR-001 — decision\n")
+        (folder / "05-srs.md").write_text("# Requirements\nUses ADR-999.\n")
+        state = {"artifacts": [
+            {"path": "docs/features/example/03-design.md"},
+            {"path": "docs/features/example/05-srs.md"},
+        ]}
+        checks = []
+        validator().validate_cross_references(self.root, state, checks)
+        self.assertTrue(any(c["code"] == "dangling-identifier" and "ADR-999" in c["message"]
+                            for c in checks), checks)
+
+    def test_feature_aggregate_conflict_is_rejected_without_mutation(self):
+        folder = self.root / "docs/features/example"
+        folder.mkdir(parents=True)
+        old = folder / "03-adr.md"
+        new = folder / "03-design.md"
+        old.write_text(self.path.read_text())
+        new.write_text(self.path.read_text())
+        before = (old.read_bytes(), new.read_bytes())
+        self.state["artifacts"][0]["path"] = "docs/features/example/03-adr.md"
+        result = self.validate()
+        self.assertTrue(any(c["code"] == "conflicting-design-homes"
+                            for c in result["checks"]), result)
+        self.assertEqual(result["outcome"], "FAIL")
+        self.assertEqual((old.read_bytes(), new.read_bytes()), before)
+
+    def test_source_file_contract_accepts_validator_literal_and_rejects_empty(self):
+        module = validator()
+        contracts = {"file": {"format": "text"}}
+        artifact = {"id": "SOURCE-001", "path": "validator.py", "contract": "file"}
+        path = self.root / artifact["path"]
+        path.write_bytes(MODULE_PATH.read_bytes())
+        checks = []
+        self.assertIsNotNone(module.validate_artifact(self.root, artifact, contracts, checks))
+        self.assertFalse(any(c["outcome"] == "FAIL" for c in checks), checks)
+        path.write_text("")
+        with self.assertRaises(ValueError):
+            module.validate_artifact(self.root, artifact, contracts, [])
+
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
@@ -313,11 +424,30 @@ class ArtifactContractTests(unittest.TestCase):
 
 
 class FrameworkDiscoveryTests(unittest.TestCase):
+    def test_governance_packaging_order_matches_output_map(self):
+        root = MODULE_PATH.parents[2]
+        mapping = json.loads((root / ".sdlc-kit/contracts/output-map.json").read_text())
+        expected = [item["path"] for item in mapping["feature"]["markdown_files"]]
+        text = (root / ".sdlc-kit/references/governance-state.md").read_text()
+        packaging = text.split("## Canonical packaging", 1)[1].split("## Data contract", 1)[0]
+        rows = [line.split("`")[1] for line in packaging.splitlines()
+                if line[:1].isdigit() and "`" in line]
+        self.assertEqual(rows, expected)
+        self.assertIn("spec owns `01`–`02`", packaging)
+        self.assertIn("plan owns `03`–`07`", packaging)
+
+    def test_new_feature_default_design_home(self):
+        root = MODULE_PATH.parents[2]
+        mapping = json.loads((root / ".sdlc-kit/contracts/output-map.json").read_text())
+        architecture = next(item for item in mapping["feature"]["markdown_files"]
+                            if item["contract"] == "feature-architecture")
+        self.assertEqual(architecture["path"], "03-design.md")
+
     def test_feature_outputs_follow_vsaf_architecture_then_srs_order(self):
         root = MODULE_PATH.parents[2]
         output_map = json.loads((root / ".sdlc-kit/contracts/output-map.json").read_text())
         self.assertEqual([doc["path"] for doc in output_map["feature"]["markdown_files"]], [
-            "01-discovery.md", "02-prd.md", "03-adr.md", "04-epics.md", "05-srs.md",
+            "01-discovery.md", "02-prd.md", "03-design.md", "04-epics.md", "05-srs.md",
             "06-testcases.md", "07-impl-plan.md", "08-review.md", "09-ship.md",
         ])
 

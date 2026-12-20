@@ -1,0 +1,6 @@
+test_source_file_contract_accepts_validator_literal_and_rejects_empty (test_validation.ArtifactContractTests.test_source_file_contract_accepts_validator_literal_and_rejects_empty) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.024s
+
+OK

@@ -1,0 +1,28 @@
+test_invalid_unicode_pointer_returns_structured_error (test_context.ContextCliTests.test_invalid_unicode_pointer_returns_structured_error) ... FAIL
+
+======================================================================
+FAIL: test_invalid_unicode_pointer_returns_structured_error (test_context.ContextCliTests.test_invalid_unicode_pointer_returns_structured_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context.py", line 34, in test_invalid_unicode_pointer_returns_structured_error
+    self.assertEqual(result.returncode, 2, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/.sdlc-kit/scripts/context.py", line 382, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/hvu6582/workflow/agent-setup/.sdlc-kit/scripts/context.py", line 371, in main
+    result = save_snapshot(project, args[1], data)
+  File "/home/hvu6582/workflow/agent-setup/.sdlc-kit/scripts/context.py", line 264, in save_snapshot
+    body = _file(root, path)
+  File "/home/hvu6582/workflow/agent-setup/.sdlc-kit/scripts/context.py", line 138, in _file
+    return _read_file(parent, name, limit)
+  File "/home/hvu6582/workflow/agent-setup/.sdlc-kit/scripts/context.py", line 85, in _read_file
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+UnicodeEncodeError: 'utf-8' codec can't encode character '\ud800' in position 0: surrogates not allowed
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.201s
+
+FAILED (failures=1)

@@ -1,0 +1,17 @@
+test_new_design_home_owns_adr_references (test_validation.ArtifactContractTests.test_new_design_home_owns_adr_references) ... FAIL
+
+======================================================================
+FAIL: test_new_design_home_owns_adr_references (test_validation.ArtifactContractTests.test_new_design_home_owns_adr_references)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_validation.py", line 34, in test_new_design_home_owns_adr_references
+    self.assertTrue(any(c["code"] == "dangling-identifier" and "ADR-999" in c["message"]
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        for c in checks), checks)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+----------------------------------------------------------------------
+Ran 1 test in 0.010s
+
+FAILED (failures=1)

@@ -5,7 +5,7 @@ Inspect existing glossary and code before coining terms. Challenge ambiguous or
 overloaded words with concrete scenarios. Record preferred/avoided terms,
 relationships, bounded contexts and ownership in `GLOSSARY.md` or a scoped model,
 using `.sdlc-kit/templates/domain.md` as section guidance. Local modeling belongs in
-`03-adr.md` or hotfix `01-analysis.md`, not another default file.
+`03-design.md` (or recorded legacy `03-adr.md`) or hotfix `01-analysis.md`, not another default file.
 Setup creates baseline terminology only; later
 planning revisits actual requirements without fabricating future entities.
 

@@ -1,0 +1,22 @@
+{
+  "phase": "interfaces",
+  "decision": "Accept",
+  "artifacts": {
+    "artifact-naming-session-continuity:architecture": "5b36e17185b5a3b907f4230dd1a95eac866789673e4f059fbb2f72df39d10357"
+  },
+  "dependencies": {
+    "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25",
+    "artifact-naming-session-continuity:constraints": "0a95cff4af9a9f72910aa52027383f49d4b77a2087d481d6e15bae9c8ce56e57",
+    "artifact-naming-session-continuity:discovery": "7e859468700f5cefdfa3c006a7a520406a8295d4dbfdcbff2023b034385be8a7",
+    "artifact-naming-session-continuity:product": "8acce9a9499f63a96da2e7ccb70d9be6d2a90d204225f99c2c79f3fc19f830ab",
+    "artifact-naming-session-continuity:epics": "5c155ffffbcaaea28707c8312ca1bf2fae8702510b1fa3e9858f7d68dc8b9d4b",
+    "artifact-naming-session-continuity:requirements": "fb081133ed653f82bb9e071fb71e9fb59925109e8a88520d68c8eb8bd53e5a2d"
+  },
+  "timestamp": "2026-12-20T16:07:04.344204+00:00",
+  "source": "functions.question",
+  "response_ref": ".sdlc/approvals/artifact-naming-session-continuity/10-interfaces.json#native_response",
+  "native_response": {
+    "question": "Duyệt CLI/module interface contract trong snapshot không đổi vừa trình để chuyển sang TC/TASK?",
+    "answer": "Accept"
+  }
+}

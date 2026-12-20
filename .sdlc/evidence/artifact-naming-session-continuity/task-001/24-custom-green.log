@@ -1,0 +1,6 @@
+test_recorded_custom_home_conflict_and_symlink_are_rejected (test_validation.ArtifactContractTests.test_recorded_custom_home_conflict_and_symlink_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.024s
+
+OK

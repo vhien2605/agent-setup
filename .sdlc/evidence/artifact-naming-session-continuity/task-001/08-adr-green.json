@@ -1,0 +1,21 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_validation.py",
+    "-k",
+    "test_new_design_home_owns_adr_references",
+    "-v"
+  ],
+  "timestamp": "2026-12-20T16:19:38.778529+00:00",
+  "exit": 0,
+  "hashes": {
+    "tests/test_validation.py": "efe8a4709fc817cf043fdd20654a433606cd1bdfdd447ac30cceae7fb8603c3c",
+    ".sdlc-kit/scripts/validate.py": "07a8c6f6ba3d597773e0bb9b0453747591e4a68d8e5304d8b06df5ca5b8b531e"
+  }
+}

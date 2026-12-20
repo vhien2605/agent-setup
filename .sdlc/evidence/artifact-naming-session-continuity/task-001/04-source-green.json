@@ -1,0 +1,21 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_validation.py",
+    "-k",
+    "test_source_file_contract_accepts_validator_literal_and_rejects_empty",
+    "-v"
+  ],
+  "timestamp": "2026-12-20T16:18:40.537578+00:00",
+  "exit": 0,
+  "hashes": {
+    "tests/test_validation.py": "061c85ff87bf5dd2db60e7ff1fbd202d915e8a2174a1c04d10301ad45fafe589",
+    ".sdlc-kit/scripts/validate.py": "118558afbec8be3db05f434f2a795c705021a3e87cc9a698574361cc1954b233"
+  }
+}

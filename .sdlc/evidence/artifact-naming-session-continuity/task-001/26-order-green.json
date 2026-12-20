@@ -1,0 +1,22 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_validation.py",
+    "-k",
+    "test_governance_packaging_order_matches_output_map",
+    "-v"
+  ],
+  "timestamp": "2026-12-20T16:27:15.293274+00:00",
+  "exit": 0,
+  "hashes": {
+    "tests/test_validation.py": "689a8eb0526f97aed4324691f52f69862af57b4b7b8bbdc01d472d5343bf0840",
+    ".sdlc-kit/contracts/output-map.json": "4d5fd12c9595000f9595f9920d1f37274d56a918e5d214e7b7bde1cabc763f75",
+    ".sdlc-kit/references/governance-state.md": "d5f664d35079bf4fe464bbe06e41b73403b8fd1ac27de4ef12c119aced82b8cc"
+  }
+}

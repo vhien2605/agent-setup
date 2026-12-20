@@ -1,0 +1,22 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_validation.py",
+    "-k",
+    "test_new_feature_default_design_home",
+    "-v"
+  ],
+  "timestamp": "2026-12-20T16:17:58.045791+00:00",
+  "exit": 1,
+  "hashes": {
+    "tests/test_validation.py": "f5c0eeed613826cfee388d78fead430e77e6c290c305a385ee2fefc96626a973",
+    ".sdlc-kit/contracts/output-map.json": "70f4c7cd7ebec7dd6f4cbd44ca2d1bbdb2c3ee8170da98bddfa59069c80fd0a3",
+    ".sdlc-kit/scripts/validate.py": "d3ddedf2972aa319b817ad7f8c3dc2d50bd53b4fe4998b3d781c938764cb13e7"
+  }
+}

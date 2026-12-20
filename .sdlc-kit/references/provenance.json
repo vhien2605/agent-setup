@@ -30,7 +30,7 @@
   "specific_changes": {
     "architecture.md": "Retain codebase-design definitions 14-28, principles 60-65 and testability 67-95 unchanged. Retain DEEPENING dependency classification and seam discipline 5-37 except replace automatic shallow-test deletion bullet with removal only after proven replacement coverage, criterion links and explicit scoped approval. In improve-codebase-architecture replace mandatory fresh-subagent sentence with current-session exploration or authorized/supported fresh delegation and reduced-independence disclosure. Add local vocabulary boundary allowing real protocol/deployment/C4 terms; other selected wording unchanged.",
     "constraints.md": "Replace the paragraph claiming bundled references/floor-guard.md with a pinned GitHub link to that original file; state it is not installed and require inspection/scoped approval before adaptation. Preserve five weakening checks, outside-opinion ranking and ratchets.",
-    "context.md": "In source-driven-development replace the security-and-hardening cross-skill sentence with: For the underlying threat model (LLM01: Prompt Injection), follow sdlc-core-security \u2014 this section covers extraction hygiene, that one covers the threat model. All other selected source text is unchanged.",
+    "context.md": "In source-driven-development replace the security-and-hardening cross-skill sentence with: For the underlying threat model (LLM01: Prompt Injection), follow sdlc-core-security — this section covers extraction hygiene, that one covers the threat model. All other selected source text is unchanged.",
     "debugging.md": "Replace diagnosing-bugs Agent-runnable bullet's scripts/hitl-loop.template.sh requirement with explicit structured manual reproduction/evidence when a genuinely human-only step is unavoidable. Helper is not redistributed. Preserve red-capable loop and minimization.",
     "delivery.md": "In shipping-and-launch replace fixed-threshold imperative with examples whose actual values are set in the accepted release plan; replace Roll back immediately if with escalation plus rollback only under explicit operational authority. In pre-launch checklist replace Color contrast meets WCAG 2.1 AA (4.5:1 for text) with Color contrast meets the accepted WCAG target/version (4.5:1 for normal text). Retain full selected CI pipeline 24-54, flags 210-227, telemetry and atomic-commit wording unchanged. Add local CI failure reproduction, actual-run/log/hash checks, skipped-job/error controls, applicable-check rationale and action-authority boundary.",
     "domain.md": "Replace domain-modeling's GLOSSARY-FORMAT.md relative-link sentence ending with Use the rules below; include the selected rules from that resource locally. Retain Addy's ADR lifecycle; Matt's delete-old-ADR policy is intentionally excluded.",
@@ -361,7 +361,7 @@
     },
     {
       "local_path": ".sdlc-kit/references/interfaces.md",
-      "local_sha256": "4ceeff3cb671e10b9516d9a5373c8d4bb4a88445ab403bd9606dae57c892bfe2",
+      "local_sha256": "94ead392e0626a404483af32acca4ea17b93204078b153445e103088a6cbe881",
       "sources": [
         {
           "repo": "addy",
@@ -675,7 +675,7 @@
     },
     {
       "path": ".claude/skills/sdlc-core-interface-design/SKILL.md",
-      "sha256": "20927996de2583ebc9c71764166056f0eab40c80e20bf0ca5577e16c0034eaf3"
+      "sha256": "4b6e928ae7fae1411d9a9713f92e19db4c84f049f4ceb86c339f0f18e66e9cc7"
     },
     {
       "path": ".claude/skills/sdlc-core-migration/SKILL.md",
@@ -723,7 +723,7 @@
     },
     {
       "path": ".claude/skills/sdlc-governance/SKILL.md",
-      "sha256": "b661dfc1ee704747ac6fbbefc95faccb5082a34c1bf66ab6a794fd7b44a35b8f"
+      "sha256": "dd3f2f28853b9716c6cc7499206915f6937c125d9de28e2ab6b8174736b0de57"
     }
   ]
 }

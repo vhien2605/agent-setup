@@ -1,0 +1,30 @@
+test_governance_packaging_order_matches_output_map (test_validation.FrameworkDiscoveryTests.test_governance_packaging_order_matches_output_map) ... FAIL
+
+======================================================================
+FAIL: test_governance_packaging_order_matches_output_map (test_validation.FrameworkDiscoveryTests.test_governance_packaging_order_matches_output_map)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_validation.py", line 435, in test_governance_packaging_order_matches_output_map
+    self.assertEqual(rows, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['01-[25 chars]', '05-srs.md', '03-design.md', '04-epics.md',[63 chars].md'] != ['01-[25 chars]', '03-design.md', '04-epics.md', '05-srs.md',[63 chars].md']
+
+First differing element 2:
+'05-srs.md'
+'03-design.md'
+
+  ['01-discovery.md',
+   '02-prd.md',
+-  '05-srs.md',
+   '03-design.md',
+   '04-epics.md',
++  '05-srs.md',
+   '06-testcases.md',
+   '07-impl-plan.md',
+   '08-review.md',
+   '09-ship.md']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

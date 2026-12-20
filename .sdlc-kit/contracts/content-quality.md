@@ -22,7 +22,7 @@ each applicable record.
 | `01-discovery.md` | Actual clarification/source log; problem/stakeholders; existing-system evidence; credible alternatives and proceed/pivot/stop rationale; scope, assumptions, risks and owned unknowns. |
 | `02-prd.md` | Document/input control; measurable business outcomes/rules; actors/journeys; prioritized PRs and per-US acceptance criteria; validation/adversarial findings; blast-radius/impact assessment. |
 | `05-srs.md` | Ordered chapters 0–11: control, introduction, business context, system overview, data, FR, state/behavior, rules/validation, NFR, constraints/interfaces, RTM, appendix. Each FR/NFR needs detailed fields; impact and owned questions belong in the appendix. |
-| `03-adr.md` | Observed current state/drivers; real design clarifications; context/trust/data boundaries; actual decisions with alternatives/rationale/consequences; design/interface tables at their checkpoints; failure behavior and readiness gaps. |
+| `03-design.md` (legacy `03-adr.md`) | Observed current state/drivers; real design clarifications; context/trust/data boundaries; actual decisions with alternatives/rationale/consequences; design/interface tables at their checkpoints; failure behavior and readiness gaps. |
 | `04-epics.md` | Value-oriented epics; requirement coverage; source stories with acceptance and file ownership; shared-path conflict resolution and slice dependencies. |
 | `06-testcases.md` | Every TC's requirement, priority/type, preconditions, concrete data, ordered steps, expected result, independent oracle and automation frontier; negative/boundary analysis and coverage matrix. |
 | `07-impl-plan.md` | Every TASK's behavior, FR/NFR/TC links, paths, dependencies, validation and done criterion; planned vs actual changes; real RED/GREEN logs only when executed; deviations and recovery. |
@@ -31,7 +31,7 @@ each applicable record.
 
 ## Phase-aware completion
 
-A shared file can be authored in stages. Domain content alone in `03-adr.md`
+A shared file can be authored in stages. Domain content alone in `03-design.md`
 is a **domain draft**, not an approved architecture. Business sections alone in
 `02-prd.md` are not a completed PRD. Label the frontier explicitly.
 

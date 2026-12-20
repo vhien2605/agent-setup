@@ -1,0 +1,23 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_context.py",
+    "-k",
+    "test_project_parent_symlink_is_unsafe",
+    "-v"
+  ],
+  "timestamp": "2026-12-20T16:45:30.755991+00:00",
+  "exit": 0,
+  "hashes": {
+    "tests/test_context.py": "ba4dfd0fa493a935f05922bf59a6b29085add262542a2e829bce8e720a3d9d48",
+    ".sdlc-kit/scripts/context.py": "badd4a478ec72ee3569e4d91ad3376604812f42c7601fc8ad0e664d454482a3f",
+    ".sdlc-kit/bin/sdlc-kit.mjs": "3790120bf261a491843f24f30167d14427d55874d1262f8e5fac642bcc7f0a41",
+    "package.json": "6a557508527c9d8c47285607ef095fec8587df583e614a5525d22aa17c2a1481"
+  }
+}

@@ -1,0 +1,6 @@
+test_read_returns_saved_snapshot (test_context.ContextCliTests.test_read_returns_saved_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.241s
+
+OK

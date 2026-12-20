@@ -1,6 +1,6 @@
 # Software requirements
 
-Read `../README.md`, contract `requirements`, accepted scope, the accepted ADR (`03-adr.md`) and epics (`04-epics.md`); the SRS is derived from them, reuses their names, routes, fields and codes verbatim and traces every FR to a PR/US and STORY.
+Read `../README.md`, contract `requirements`, accepted scope, the accepted design (`03-design.md`, or recorded legacy `03-adr.md`) and epics (`04-epics.md`); the SRS is derived from them, reuses their names, routes, fields and codes verbatim and traces every FR to a PR/US and STORY.
 Load requirements-engineering synthesis; use native questions for ambiguity.
 Define FR/NFR/UC IDs, source PR/BR references, observable behaviors, error cases and
 measurable criteria. NFRs specify workload/environment/threshold rather than

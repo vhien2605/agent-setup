@@ -1,0 +1,23 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_context.py",
+    "-k",
+    "test_save_valid_summary_returns_saved",
+    "-v"
+  ],
+  "timestamp": "2026-12-20T16:35:37.464046+00:00",
+  "exit": 0,
+  "hashes": {
+    "tests/test_context.py": "167f981b3e0d61c9b4b6643cc0fba4013504a4ad764a13a910e42d5ae1585045",
+    ".sdlc-kit/bin/sdlc-kit.mjs": "3790120bf261a491843f24f30167d14427d55874d1262f8e5fac642bcc7f0a41",
+    ".sdlc-kit/scripts/context.py": "64e787b07d9ead78ca32fb6cd0d30aac75e31f6c8d706c0889bf46168c6de78a",
+    "package.json": "6a557508527c9d8c47285607ef095fec8587df583e614a5525d22aa17c2a1481"
+  }
+}

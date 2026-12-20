@@ -1,0 +1,83 @@
+{
+  "reviewer": "parent orchestration agent",
+  "recorded_at": "2026-12-20T16:26:29.862441+00:00",
+  "status": "PASS for TASK-001 after independent recheck; pending native slice acceptance",
+  "baseline_validator_sha256": "bb74b7f2b6c3bfd5705a7c11f3c5b712bcc8db47b7d35f5d6550945160bf5048",
+  "axes": {
+    "Spec": [
+      {
+        "id": "R1",
+        "severity": "MUST",
+        "path": ".sdlc-kit/scripts/validate.py:693",
+        "finding": "Conflict guard only checks default docs/features/scope, misses actual recorded canonical parent. Isolated synthetic fixture with both custom-home files returns PASS.",
+        "evidence": ".sdlc/evidence/artifact-naming-session-continuity/task-001/parent-custom-home-repro.json",
+        "status": "RESOLVED",
+        "resolution": "Actual recorded parent directories checked; parent custom-home recheck now correctly rejects conflict."
+      }
+    ],
+    "Standards": [
+      {
+        "id": "R2",
+        "severity": "MUST",
+        "path": ".sdlc-kit/references/governance-state.md:7-20",
+        "finding": "Default output order and spec/plan numbering ownership disagree with output-map.",
+        "status": "RESOLVED",
+        "resolution": "Governance order/ownership agrees with output-map; chronological plan status corrected; relevant new regression tests pass."
+      },
+      {
+        "id": "R3",
+        "severity": "SHOULD",
+        "path": "docs/features/artifact-naming-session-continuity/07-impl-plan.md",
+        "finding": "Current execution evidence coexists with unconditional not-started/TC-awaiting-acceptance statements; distinguish planning history from current task status.",
+        "status": "RESOLVED",
+        "resolution": "Governance order/ownership agrees with output-map; chronological plan status corrected; relevant new regression tests pass."
+      }
+    ]
+  },
+  "tdd_pairs_inspected": [
+    {
+      "red": "01-naming-red",
+      "green": "02-naming-green",
+      "chronology": "PASS"
+    },
+    {
+      "red": "03-source-red",
+      "green": "04-source-green",
+      "chronology": "PASS"
+    },
+    {
+      "red": "05-conflict-red",
+      "green": "06-conflict-green",
+      "chronology": "PASS"
+    },
+    {
+      "red": "07-adr-red",
+      "green": "08-adr-green",
+      "chronology": "PASS"
+    },
+    {
+      "red": "09-contract-red",
+      "green": "10-contract-green",
+      "chronology": "PASS"
+    },
+    {
+      "red": "23-custom-red",
+      "green": "24-custom-green",
+      "chronology": "PASS"
+    },
+    {
+      "red": "25-order-red",
+      "green": "26-order-green",
+      "chronology": "PASS"
+    }
+  ],
+  "limits": "Reviewed TASK-001 naming slice only; context runtime/protocol TASK-002/003 not implemented or verified.",
+  "current_validator_sha256": "a870cae4633a03006f4e6fa893b119add16ac6a2339ce0845cd6094056cca14f",
+  "independent_checks": [
+    "38 focused tests PASS",
+    "82 full-suite tests PASS",
+    "mypy PASS",
+    "framework validator PASS"
+  ],
+  "verification_ref": ".sdlc/evidence/artifact-naming-session-continuity/task-001/parent-verification.json"
+}

@@ -1,0 +1,15 @@
+test_broken_git_head_is_io_error_not_unborn (test_context.ContextCliTests.test_broken_git_head_is_io_error_not_unborn) ... FAIL
+
+======================================================================
+FAIL: test_broken_git_head_is_io_error_not_unborn (test_context.ContextCliTests.test_broken_git_head_is_io_error_not_unborn)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context.py", line 31, in test_broken_git_head_is_io_error_not_unborn
+    with self.assertRaises(context.ContextError) as caught:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContextError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+FAILED (failures=1)

@@ -1,0 +1,6 @@
+test_project_parent_symlink_is_unsafe (test_context.ContextCliTests.test_project_parent_symlink_is_unsafe) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK

@@ -1,0 +1,21 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_validation.py",
+    "-k",
+    "test_new_design_home_rejects_wrong_document_contract",
+    "-v"
+  ],
+  "timestamp": "2026-12-20T16:19:49.806283+00:00",
+  "exit": 1,
+  "hashes": {
+    "tests/test_validation.py": "b6cc96a6dfddfe2545e913379b9685a3d5433a6f2dbb7efbb3958ed7d1c2946c",
+    ".sdlc-kit/scripts/validate.py": "07a8c6f6ba3d597773e0bb9b0453747591e4a68d8e5304d8b06df5ca5b8b531e"
+  }
+}

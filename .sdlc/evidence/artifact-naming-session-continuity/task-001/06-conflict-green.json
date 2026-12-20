@@ -1,0 +1,21 @@
+{
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_validation.py",
+    "-k",
+    "test_feature_aggregate_conflict_is_rejected_without_mutation",
+    "-v"
+  ],
+  "timestamp": "2026-12-20T16:19:12.452194+00:00",
+  "exit": 0,
+  "hashes": {
+    "tests/test_validation.py": "cfbed94d5177d976bd72ade1ac4892870542f5d0e9451b8a5fcdd3bef29da39d",
+    ".sdlc-kit/scripts/validate.py": "9e94e3af9152a33ddd9ebab59009acef812124889b84a69ae962dbb4319c10e9"
+  }
+}

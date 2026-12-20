@@ -1,0 +1,67 @@
+{
+  "artifact": "artifact-naming-session-continuity:requirements",
+  "sha256": "d59b4cfa663704f7a0a8c06c3284539e3eba33359ced8330932c49a1465bcde2",
+  "status": "BLOCKED",
+  "reviewer": "parent orchestration agent",
+  "criteria": {
+    "frs_have_independent_oracles": {
+      "status": "BLOCKED",
+      "rationale": "FR-002 rejects oversized input without agreed byte limit, FR-001 conflict classification is unresolved, and FR-003 leaves timestamp ambiguity classification to design. Core success/failure outcomes exist, but dependent boundary tests cannot have one independent expected result until those choices are pinned.",
+      "sections": [
+        "Functional requirements",
+        "Dependencies and ambiguities"
+      ]
+    },
+    "data_states_rules_and_errors_agree": {
+      "status": "PASS",
+      "rationale": "Data ownership, published versus temporary states, invalid newest no-fallback, legacy path compatibility and authority rules agree with accepted HLD/PRD. This consistency assessment does not settle the explicitly missing exact schema.",
+      "sections": [
+        "Provisional data model",
+        "State and behavioral models",
+        "Business rules and validation"
+      ]
+    },
+    "nfrs_are_measurable": {
+      "status": "PASS",
+      "rationale": "NFR-001 gives zero overwrite/incomplete published files, NFR-002 max one snapshot body and zero history/other-scope reads, and NFR-003 zero automatic approval/path mutation or package metadata leak. It explicitly avoids invented latency guarantees.",
+      "sections": [
+        "Quality requirements"
+      ]
+    },
+    "interfaces_and_auth_are_unambiguous": {
+      "status": "BLOCKED",
+      "rationale": "Detailed design table lacks final scope/path grammar, schema/size bounds, error encoding and fingerprint coverage. These affect public CLI behavior and stale versus valid outcomes; cannot award PASS merely by saying design later. No code may rely on these unresolved cases.",
+      "sections": [
+        "Detailed design and interfaces",
+        "Dependencies and ambiguities"
+      ]
+    },
+    "traceability_and_decisions_are_complete_for_phase": {
+      "status": "BLOCKED",
+      "rationale": "All FR/NFR link upstream PR/US/STORY/ADR and a test-design owner, but collision rules, conflict classification, stale output and safe-boundary recovery remain design choices affecting requirements. Resolve a preliminary design checkpoint and revisit SRS instead of granting semantic approval now.",
+      "sections": [
+        "Requirement traceability",
+        "Dependencies and ambiguities"
+      ]
+    },
+    "upstream_defects_are_reopened_not_worked_around": {
+      "status": "PASS",
+      "rationale": "SRS explicitly identifies HLD-deferred behavior and parent review blocks acceptance pending preliminary detailed design. Terra is not asked to invent bounds, alter approvals or code around incomplete contracts.",
+      "sections": [
+        "Dependencies and ambiguities",
+        "Acceptance criteria"
+      ]
+    },
+    "records_are_proportionate_and_not_duplicated": {
+      "status": "PASS",
+      "rationale": "Four FR cover naming, save, read and agent check-in; three NFR cover integrity/read-safety/compatibility. Boundary variants are five EC records rather than duplicated full FR, and traceability references source homes.",
+      "sections": [
+        "Functional requirements",
+        "Edge cases",
+        "Quality requirements",
+        "Requirement traceability"
+      ]
+    }
+  },
+  "tests": "NOT_RUN; only structural content validation executed"
+}

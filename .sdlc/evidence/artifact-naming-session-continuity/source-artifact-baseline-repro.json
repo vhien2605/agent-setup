@@ -1,0 +1,19 @@
+{
+  "kind": "baseline-investigation-not-TDD-RED",
+  "timestamp": "2026-12-20T16:08:50.247298+00:00",
+  "seam": "validate_artifact(root, artifact with contract=file, contracts, checks, phase=implementation)",
+  "input": "tests/test_validation.py",
+  "result": {
+    "observed": "accepted",
+    "checks": [
+      {
+        "category": "structural",
+        "code": "artifact-checked",
+        "message": "fixture-source",
+        "outcome": "PASS"
+      }
+    ]
+  },
+  "scope": "Read-only baseline investigation; naming/context scope unchanged, no source/test edits.",
+  "conclusion": "Hypothesis disproved for exact changed test source: file contract accepts it. Escaped fixture text is not a placeholder regex match. No supporting fix or added TC required; parent corrected Terra handoff before coding."
+}

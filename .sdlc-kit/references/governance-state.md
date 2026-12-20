@@ -6,22 +6,22 @@ Default feature Markdown output is exactly:
 
 1. `01-discovery.md`
 2. `02-prd.md`
-3. `05-srs.md`
-4. `03-adr.md`
-5. `04-epics.md`
+3. `03-design.md`
+4. `04-epics.md`
+5. `05-srs.md`
 6. `06-testcases.md`
 7. `07-impl-plan.md`
 8. `08-review.md`
 9. `09-ship.md`
 
-The default numbering groups the lifecycle outputs: spec owns `01`–`03`,
-plan owns `04`–`07`, and review/ship own `08`–`09`. Planning may update the
+The default numbering groups the lifecycle outputs: spec owns `01`–`02`,
+plan owns `03`–`07`, and review/ship own `08`–`09`. Planning may update the
 accepted SRS and must checkpoint changed snapshots again. For existing scopes,
-retain their accepted canonical paths and IDs; never rename project artifacts or
+retain their accepted canonical paths and IDs (including `03-adr.md`); never rename project artifacts or
 rewrite approval history merely to adopt the new default numbering.
 
 Default hotfix Markdown output is `01-analysis.md`, `02-review.md`, `03-ship.md`.
-Place LLD/API design in `03-adr.md`/`05-srs.md` sections, tasks and TDD evidence
+Place LLD/API design in `03-design.md`/`05-srs.md` sections (or the recorded legacy home), tasks and TDD evidence
 in `07-impl-plan.md`, and verification plus requirement traceability matrix
 (RTM) in `08-review.md`. For hotfix, put the proportional scope/design/tasks
 in analysis and verification/RTM in review. Do not create separate default
@@ -124,6 +124,9 @@ response; never patch hashes into old approvals.
    tree. Corrupt/partial JSON, unsupported schema/workflow/phase or conflicting
    scope blocks resume. Preserve the file and diagnose; do not silently rebuild
    an invented accepted state.
+   Run `context read <scope>` for the newest navigation snapshot. STALE or invalid
+   output blocks dependent actions until canonical revalidation; missing context
+   means bounded canonical discovery. A CURRENT snapshot is never approval.
 2. Resolve and rehash every artifact and transitive dependency; verify approval,
    semantic and evidence freshness. Restore pending questions from durable
    response/state records, not a conversation summary.

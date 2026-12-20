@@ -1,0 +1,20 @@
+{
+  "phase": "business",
+  "decision": "Accept",
+  "artifacts": {
+    "artifact-naming-session-continuity:product": "7b91c64b332981308dd96982df929dd0cbf6448b6b7cac100ab330236a835c92"
+  },
+  "dependencies": {
+    "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25",
+    "artifact-naming-session-continuity:constraints": "0a95cff4af9a9f72910aa52027383f49d4b77a2087d481d6e15bae9c8ce56e57",
+    "artifact-naming-session-continuity:discovery": "7e859468700f5cefdfa3c006a7a520406a8295d4dbfdcbff2023b034385be8a7"
+  },
+  "timestamp": "2026-12-20T14:59:26.067082+00:00",
+  "source": "functions.question",
+  "response_ref": ".sdlc/approvals/artifact-naming-session-continuity/04-business.json#native_response",
+  "native_response": {
+    "question": "Duyệt phần business của `02-prd.md` với snapshot/dependencies vừa trình?",
+    "answer": "Accept"
+  },
+  "timestamp_note": "Recorded after actual response; runtime exposes no tool response ID."
+}

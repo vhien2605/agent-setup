@@ -1,0 +1,6 @@
+Checked: 2026-12-20T15:45:19.557586+00:00
+Command: python3 -m mypy --version
+/usr/bin/python3: No module named mypy
+
+Exit: 1
+No dependency installation performed. NOT_RUN typecheck if module unavailable.

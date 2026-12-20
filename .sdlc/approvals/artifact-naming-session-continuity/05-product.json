@@ -1,0 +1,20 @@
+{
+  "phase": "product",
+  "decision": "Accept",
+  "artifacts": {
+    "artifact-naming-session-continuity:product": "8acce9a9499f63a96da2e7ccb70d9be6d2a90d204225f99c2c79f3fc19f830ab"
+  },
+  "dependencies": {
+    "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25",
+    "artifact-naming-session-continuity:constraints": "0a95cff4af9a9f72910aa52027383f49d4b77a2087d481d6e15bae9c8ce56e57",
+    "artifact-naming-session-continuity:discovery": "7e859468700f5cefdfa3c006a7a520406a8295d4dbfdcbff2023b034385be8a7"
+  },
+  "timestamp": "2026-12-20T15:03:26.822566+00:00",
+  "source": "functions.question",
+  "response_ref": ".sdlc/approvals/artifact-naming-session-continuity/05-product.json#native_response",
+  "native_response": {
+    "question": "Duyệt toàn bộ PRD revision 2 ở hash vừa trình, gồm phần business còn áp dụng và HIGH impact của hướng dẫn check newest-context dùng chung?",
+    "answer": "Accept"
+  },
+  "timestamp_note": "Recorded after actual response; runtime exposes no tool response ID."
+}

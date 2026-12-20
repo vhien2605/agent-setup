@@ -1,0 +1,6 @@
+test_feature_aggregate_conflict_is_rejected_without_mutation (test_validation.ArtifactContractTests.test_feature_aggregate_conflict_is_rejected_without_mutation) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.018s
+
+OK

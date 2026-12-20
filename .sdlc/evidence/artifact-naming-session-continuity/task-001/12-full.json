@@ -1,0 +1,30 @@
+{
+  "command": [
+    "npm",
+    "test"
+  ],
+  "timestamp": "2026-12-20T16:22:23.286038+00:00",
+  "exit": 0,
+  "hashes": {
+    ".claude/skills/sdlc-core-interface-design/SKILL.md": "4b6e928ae7fae1411d9a9713f92e19db4c84f049f4ceb86c339f0f18e66e9cc7",
+    ".sdlc-kit/contracts/content-quality.md": "a1f8fb3160b5ef1f52ec0fcdc08c7a1888e91600296db42455a0a2dce3cc72e7",
+    ".sdlc-kit/contracts/output-map.json": "4d5fd12c9595000f9595f9920d1f37274d56a918e5d214e7b7bde1cabc763f75",
+    ".sdlc-kit/references/governance-state.md": "5f77d5419acdfdd2e780384259c531b3efd53a2880029f02b3834737adafc79f",
+    ".sdlc-kit/references/interfaces.md": "94ead392e0626a404483af32acca4ea17b93204078b153445e103088a6cbe881",
+    ".sdlc-kit/references/provenance.json": "5069138a19cbeba95c242ce4640b3b337390379960c6c6590370fd09c832bc95",
+    ".sdlc-kit/scripts/validate.py": "bb74b7f2b6c3bfd5705a7c11f3c5b712bcc8db47b7d35f5d6550945160bf5048",
+    ".sdlc-kit/templates/README.md": "b3f51cd65aa79b4300d7fc7d5cb4ea76378de632d52bd67264c68d6441c89525",
+    ".sdlc-kit/templates/feature-architecture.md": "7fd9998dc0a253616f13a248c6a8a5ba7d211ea5569dadb3dbb78715c5f8c0f6",
+    ".sdlc-kit/templates/feature-requirements.md": "b33379e41c16d236e3cd84d9d52e22ca548f1191bf3e2c143195529ef56ba423",
+    ".sdlc-kit/workflows/commands/plan.md": "ff2be7370957c0939c653b3ad4ba64df30510a72484bd8ff4162ef9a48397252",
+    ".sdlc-kit/workflows/phases/architecture.md": "f73734305bc5ed5949a51c287eebbac92287bda1956c1269a2f7966daa293add",
+    ".sdlc-kit/workflows/phases/design.md": "c54fc893b4fcc35a8e6410f0b173075cde9683b43e5742ce4040c5d827050bae",
+    ".sdlc-kit/workflows/phases/domain.md": "562c028fa5dcc16c015ef4f821e771ee010fc62c47cb5069ef9de86b6b0052c8",
+    ".sdlc-kit/workflows/phases/interfaces.md": "db6a34ac8e225bc3c047b96ec76c15947511f0cb513b3e8bd47e1ade4f671774",
+    ".sdlc-kit/workflows/phases/investigation.md": "5d80cc7d5f85d521dbdba7e5a980f74fe3ba39db167fa38c085eab623e00869b",
+    ".sdlc-kit/workflows/phases/refactoring.md": "e5a7ee7f69f9ecf375cc2443e73925e819c460cc71e2c383376291454fa0bd7d",
+    ".sdlc-kit/workflows/phases/requirements.md": "faec4d5878d24c63650d1d2e8a115271b793a6f05d91d1676557030be09322e6",
+    "README.md": "72414ee44175380b61c4104cd98924f2fdc4a650a569a13c856b3518c860c58b",
+    "tests/test_validation.py": "05a30fcdc49fd94b2941199b2a7d38e5248e8ce05ff73207ebea63d6ab1361c1"
+  }
+}

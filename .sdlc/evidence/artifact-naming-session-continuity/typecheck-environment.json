@@ -1,0 +1,11 @@
+{
+  "venv": "/tmp/opencode/sdlc-typecheck-d8ypegrw",
+  "python": "/tmp/opencode/sdlc-typecheck-d8ypegrw/bin/python",
+  "mypy": "/tmp/opencode/sdlc-typecheck-d8ypegrw/bin/mypy",
+  "packages": [
+    "mypy",
+    "types-PyYAML"
+  ],
+  "authorization": "Actual native question response: Cho ph\u00e9p c\u00e0i c\u00f4 l\u1eadp",
+  "created_at": "2026-12-20T15:46:02.234390+00:00"
+}

@@ -1,0 +1,15 @@
+test_help_lists_context_command (test_installation.InstallationTests.test_help_lists_context_command) ... FAIL
+
+======================================================================
+FAIL: test_help_lists_context_command (test_installation.InstallationTests.test_help_lists_context_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_installation.py", line 185, in test_help_lists_context_command
+    self.assertIn("context save|read", result.stdout)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'context save|read' not found in 'Usage: sdlc-kit [init] [--project <existing-directory>]\nSets up the current project by default without overwriting files.\nRequires Python 3.10+. Validator additionally requires PyYAML.\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.102s
+
+FAILED (failures=1)

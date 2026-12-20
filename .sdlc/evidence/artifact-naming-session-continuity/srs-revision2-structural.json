@@ -1,0 +1,11 @@
+{
+  "outcome": "PASS",
+  "checks": [
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:requirements",
+      "outcome": "PASS"
+    }
+  ]
+}

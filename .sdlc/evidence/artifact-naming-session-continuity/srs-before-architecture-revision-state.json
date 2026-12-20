@@ -1,0 +1,507 @@
+{
+  "schema_version": 1,
+  "scope": "artifact-naming-session-continuity",
+  "workflow": "sdlc-feature",
+  "phase": "requirements",
+  "profile": "standard",
+  "artifacts": [
+    {
+      "id": "artifact-naming-session-continuity:context",
+      "path": "docs/project/overview.md",
+      "contract": "context",
+      "status": "IN_REVIEW",
+      "dependencies": [],
+      "traceability": []
+    },
+    {
+      "id": "artifact-naming-session-continuity:constraints",
+      "path": "CONSTRAINTS.md",
+      "contract": "constraints",
+      "status": "IN_REVIEW",
+      "dependencies": [
+        "artifact-naming-session-continuity:context"
+      ],
+      "traceability": []
+    },
+    {
+      "id": "artifact-naming-session-continuity:discovery",
+      "path": "docs/features/artifact-naming-session-continuity/01-discovery.md",
+      "contract": "discovery",
+      "status": "IN_REVIEW",
+      "dependencies": [
+        "artifact-naming-session-continuity:context",
+        "artifact-naming-session-continuity:constraints"
+      ],
+      "traceability": []
+    },
+    {
+      "id": "artifact-naming-session-continuity:product",
+      "path": "docs/features/artifact-naming-session-continuity/02-prd.md",
+      "contract": "feature-product",
+      "status": "IN_REVIEW",
+      "dependencies": [
+        "artifact-naming-session-continuity:discovery"
+      ],
+      "traceability": []
+    },
+    {
+      "id": "artifact-naming-session-continuity:architecture",
+      "path": "docs/features/artifact-naming-session-continuity/03-adr.md",
+      "contract": "feature-architecture",
+      "status": "IN_REVIEW",
+      "dependencies": [
+        "artifact-naming-session-continuity:product",
+        "artifact-naming-session-continuity:constraints"
+      ],
+      "traceability": []
+    },
+    {
+      "id": "artifact-naming-session-continuity:epics",
+      "path": "docs/features/artifact-naming-session-continuity/04-epics.md",
+      "contract": "epics",
+      "status": "IN_REVIEW",
+      "dependencies": [
+        "artifact-naming-session-continuity:architecture"
+      ],
+      "traceability": []
+    },
+    {
+      "id": "artifact-naming-session-continuity:requirements",
+      "path": "docs/features/artifact-naming-session-continuity/05-srs.md",
+      "contract": "feature-requirements",
+      "status": "IN_REVIEW",
+      "dependencies": [
+        "artifact-naming-session-continuity:product",
+        "artifact-naming-session-continuity:architecture",
+        "artifact-naming-session-continuity:epics"
+      ],
+      "traceability": []
+    }
+  ],
+  "phase_artifacts": [
+    "artifact-naming-session-continuity:requirements"
+  ],
+  "approvals": [
+    {
+      "phase": "onboarding",
+      "decision": "Accept",
+      "artifacts": {
+        "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25"
+      },
+      "dependencies": {},
+      "timestamp": "2026-12-20T14:50:56.217713+00:00",
+      "source": "functions.question",
+      "response_ref": ".sdlc/approvals/artifact-naming-session-continuity/01-onboarding.json#native_response",
+      "native_response": {
+        "question": "Bạn duyệt context đã sửa tại `docs/project/overview.md`, hash `0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25`?",
+        "answer": "Accept"
+      },
+      "timestamp_note": "UTC recorded immediately after actual response; runtime did not expose a tool response ID."
+    },
+    {
+      "phase": "constraints",
+      "decision": "Accept",
+      "artifacts": {
+        "artifact-naming-session-continuity:constraints": "0a95cff4af9a9f72910aa52027383f49d4b77a2087d481d6e15bae9c8ce56e57"
+      },
+      "dependencies": {
+        "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25"
+      },
+      "timestamp": "2026-12-20T14:52:19.660793+00:00",
+      "source": "functions.question",
+      "response_ref": ".sdlc/approvals/artifact-naming-session-continuity/02-constraints.json#native_response",
+      "native_response": {
+        "question": "Bạn duyệt snapshot `CONSTRAINTS.md` với hash và dependency ở trên?",
+        "answer": "Accept"
+      },
+      "timestamp_note": "Recorded after response; runtime exposes no tool response ID."
+    },
+    {
+      "phase": "discovery",
+      "decision": "Accept",
+      "artifacts": {
+        "artifact-naming-session-continuity:discovery": "7e859468700f5cefdfa3c006a7a520406a8295d4dbfdcbff2023b034385be8a7"
+      },
+      "dependencies": {
+        "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25",
+        "artifact-naming-session-continuity:constraints": "0a95cff4af9a9f72910aa52027383f49d4b77a2087d481d6e15bae9c8ce56e57"
+      },
+      "timestamp": "2026-12-20T14:57:49.735540+00:00",
+      "source": "functions.question",
+      "response_ref": ".sdlc/approvals/artifact-naming-session-continuity/03-discovery.json#native_response",
+      "native_response": {
+        "question": "Bạn duyệt snapshot Discovery và dependency hashes vừa trình?",
+        "answer": "Accept"
+      },
+      "timestamp_note": "Recorded after actual response; runtime exposes no tool response ID."
+    },
+    {
+      "phase": "business",
+      "decision": "Accept",
+      "artifacts": {
+        "artifact-naming-session-continuity:product": "7b91c64b332981308dd96982df929dd0cbf6448b6b7cac100ab330236a835c92"
+      },
+      "dependencies": {
+        "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25",
+        "artifact-naming-session-continuity:constraints": "0a95cff4af9a9f72910aa52027383f49d4b77a2087d481d6e15bae9c8ce56e57",
+        "artifact-naming-session-continuity:discovery": "7e859468700f5cefdfa3c006a7a520406a8295d4dbfdcbff2023b034385be8a7"
+      },
+      "timestamp": "2026-12-20T14:59:26.067082+00:00",
+      "source": "functions.question",
+      "response_ref": ".sdlc/approvals/artifact-naming-session-continuity/04-business.json#native_response",
+      "native_response": {
+        "question": "Duyệt phần business của `02-prd.md` với snapshot/dependencies vừa trình?",
+        "answer": "Accept"
+      },
+      "timestamp_note": "Recorded after actual response; runtime exposes no tool response ID."
+    },
+    {
+      "phase": "product",
+      "decision": "Accept",
+      "artifacts": {
+        "artifact-naming-session-continuity:product": "8acce9a9499f63a96da2e7ccb70d9be6d2a90d204225f99c2c79f3fc19f830ab"
+      },
+      "dependencies": {
+        "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25",
+        "artifact-naming-session-continuity:constraints": "0a95cff4af9a9f72910aa52027383f49d4b77a2087d481d6e15bae9c8ce56e57",
+        "artifact-naming-session-continuity:discovery": "7e859468700f5cefdfa3c006a7a520406a8295d4dbfdcbff2023b034385be8a7"
+      },
+      "timestamp": "2026-12-20T15:03:26.822566+00:00",
+      "source": "functions.question",
+      "response_ref": ".sdlc/approvals/artifact-naming-session-continuity/05-product.json#native_response",
+      "native_response": {
+        "question": "Duyệt toàn bộ PRD revision 2 ở hash vừa trình, gồm phần business còn áp dụng và HIGH impact của hướng dẫn check newest-context dùng chung?",
+        "answer": "Accept"
+      },
+      "timestamp_note": "Recorded after actual response; runtime exposes no tool response ID."
+    },
+    {
+      "phase": "architecture",
+      "decision": "Accept",
+      "artifacts": {
+        "artifact-naming-session-continuity:architecture": "707603e8a1eae002bbc4f873edbad2f12c713feac13456b56814ef9249749105",
+        "artifact-naming-session-continuity:epics": "5c155ffffbcaaea28707c8312ca1bf2fae8702510b1fa3e9858f7d68dc8b9d4b"
+      },
+      "dependencies": {
+        "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25",
+        "artifact-naming-session-continuity:constraints": "0a95cff4af9a9f72910aa52027383f49d4b77a2087d481d6e15bae9c8ce56e57",
+        "artifact-naming-session-continuity:discovery": "7e859468700f5cefdfa3c006a7a520406a8295d4dbfdcbff2023b034385be8a7",
+        "artifact-naming-session-continuity:product": "8acce9a9499f63a96da2e7ccb70d9be6d2a90d204225f99c2c79f3fc19f830ab",
+        "artifact-naming-session-continuity:architecture": "707603e8a1eae002bbc4f873edbad2f12c713feac13456b56814ef9249749105"
+      },
+      "timestamp": "2026-12-20T15:10:35.669494+00:00",
+      "source": "functions.question",
+      "response_ref": ".sdlc/approvals/artifact-naming-session-continuity/06-architecture.json#native_response",
+      "native_response": {
+        "question": "Duyệt cả hai snapshot architecture + epics và dependency set vừa trình?",
+        "answer": "Accept"
+      },
+      "timestamp_note": "Recorded after actual response; runtime exposes no tool response ID."
+    }
+  ],
+  "semantic_review": {
+    "status": "BLOCKED",
+    "artifact_hashes": {
+      "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25",
+      "artifact-naming-session-continuity:constraints": "0a95cff4af9a9f72910aa52027383f49d4b77a2087d481d6e15bae9c8ce56e57",
+      "artifact-naming-session-continuity:discovery": "7e859468700f5cefdfa3c006a7a520406a8295d4dbfdcbff2023b034385be8a7",
+      "artifact-naming-session-continuity:product": "8acce9a9499f63a96da2e7ccb70d9be6d2a90d204225f99c2c79f3fc19f830ab",
+      "artifact-naming-session-continuity:architecture": "707603e8a1eae002bbc4f873edbad2f12c713feac13456b56814ef9249749105",
+      "artifact-naming-session-continuity:epics": "5c155ffffbcaaea28707c8312ca1bf2fae8702510b1fa3e9858f7d68dc8b9d4b",
+      "artifact-naming-session-continuity:requirements": "d59b4cfa663704f7a0a8c06c3284539e3eba33359ced8330932c49a1465bcde2"
+    },
+    "contract_hashes": {
+      "artifact-naming-session-continuity:discovery": "dc9ce07ba1a83d6027f83b87cdd1ed88678829b86e018764999f97a773b98048",
+      "artifact-naming-session-continuity:product": "687cfd286cd613a9d71921c4369897d190503add4876a855b81a571af7213516",
+      "artifact-naming-session-continuity:architecture": "bf0e05a07cdf4ab760a8ceb5508da985f4446f181a5c61a94da55f3a3557eaf0",
+      "artifact-naming-session-continuity:epics": "e17352d64509d2db87c89f2ddc8bae6a1f13228601cd376db755e8ff903727e1",
+      "artifact-naming-session-continuity:requirements": "bf3f3d7bc6f64b15ec97e8bf773dc7aa5e09ada659cbb6445aebe4920a74a2d8"
+    },
+    "artifact_reviews": {
+      "artifact-naming-session-continuity:discovery": {
+        "problem_has_sources": {
+          "status": "PASS",
+          "rationale": "Problem and stakeholders ties broad aggregate naming and costly full-history rereads to actual user messages; Existing system and evidence cites the output map, current CLI and baseline logs without claiming new implementation.",
+          "sections": [
+            "Problem and stakeholders",
+            "Existing system and evidence"
+          ]
+        },
+        "grill_questions_are_grounded_in_existing_system": {
+          "status": "PASS",
+          "rationale": "Clarification log records actual native intake, folder/read-volume corrections and live-update question against existing setup-only CLI and resume protocol. The user corrected the proposed latest layout; no extra interview or invented answers are added. Migration, atomicity and public seam are explicitly design-owned.",
+          "sections": [
+            "Clarification log",
+            "Risks and decisions"
+          ]
+        },
+        "alternatives_support_recommendation": {
+          "status": "PASS",
+          "rationale": "Options compares retaining ADR name versus design aggregate and timestamp snapshots versus fixed latest/full-history/hooks; dispositions follow user corrections and preserve nine-file output and approval authority.",
+          "sections": [
+            "Options and recommendation",
+            "Scope and exclusions"
+          ]
+        },
+        "decision_is_proceed_pivot_or_kill_with_reversal_evidence": {
+          "status": "PASS",
+          "rationale": "Decision recommends Proceed pending human acceptance and defines reversal evidence: inability to preserve approval safety or bounded newest-only reads without material scope growth. No implementation or final acceptance is inferred.",
+          "sections": [
+            "Decision",
+            "Options and recommendation"
+          ]
+        },
+        "scope_and_unknowns_are_owned": {
+          "status": "PASS",
+          "rationale": "Scope excludes unapproved timer/hooks, transcript recovery, migration of historical records and auto-approval. Risks gives design/test-design/verification owners for timestamps, interrupted writes and repo drift; these are later-frontier choices not concealed completed facts.",
+          "sections": [
+            "Scope and exclusions",
+            "Risks and decisions"
+          ]
+        }
+      },
+      "artifact-naming-session-continuity:product": {
+        "objectives_are_observable": {
+          "status": "PASS",
+          "rationale": "Objectives uses observed ADR aggregate and missing verified continuity as baseline, sets completion-horizon naming/read-boundary/denial targets, and names concrete tests/inspection rather than unsupported speed or coverage numbers. BR-001..003 each has a source, priority and measure.",
+          "sections": [
+            "Objectives and measures",
+            "Business requirements"
+          ]
+        },
+        "business_rules_have_authority": {
+          "status": "PASS",
+          "rationale": "Business rules cites direct user corrections for folder separation/newest-only/timestamp and governance for canonical authority. Delegation keeps Terra coding separate from human acceptance; historical records cannot be silently rewritten. No exception or automatic timer is invented.",
+          "sections": [
+            "Business rules",
+            "Clarification log"
+          ]
+        },
+        "stories_trace_to_business_outcomes": {
+          "status": "PASS",
+          "rationale": "PR-001..003 and US-001..003 link naming usability to BR-001, bounded newest-only recovery to BR-002 and canonical authority to BR-003; each story gives an actor, goal and observable acceptance behavior rather than implementation internals.",
+          "sections": [
+            "Product requirements and stories",
+            "Business requirements"
+          ]
+        },
+        "criteria_cover_failure_paths": {
+          "status": "PASS",
+          "rationale": "US-001 covers legacy paths and conflicting files, US-002 malformed/incomplete newest snapshots and no history content reads, and US-003 missing/stale context and approval safety. No claim recovers unpersisted crash work.",
+          "sections": [
+            "Product requirements and stories",
+            "Validation and adversarial findings"
+          ]
+        },
+        "validation_and_impact_are_specific": {
+          "status": "PASS",
+          "rationale": "Findings identify timestamp ordering, historical approval corruption and context-as-authority abuse; impact table locates output routing, snapshot file I/O, shared workflow guidance and packaging. Owners and test/design frontiers are explicit, not claimed fixed.",
+          "sections": [
+            "Validation and adversarial findings",
+            "Impact assessment"
+          ]
+        },
+        "high_blast_radius_has_human_approval_or_is_absent": {
+          "status": "PASS",
+          "rationale": "User explicitly accepted revision 2 including HIGH shared-guidance blast radius in actual native product checkpoint; durable response is .sdlc/approvals/artifact-naming-session-continuity/05-product.json#native_response. This approves product impact, not automatic runtime authority or future design.",
+          "sections": [
+            "Impact assessment",
+            "Scope and exclusions"
+          ]
+        }
+      },
+      "artifact-naming-session-continuity:architecture": {
+        "decisions_compare_real_alternatives": {
+          "status": "PASS",
+          "rationale": "ADR-001 contrasts no-change, bulk rename and legacy compatibility; ADR-002 contrasts guidance-only, local CLI and unapproved hooks; ADR-003 contrasts fixed latest, replay journal and timestamp snapshots. Each decision cites actual native correction and consequences rather than invented stakeholder consent.",
+          "sections": [
+            "Decisions and alternatives",
+            "Clarification log"
+          ]
+        },
+        "boundaries_and_ownership_satisfy_requirements": {
+          "status": "PASS",
+          "rationale": "Context boundary keeps selection/storage in one Python module behind existing Node CLI while canonical validator owns approval. PR-001 is routing with old-path compatibility, PR-002 snapshot I/O, PR-003 agent navigation; no layer can auto-authorize commands from summary.",
+          "sections": [
+            "Context and boundaries",
+            "Components and interfaces"
+          ]
+        },
+        "readiness_has_no_hidden_blockers": {
+          "status": "PASS",
+          "rationale": "HLD labels schema/error codes, atomicity/collision and drift coverage as explicit next design blockers for code; architecture does not masquerade as completed interfaces or implementation. Existing installer update and agent compliance limitations remain visible.",
+          "sections": [
+            "Readiness and risks",
+            "Applicability"
+          ]
+        },
+        "shared_names_routes_fields_and_codes_agree_across_documents": {
+          "status": "PASS",
+          "rationale": "PRD and architecture agree on new 03-design.md versus retained old 03-adr.md, scope-local timestamp files, save/read CLI, no fixed latest and no automatic timer. Current in-flight scope explicitly retains its pre-update canonical home rather than making parallel aliases. Exact schema/codes are not yet claimed final.",
+          "sections": [
+            "Purpose",
+            "Decisions and alternatives",
+            "Components and interfaces"
+          ]
+        },
+        "testability_seams_are_declared_before_test_design": {
+          "status": "PASS",
+          "rationale": "Data and interactions names CLI subprocess and save_snapshot/read_snapshot plus clock provider, atomic publish fault boundary and read-body observation as planned public seams before TC/plan. No test or injected seam is claimed already approved or executed.",
+          "sections": [
+            "Data and interactions"
+          ]
+        }
+      },
+      "artifact-naming-session-continuity:epics": {
+        "epics_deliver_vertical_outcomes": {
+          "status": "PASS",
+          "rationale": "One epic groups the related user outcome; STORY-001 spans naming/routing/validation, STORY-002 spans CLI through persistence/read, STORY-003 integrates protocol through authority checks. They are not separated as storage/frontend/test horizontal tasks.",
+          "sections": [
+            "Epics and outcomes",
+            "Stories and ownership",
+            "Slice relationships"
+          ]
+        },
+        "coverage_and_file_ownership_are_explicit": {
+          "status": "PASS",
+          "rationale": "Coverage maps all three BR/PR/US sets to stories. Each source path has Terra ownership and parent verification; conflict map serializes README and shared workflow edits. Test filenames are intentionally not invented before TC.",
+          "sections": [
+            "Requirement coverage",
+            "Stories and ownership",
+            "Conflict map"
+          ]
+        },
+        "shared_names_routes_fields_and_codes_agree_across_documents": {
+          "status": "PASS",
+          "rationale": "Stories reuse PRD US references and HLD context.py, context save/read and naming compatibility, preserving canonical ADR home of this existing scope. No new route/field/error alias contradicts HLD.",
+          "sections": [
+            "Stories and ownership",
+            "Slice relationships"
+          ]
+        },
+        "upstream_defects_are_reopened_not_worked_around": {
+          "status": "PASS",
+          "rationale": "Coverage and stories explicitly wait for schema/atomicity and resume safety design, not asking Terra to guess missing contracts. Existing user naming correction is preserved via legacy policy, not rewritten approvals. No discovered product blocker is silently bypassed.",
+          "sections": [
+            "Requirement coverage",
+            "Stories and ownership"
+          ]
+        },
+        "records_are_proportionate_and_not_duplicated": {
+          "status": "PASS",
+          "rationale": "One epic and three distinct observable stories reuse PRD sources; detailed TASK definitions are reserved for plan, not copied into epics. Shared ownership is recorded once in conflict map.",
+          "sections": [
+            "Purpose",
+            "Epics and outcomes",
+            "Conflict map"
+          ]
+        }
+      },
+      "artifact-naming-session-continuity:requirements": {
+        "frs_have_independent_oracles": {
+          "status": "BLOCKED",
+          "rationale": "FR-002 rejects oversized input without agreed byte limit, FR-001 conflict classification is unresolved, and FR-003 leaves timestamp ambiguity classification to design. Core success/failure outcomes exist, but dependent boundary tests cannot have one independent expected result until those choices are pinned.",
+          "sections": [
+            "Functional requirements",
+            "Dependencies and ambiguities"
+          ]
+        },
+        "data_states_rules_and_errors_agree": {
+          "status": "PASS",
+          "rationale": "Data ownership, published versus temporary states, invalid newest no-fallback, legacy path compatibility and authority rules agree with accepted HLD/PRD. This consistency assessment does not settle the explicitly missing exact schema.",
+          "sections": [
+            "Provisional data model",
+            "State and behavioral models",
+            "Business rules and validation"
+          ]
+        },
+        "nfrs_are_measurable": {
+          "status": "PASS",
+          "rationale": "NFR-001 gives zero overwrite/incomplete published files, NFR-002 max one snapshot body and zero history/other-scope reads, and NFR-003 zero automatic approval/path mutation or package metadata leak. It explicitly avoids invented latency guarantees.",
+          "sections": [
+            "Quality requirements"
+          ]
+        },
+        "interfaces_and_auth_are_unambiguous": {
+          "status": "BLOCKED",
+          "rationale": "Detailed design table lacks final scope/path grammar, schema/size bounds, error encoding and fingerprint coverage. These affect public CLI behavior and stale versus valid outcomes; cannot award PASS merely by saying design later. No code may rely on these unresolved cases.",
+          "sections": [
+            "Detailed design and interfaces",
+            "Dependencies and ambiguities"
+          ]
+        },
+        "traceability_and_decisions_are_complete_for_phase": {
+          "status": "BLOCKED",
+          "rationale": "All FR/NFR link upstream PR/US/STORY/ADR and a test-design owner, but collision rules, conflict classification, stale output and safe-boundary recovery remain design choices affecting requirements. Resolve a preliminary design checkpoint and revisit SRS instead of granting semantic approval now.",
+          "sections": [
+            "Requirement traceability",
+            "Dependencies and ambiguities"
+          ]
+        },
+        "upstream_defects_are_reopened_not_worked_around": {
+          "status": "PASS",
+          "rationale": "SRS explicitly identifies HLD-deferred behavior and parent review blocks acceptance pending preliminary detailed design. Terra is not asked to invent bounds, alter approvals or code around incomplete contracts.",
+          "sections": [
+            "Dependencies and ambiguities",
+            "Acceptance criteria"
+          ]
+        },
+        "records_are_proportionate_and_not_duplicated": {
+          "status": "PASS",
+          "rationale": "Four FR cover naming, save, read and agent check-in; three NFR cover integrity/read-safety/compatibility. Boundary variants are five EC records rather than duplicated full FR, and traceability references source homes.",
+          "sections": [
+            "Functional requirements",
+            "Edge cases",
+            "Quality requirements",
+            "Requirement traceability"
+          ]
+        }
+      }
+    },
+    "notes": "Parent review: SRS structural content PASS, but material public behavior remains undefined in HLD/SRS. Do not seek waiver/Accept or authorize code. Prepare preliminary detailed design decisions, checkpoint affected architecture/epics, then reconcile and re-review SRS."
+  },
+  "evidence": [
+    {
+      "kind": "baseline-tests",
+      "command": "npm test",
+      "exit_code": 0,
+      "output_path": ".sdlc/evidence/artifact-naming-session-continuity/baseline-tests.log",
+      "artifact_hashes": {},
+      "source_hashes": {}
+    },
+    {
+      "kind": "framework",
+      "command": "python3 .sdlc-kit/scripts/validate.py --framework",
+      "exit_code": 0,
+      "output_path": ".sdlc/evidence/artifact-naming-session-continuity/framework.log",
+      "artifact_hashes": {},
+      "source_hashes": {}
+    },
+    {
+      "kind": "constraints-controls",
+      "command": "python3 -m unittest discover -s tests -p test_validation.py -q",
+      "exit_code": 0,
+      "output_path": ".sdlc/evidence/artifact-naming-session-continuity/constraints-controls.log",
+      "artifact_hashes": {
+        "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25",
+        "artifact-naming-session-continuity:constraints": "0a95cff4af9a9f72910aa52027383f49d4b77a2087d481d6e15bae9c8ce56e57"
+      },
+      "source_hashes": {}
+    }
+  ],
+  "required_evidence": [],
+  "requirements": [],
+  "test_cases": [],
+  "tasks": [],
+  "results": [],
+  "pending_checkpoint": {
+    "phase": "requirements",
+    "status": "IN_PROGRESS",
+    "next_action": "Terra is revising concrete architecture decisions in 03-adr.md only; parent will review and checkpoint architecture+epics dependency refresh, then reconcile SRS. No code yet.",
+    "implementation_status": "NOT_STARTED",
+    "implementation_agent_session": "ses_d6c0f2481ffedUZVAeYGBZq5XX",
+    "srs_draft_sha256": "d59b4cfa663704f7a0a8c06c3284539e3eba33359ced8330932c49a1465bcde2",
+    "draft_agent_session": "ses_d6c0f2481ffedUZVAeYGBZq5XX",
+    "user_steering": "băt đầu đi bạn, treo à"
+  }
+}

@@ -1,0 +1,509 @@
+{
+  "outcome": "BLOCKED",
+  "checks": [
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:context",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:constraints",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:discovery",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:product",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:architecture",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:epics",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:requirements",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:test-design",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:implementation-plan",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:67c6bb2b85a6",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:019b5a2b4e1d",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:d30773b9a064",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:1b3a61c8e927",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:c1e59d4118e7",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:96acffd94093",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:12fbc4bfe8b7",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:d0be89ae29bd",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:89467dd96d2f",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:6aa6b7b72a17",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:54bcb3e2277e",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:0ff6a2a20ce9",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:9e451fbff8b5",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:47798003c59b",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:002610168cd0",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:0893a4a0fd8d",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:5b125f0af7d2",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:4ac1894b1255",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:b33563055168",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:file:f1dbe79adfb6",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "accepted-snapshot",
+      "message": "artifact-naming-session-continuity:context",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "accepted-snapshot",
+      "message": "artifact-naming-session-continuity:constraints",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "accepted-snapshot",
+      "message": "artifact-naming-session-continuity:discovery",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "accepted-snapshot",
+      "message": "artifact-naming-session-continuity:product",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "accepted-snapshot",
+      "message": "artifact-naming-session-continuity:architecture",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "accepted-snapshot",
+      "message": "artifact-naming-session-continuity:epics",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "accepted-snapshot",
+      "message": "artifact-naming-session-continuity:requirements",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "accepted-snapshot",
+      "message": "artifact-naming-session-continuity:test-design",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "stale-approval",
+      "message": "artifact-naming-session-continuity:implementation-plan",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:67c6bb2b85a6",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:019b5a2b4e1d",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:d30773b9a064",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:1b3a61c8e927",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:c1e59d4118e7",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:96acffd94093",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:12fbc4bfe8b7",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:d0be89ae29bd",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:89467dd96d2f",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:6aa6b7b72a17",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:54bcb3e2277e",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:0ff6a2a20ce9",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:9e451fbff8b5",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:47798003c59b",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:002610168cd0",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:0893a4a0fd8d",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:5b125f0af7d2",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:4ac1894b1255",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:b33563055168",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:file:f1dbe79adfb6",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:67c6bb2b85a6",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:019b5a2b4e1d",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:d30773b9a064",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:1b3a61c8e927",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:c1e59d4118e7",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:96acffd94093",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:12fbc4bfe8b7",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:d0be89ae29bd",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:89467dd96d2f",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:6aa6b7b72a17",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:54bcb3e2277e",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:0ff6a2a20ce9",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:9e451fbff8b5",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:47798003c59b",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:002610168cd0",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:0893a4a0fd8d",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:5b125f0af7d2",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:4ac1894b1255",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:b33563055168",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "acceptance",
+      "code": "unaccepted-dependency",
+      "message": "artifact-naming-session-continuity:file:f1dbe79adfb6",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "semantic",
+      "code": "semantic-review",
+      "message": "Recorded review matches current snapshots",
+      "outcome": "PASS"
+    },
+    {
+      "category": "evidence",
+      "code": "engineering-evidence",
+      "message": "task-001-parent-focused",
+      "outcome": "PASS"
+    },
+    {
+      "category": "evidence",
+      "code": "engineering-evidence",
+      "message": "task-001-parent-framework",
+      "outcome": "PASS"
+    },
+    {
+      "category": "evidence",
+      "code": "engineering-evidence",
+      "message": "task-001-parent-full",
+      "outcome": "PASS"
+    },
+    {
+      "category": "evidence",
+      "code": "engineering-evidence",
+      "message": "task-001-parent-mypy",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "contracts",
+      "message": "Loaded 33 artifact contracts",
+      "outcome": "PASS"
+    }
+  ]
+}

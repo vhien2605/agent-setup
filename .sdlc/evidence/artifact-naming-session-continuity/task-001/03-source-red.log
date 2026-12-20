@@ -1,0 +1,17 @@
+test_source_file_contract_accepts_validator_literal_and_rejects_empty (test_validation.ArtifactContractTests.test_source_file_contract_accepts_validator_literal_and_rejects_empty) ... ERROR
+
+======================================================================
+ERROR: test_source_file_contract_accepts_validator_literal_and_rejects_empty (test_validation.ArtifactContractTests.test_source_file_contract_accepts_validator_literal_and_rejects_empty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_validation.py", line 30, in test_source_file_contract_accepts_validator_literal_and_rejects_empty
+    self.assertIsNotNone(module.validate_artifact(self.root, artifact, contracts, checks))
+                         ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hvu6582/workflow/agent-setup/.sdlc-kit/scripts/validate.py", line 385, in validate_artifact
+    raise ValueError(f"Invalid structured artifact: {artifact['id']}")
+ValueError: Invalid structured artifact: SOURCE-001
+
+----------------------------------------------------------------------
+Ran 1 test in 0.010s
+
+FAILED (errors=1)

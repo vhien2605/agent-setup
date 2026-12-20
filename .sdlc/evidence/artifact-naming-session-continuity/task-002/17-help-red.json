@@ -1,0 +1,13 @@
+{
+  "command": "python3 -m unittest discover -s tests -p test_installation.py -k test_help_lists_context_command -v",
+  "timestamp": "2026-12-20T17:04:09.943355+00:00",
+  "exit": 1,
+  "hashes": {
+    "tests/test_installation.py": "cd8b3f8b65d2dd582bdc5821f9418b0024fb5105665ff465854038d929198e93",
+    "tests/test_context.py": "dc926794beb75340ae7ec31312e9ec8f8f1a53baf7d08a573fade131df727281",
+    ".sdlc-kit/scripts/context.py": "41cc398eef85d509a1a7a44d2486ee1731ebc5a0f4635dfe3ce56ee2948f64af",
+    ".sdlc-kit/bin/sdlc-kit.mjs": "3790120bf261a491843f24f30167d14427d55874d1262f8e5fac642bcc7f0a41",
+    "package.json": "6a557508527c9d8c47285607ef095fec8587df583e614a5525d22aa17c2a1481",
+    "README.md": "87e398f604a858991b0c5d1fbb7e28d1b4b6c7605c9e4503eca6f3f26062b4d8"
+  }
+}

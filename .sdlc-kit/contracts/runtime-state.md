@@ -53,6 +53,11 @@ persist, and rerun validation: completion requires PASS. Accept never converts a
 failed mandatory check to PASS. Use a temporary sibling file and atomic rename for
 current state; preserve historical records under `.sdlc/approvals/<scope>/`.
 
+Session context snapshots live in `.sdlc/context/<scope>/<UTC timestamp>.json`
+and are navigation, not state: they carry a summary plus fingerprints of the state,
+artifacts and source files, and are read newest-only through `context read`.
+They never replace this state, approvals or evidence and carry no acceptance.
+
 Source code, tests, editable API contracts and logs can participate in the artifact
 set. Use an applicable contract; plain executable files do not need Markdown
 frontmatter. Dependency IDs refer to artifacts; requirement/test/task IDs belong

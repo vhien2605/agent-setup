@@ -1,0 +1,18 @@
+{
+  "phase": "constraints",
+  "decision": "Accept",
+  "artifacts": {
+    "artifact-naming-session-continuity:constraints": "0a95cff4af9a9f72910aa52027383f49d4b77a2087d481d6e15bae9c8ce56e57"
+  },
+  "dependencies": {
+    "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25"
+  },
+  "timestamp": "2026-12-20T14:52:19.660793+00:00",
+  "source": "functions.question",
+  "response_ref": ".sdlc/approvals/artifact-naming-session-continuity/02-constraints.json#native_response",
+  "native_response": {
+    "question": "Bạn duyệt snapshot `CONSTRAINTS.md` với hash và dependency ở trên?",
+    "answer": "Accept"
+  },
+  "timestamp_note": "Recorded after response; runtime exposes no tool response ID."
+}

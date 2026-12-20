@@ -24,6 +24,8 @@ Load `sdlc-governance` before any producing phase. Engineering procedures live i
    validator or malformed state is BLOCKED, never a reason to claim success.
    Recheck exact snapshots and upstream dependencies transitively. Skip only
    still-valid accepted phases; reopen stale phases and affected dependents.
+   Then run `python3 .sdlc-kit/scripts/context.py read <scope>` (context read): see
+   Session continuity below.
 4. Read this command's `commands/<suffix>.md` and select its current frontier.
    Composite arrays contain canonical phase IDs, not executable slash commands.
    Resolve prerequisites from actual accepted artifacts rather than trusting order.
@@ -36,7 +38,7 @@ Load `sdlc-governance` before any producing phase. Engineering procedures live i
    drafting. Install the kit once at project root; phases only read/reuse it.
    Resolve material ambiguity with native questions before drafting; persist the
    answer/source reference. Missing input, unavailable question tool or absent
-   human response means BLOCKED.
+   human response means BLOCKED. Follow the question budget below.
 2. Perform the engineering procedure in `phases/<id>.md`, producing actual files.
    Select the aggregate templates in `output-map.json` first; phase-specific
    templates are section-writing references, not extra default output files.
@@ -70,6 +72,47 @@ Load `sdlc-governance` before any producing phase. Engineering procedures live i
    an actual Accept; any change requires re-presentation. Write a separate durable
    approval record and state atomically using the validator-owned runtime contract.
    Preserve all earlier decisions. An absent response is never an approval.
+
+## Session continuity
+
+Timestamped snapshots under `.sdlc/context/<scope>/` let a new or crashed session
+find the frontier quickly. They are navigation only, never approval.
+
+- **Start/resume:** run `context read <scope>` once; it opens only the newest valid
+  snapshot. `CURRENT` means the summary matches the tracked files and Git HEAD; it
+  does not prove approval, passing tests or completed work. `STALE` (exit 3) lists
+  `changed_paths`: treat the summary as a hint, rehash and revalidate canonical state
+  and dependencies before any dependent action. Invalid or unsafe output blocks
+  dependent actions until handled. If no snapshot exists, report that and use
+  bounded canonical discovery (state, approvals, accepted artifacts, `git status`);
+  never infer completed tasks from history or chat.
+- **Save:** pipe a summary JSON to `context save <scope>` at each safe boundary: after
+  a canonical state write, an accepted checkpoint, a finished task slice, a recorded
+  blocker or before an expected handoff. Do not wait for the end of the session and
+  do not run a timer. A save is a progress note: it never grants Accept, refreshes
+  an old approval, runs the `next_action` or replaces `validate.py`.
+- A failed or colliding save is reported as such; unpublished work is not claimed
+  as checkpointed.
+
+## Question budget
+
+Native questions are expensive for the user; spend them only where a wrong guess
+is costly. This limits clarification questions only; it never waives the phase
+Accept checkpoint or the authority rules in `AGENTS.md`.
+
+- **Ask** when the answer changes scope, a public contract, data, security, cost
+  or an irreversible action, and neither the repo nor accepted artifacts settle it;
+  or when commit, push, publish, install or destructive cleanup needs authority.
+- **Do not ask** about naming, wording, formatting or ordering with a conventional
+  default; facts readable from the repo; instructions the user already gave;
+  routine "continue?" or progress confirmations; or low-risk reversible choices.
+  Pick the default, record it as an assumption in the artifact and show it at the
+  phase checkpoint, where the user can still Revise.
+- **Batch** the remaining questions into one call (at most 4), each stating the
+  recommended option first. Never ask the same question twice in a phase.
+- **Small tasks** (typo, comment, single-file doc fix, rename without contract
+  impact, running checks) are done directly and reported; no question box unless
+  a rule above applies.
 
 ## Continue, revise or stop
 

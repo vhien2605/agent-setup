@@ -1,0 +1,39 @@
+{
+  "fixture": "Synthetic approval fixture, never human acceptance",
+  "expected": "FAIL/conflicting-design-homes",
+  "actual": {
+    "outcome": "FAIL",
+    "checks": [
+      {
+        "category": "structural",
+        "code": "conflicting-design-homes",
+        "message": "/tmp/tmpbpvpvr3n/custom/features/example",
+        "outcome": "FAIL"
+      },
+      {
+        "category": "structural",
+        "code": "artifact-checked",
+        "message": "DOC-001",
+        "outcome": "PASS"
+      },
+      {
+        "category": "acceptance",
+        "code": "accepted-snapshot",
+        "message": "DOC-001",
+        "outcome": "PASS"
+      },
+      {
+        "category": "semantic",
+        "code": "semantic-review",
+        "message": "Recorded review matches current snapshots",
+        "outcome": "PASS"
+      },
+      {
+        "category": "structural",
+        "code": "contracts",
+        "message": "Loaded 2 artifact contracts",
+        "outcome": "PASS"
+      }
+    ]
+  }
+}

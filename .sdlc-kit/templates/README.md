@@ -36,7 +36,7 @@ semantic gate. Later-phase evidence is authored only after real execution.
 | feature-product | `02-prd.md`, including business/BRD sections |
 | feature-requirements | `05-srs.md` |
 | domain | `GLOSSARY.md` or scoped domain model |
-| feature-architecture | `03-adr.md`, including LLD/ERD/sequence/interfaces |
+| feature-architecture | `03-design.md` (existing scopes retain recorded `03-adr.md`), including LLD/ERD/sequence/interfaces |
 | epics | `04-epics.md`, outcome groups only |
 | test-design | `06-testcases.md` |
 | feature-plan | `07-impl-plan.md`, including TASK/TDD/implementation evidence |

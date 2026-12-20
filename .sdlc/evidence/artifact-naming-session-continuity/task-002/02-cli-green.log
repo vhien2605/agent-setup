@@ -1,0 +1,6 @@
+test_save_valid_summary_returns_saved (test_context.ContextCliTests.test_save_valid_summary_returns_saved) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.115s
+
+OK

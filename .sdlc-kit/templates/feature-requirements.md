@@ -11,7 +11,7 @@ traceability: []
 | Field | Value |
 |---|---|
 | Scope/version/owner | <actual scope, revision and owner> |
-| Baseline and inputs | <accepted PRD, `03-adr.md` and `04-epics.md` (this SRS is derived from them), context and decision references> |
+| Baseline and inputs | <accepted PRD, `03-design.md` (or recorded legacy `03-adr.md`) and `04-epics.md`, context and decision references> |
 | Change/decision history | <actual changes and decisions, distinguished from each other> |
 | Applicability | <profile; applicable/conditional models with rationale and reviewer> |
 
@@ -41,7 +41,7 @@ Describe the requirement-level system flow, actors, boundaries and ownership. Se
 
 Describe relationships, ownership, lifecycle and persistence applicability.
 Logical entities do not imply database tables. Architectural/storage choices are
-owned by `03-adr.md`; distinguish confirmed guarantees from provisional choices.
+owned by `03-design.md` (or the recorded legacy `03-adr.md`); distinguish confirmed guarantees from provisional choices.
 For a genuinely stateless feature, record the actual data-bearing requests or
 responses and a reviewed explanation, not an invented database.
 

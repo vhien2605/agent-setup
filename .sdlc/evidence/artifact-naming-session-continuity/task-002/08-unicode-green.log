@@ -1,0 +1,6 @@
+test_invalid_unicode_pointer_returns_structured_error (test_context.ContextCliTests.test_invalid_unicode_pointer_returns_structured_error) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.124s
+
+OK

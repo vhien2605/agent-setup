@@ -8,7 +8,8 @@ traceability: []
 # Architecture and detailed design
 
 ## Purpose
-Canonical decision/design home: `03-adr.md`. This document evolves through domain,
+Canonical decision/design home for new scopes: `03-design.md`. Existing scopes
+retain their recorded `03-adr.md` home. This document evolves through domain,
 architecture, design and interface checkpoints. Label the currently authored
 sections and accepted frontier; a domain-only draft is NOT a completed ADR.
 Written before `05-srs.md`: decide structure, boundaries, names and contracts here; the SRS derives detailed FR/NFR/EC from them and must reuse these names verbatim.

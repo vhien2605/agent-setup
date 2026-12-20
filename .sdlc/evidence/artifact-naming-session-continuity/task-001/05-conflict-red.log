@@ -1,0 +1,17 @@
+test_feature_aggregate_conflict_is_rejected_without_mutation (test_validation.ArtifactContractTests.test_feature_aggregate_conflict_is_rejected_without_mutation) ... FAIL
+
+======================================================================
+FAIL: test_feature_aggregate_conflict_is_rejected_without_mutation (test_validation.ArtifactContractTests.test_feature_aggregate_conflict_is_rejected_without_mutation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_validation.py", line 33, in test_feature_aggregate_conflict_is_rejected_without_mutation
+    self.assertTrue(any(c["code"] == "conflicting-design-homes"
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        for c in result["checks"]), result)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'outcome': 'FAIL', 'checks': [{'category': 'structural', 'code': 'wrong-document-contract', 'message': 'docs/features/example/03-adr.md', 'outcome': 'FAIL'}, {'category': 'structural', 'code': 'artifact-checked', 'message': 'DOC-001', 'outcome': 'PASS'}, {'category': 'acceptance', 'code': 'missing-approval', 'message': 'DOC-001', 'outcome': 'BLOCKED'}, {'category': 'semantic', 'code': 'semantic-review', 'message': 'Recorded review matches current snapshots', 'outcome': 'PASS'}, {'category': 'structural', 'code': 'contracts', 'message': 'Loaded 1 artifact contracts', 'outcome': 'PASS'}]}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+FAILED (failures=1)

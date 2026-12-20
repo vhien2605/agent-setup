@@ -1,0 +1,32 @@
+test_recorded_custom_home_conflict_and_symlink_are_rejected (test_validation.ArtifactContractTests.test_recorded_custom_home_conflict_and_symlink_are_rejected) ... 
+  test_recorded_custom_home_conflict_and_symlink_are_rejected (test_validation.ArtifactContractTests.test_recorded_custom_home_conflict_and_symlink_are_rejected) [both regular] ... FAIL
+  test_recorded_custom_home_conflict_and_symlink_are_rejected (test_validation.ArtifactContractTests.test_recorded_custom_home_conflict_and_symlink_are_rejected) [unsafe alternate] ... FAIL
+
+======================================================================
+FAIL: test_recorded_custom_home_conflict_and_symlink_are_rejected (test_validation.ArtifactContractTests.test_recorded_custom_home_conflict_and_symlink_are_rejected) [both regular]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_validation.py", line 40, in test_recorded_custom_home_conflict_and_symlink_are_rejected
+    self.assert_code("conflicting-design-homes", "FAIL")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hvu6582/workflow/agent-setup/tests/test_validation.py", line 181, in assert_code
+    self.assertTrue(any(c["code"] == code for c in result["checks"]), result)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'outcome': 'PASS', 'checks': [{'category': 'structural', 'code': 'artifact-checked', 'message': 'DOC-001', 'outcome': 'PASS'}, {'category': 'acceptance', 'code': 'accepted-snapshot', 'message': 'DOC-001', 'outcome': 'PASS'}, {'category': 'semantic', 'code': 'semantic-review', 'message': 'Recorded review matches current snapshots', 'outcome': 'PASS'}, {'category': 'structural', 'code': 'contracts', 'message': 'Loaded 2 artifact contracts', 'outcome': 'PASS'}]}
+
+======================================================================
+FAIL: test_recorded_custom_home_conflict_and_symlink_are_rejected (test_validation.ArtifactContractTests.test_recorded_custom_home_conflict_and_symlink_are_rejected) [unsafe alternate]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_validation.py", line 45, in test_recorded_custom_home_conflict_and_symlink_are_rejected
+    self.assert_code("unsafe-design-home", "FAIL")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hvu6582/workflow/agent-setup/tests/test_validation.py", line 181, in assert_code
+    self.assertTrue(any(c["code"] == code for c in result["checks"]), result)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'outcome': 'PASS', 'checks': [{'category': 'structural', 'code': 'artifact-checked', 'message': 'DOC-001', 'outcome': 'PASS'}, {'category': 'acceptance', 'code': 'accepted-snapshot', 'message': 'DOC-001', 'outcome': 'PASS'}, {'category': 'semantic', 'code': 'semantic-review', 'message': 'Recorded review matches current snapshots', 'outcome': 'PASS'}, {'category': 'structural', 'code': 'contracts', 'message': 'Loaded 2 artifact contracts', 'outcome': 'PASS'}]}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.015s
+
+FAILED (failures=2)

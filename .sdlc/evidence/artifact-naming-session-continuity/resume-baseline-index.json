@@ -1,0 +1,15 @@
+{
+  "note": "Pre-implementation baseline only, not feature acceptance",
+  "checks": [
+    {
+      "kind": "resume-baseline-tests",
+      "exit_code": 0,
+      "output_path": ".sdlc/evidence/artifact-naming-session-continuity/resume-baseline-tests.log"
+    },
+    {
+      "kind": "resume-framework",
+      "exit_code": 0,
+      "output_path": ".sdlc/evidence/artifact-naming-session-continuity/resume-framework.log"
+    }
+  ]
+}

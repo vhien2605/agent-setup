@@ -28,7 +28,7 @@ COMMANDS = {
 }
 OUTPUT_FILENAMES = {
     "feature": [
-        "01-discovery.md", "02-prd.md", "03-adr.md", "04-epics.md", "05-srs.md",
+        "01-discovery.md", "02-prd.md", "03-design.md", "04-epics.md", "05-srs.md",
         "06-testcases.md", "07-impl-plan.md", "08-review.md", "09-ship.md",
     ],
     "hotfix": ["01-analysis.md", "02-review.md", "03-ship.md"],
@@ -37,6 +37,7 @@ DOCUMENT_CONTRACTS = {
     "01-discovery.md": {"discovery"},
     "02-prd.md": {"business", "product", "feature-product"},
     "03-adr.md": {"domain", "architecture", "feature-architecture"},
+    "03-design.md": {"domain", "architecture", "feature-architecture"},
     "04-epics.md": {"epics"},
     "05-srs.md": {"requirements", "feature-requirements"},
     "06-testcases.md": {"test-design"},
@@ -358,7 +359,7 @@ def validate_artifact(root: Path, artifact: Json, contracts: Json,
         return None
     filename = Path(artifact["path"]).name
     allowed = DOCUMENT_CONTRACTS.get(filename)
-    if filename == "03-adr.md" and phase in {"architecture", "design", "interfaces"}:
+    if filename in {"03-adr.md", "03-design.md"} and phase in {"architecture", "design", "interfaces"}:
         allowed = {"architecture", "feature-architecture"}
     if filename == "02-prd.md" and phase == "product":
         allowed = {"product", "feature-product"}
@@ -381,7 +382,8 @@ def validate_artifact(root: Path, artifact: Json, contracts: Json,
             document = {}
         else:
             raise ValueError(f"Unsupported contract format: {format_name}")
-        if not isinstance(document, dict) or not text.strip() or PLACEHOLDER.search(text):
+        if (not isinstance(document, dict) or not text.strip() or
+                (format_name != "text" and PLACEHOLDER.search(text))):
             raise ValueError(f"Invalid structured artifact: {artifact['id']}")
         for key in contract.get("required_keys", []):
             if key not in document:
@@ -661,8 +663,9 @@ def validate_cross_references(root: Path, state: Json, checks: list[Json]) -> No
     by_name: dict[str, tuple[Path, str]] = {}
     for artifact in state.get("artifacts", []):
         path = contained(root, artifact["path"])
-        if path.name in set(ID_OWNERS.values()) and path.is_file():
-            by_name[path.name] = (path, visible_markdown(path.read_text(encoding="utf-8")))
+        name = "03-adr.md" if path.name == "03-design.md" else path.name
+        if name in set(ID_OWNERS.values()) and path.is_file():
+            by_name[name] = (path, visible_markdown(path.read_text(encoding="utf-8")))
     defined: dict[str, set[str]] = {}
     for name, (_, body) in by_name.items():
         found = set()
@@ -687,6 +690,28 @@ def validate_project(root: Path, state: Any, framework_root: Path | None = None)
         contracts = load_contracts(root if framework_root is None else framework_root)
         hashes: Json = {}
         paths: set[Path] = set()
+        aggregate_dirs: set[Path] = set()
+        for artifact in state["artifacts"]:
+            value = artifact["path"]
+            if not isinstance(value, str):
+                raise ValueError("Artifact path must be a string")
+            recorded = Path(value)
+            if recorded.name not in {"03-adr.md", "03-design.md"}:
+                continue
+            contained(root, value)
+            directory = contained(root, str(recorded.parent))
+            component = root
+            for part in recorded.parent.parts:
+                component = component / part
+                if component.is_symlink():
+                    raise ValueError(f"Unsafe design directory: {recorded.parent}")
+            aggregate_dirs.add(directory)
+        for directory in aggregate_dirs:
+            homes = [directory / "03-adr.md", directory / "03-design.md"]
+            if any(home.is_symlink() for home in homes):
+                check(checks, "structural", "unsafe-design-home", str(directory), "FAIL")
+            elif all(home.is_file() for home in homes):
+                check(checks, "structural", "conflicting-design-homes", str(directory), "FAIL")
         for artifact in state.get("artifacts", []):
             path = contained(root, artifact["path"])
             if path in paths:

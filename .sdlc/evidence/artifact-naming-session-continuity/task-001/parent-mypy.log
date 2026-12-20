@@ -1,0 +1,5 @@
+Started: 2026-12-20T16:29:11.867682+00:00
+Command: /tmp/opencode/sdlc-typecheck-d8ypegrw/bin/mypy
+Success: no issues found in 2 source files
+
+Exit: 0

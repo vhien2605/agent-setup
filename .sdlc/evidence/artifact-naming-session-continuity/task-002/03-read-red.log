@@ -1,0 +1,16 @@
+test_read_returns_saved_snapshot (test_context.ContextCliTests.test_read_returns_saved_snapshot) ... FAIL
+
+======================================================================
+FAIL: test_read_returns_saved_snapshot (test_context.ContextCliTests.test_read_returns_saved_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context.py", line 32, in test_read_returns_saved_snapshot
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : {"status": "ERROR", "code": "USAGE", "message": "usage"}
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.219s
+
+FAILED (failures=1)

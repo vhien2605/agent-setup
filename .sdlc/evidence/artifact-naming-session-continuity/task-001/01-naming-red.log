@@ -1,0 +1,18 @@
+test_new_feature_default_design_home (test_validation.FrameworkDiscoveryTests.test_new_feature_default_design_home) ... FAIL
+
+======================================================================
+FAIL: test_new_feature_default_design_home (test_validation.FrameworkDiscoveryTests.test_new_feature_default_design_home)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_validation.py", line 321, in test_new_feature_default_design_home
+    self.assertEqual(architecture["path"], "03-design.md")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '03-adr.md' != '03-design.md'
+- 03-adr.md
++ 03-design.md
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

@@ -178,6 +178,22 @@ class InstallationTests(unittest.TestCase):
             self.assertFalse((project / ".sdlc-kit").exists())
             self.assertEqual(list(Path(outside).iterdir()), [])
 
+    def test_help_lists_context_command(self):
+        result = subprocess.run(["node", str(ROOT / ".sdlc-kit/bin/sdlc-kit.mjs"), "--help"],
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("context save|read", result.stdout)
+
+    def test_installed_project_runs_context_command(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            self.assertEqual(self.install(project).returncode, 0)
+            result = subprocess.run(
+                ["python3", str(project / ".sdlc-kit/scripts/context.py"), "read", "demo",
+                 "--project", str(project)], text=True, capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(json.loads(result.stderr)["code"], "MISSING")
+
     def test_repeat_install_is_refused_without_overwriting(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)

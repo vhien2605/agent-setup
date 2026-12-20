@@ -1,0 +1,18 @@
+test_new_design_home_rejects_wrong_document_contract (test_validation.ArtifactContractTests.test_new_design_home_rejects_wrong_document_contract) ... FAIL
+
+======================================================================
+FAIL: test_new_design_home_rejects_wrong_document_contract (test_validation.ArtifactContractTests.test_new_design_home_rejects_wrong_document_contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_validation.py", line 28, in test_new_design_home_rejects_wrong_document_contract
+    self.assert_code("wrong-document-contract", "FAIL")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hvu6582/workflow/agent-setup/tests/test_validation.py", line 119, in assert_code
+    self.assertTrue(any(c["code"] == code for c in result["checks"]), result)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'outcome': 'BLOCKED', 'checks': [{'category': 'structural', 'code': 'artifact-checked', 'message': 'DOC-001', 'outcome': 'PASS'}, {'category': 'acceptance', 'code': 'missing-approval', 'message': 'DOC-001', 'outcome': 'BLOCKED'}, {'category': 'semantic', 'code': 'semantic-review', 'message': 'Recorded review matches current snapshots', 'outcome': 'PASS'}, {'category': 'structural', 'code': 'contracts', 'message': 'Loaded 1 artifact contracts', 'outcome': 'PASS'}]}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+FAILED (failures=1)

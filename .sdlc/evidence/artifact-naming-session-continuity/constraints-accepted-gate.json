@@ -1,0 +1,47 @@
+{
+  "outcome": "PASS",
+  "checks": [
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:context",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:constraints",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "accepted-snapshot",
+      "message": "artifact-naming-session-continuity:context",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "accepted-snapshot",
+      "message": "artifact-naming-session-continuity:constraints",
+      "outcome": "PASS"
+    },
+    {
+      "category": "semantic",
+      "code": "semantic-review",
+      "message": "Recorded review matches current snapshots",
+      "outcome": "PASS"
+    },
+    {
+      "category": "evidence",
+      "code": "engineering-evidence",
+      "message": "constraints-controls",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "contracts",
+      "message": "Loaded 33 artifact contracts",
+      "outcome": "PASS"
+    }
+  ]
+}

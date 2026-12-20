@@ -1,0 +1,375 @@
+Started: 2026-12-20T15:39:39.783402+00:00
+Command: python3 .sdlc-kit/scripts/validate.py --framework
+{
+  "outcome": "PASS",
+  "checks": [
+    {
+      "category": "structural",
+      "code": "catalog-checked",
+      "message": "37 commands, 22 phases and 9/3 output mappings",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-api-design",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-architect",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-architecture-change",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-brd",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-build",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-code-review",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-complete",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-constraints",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-accessibility",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-architecture-design",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-code-review",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-debugging",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-delivery",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-documentation-sync",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-domain-modeling",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-frontend-engineering",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-incremental-implementation",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-interface-design",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-migration",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-performance",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-project-context",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-quality-constraints",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-refactoring",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-requirements-engineering",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-retrospective",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-security",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-task-planning",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-test-driven-development",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-core-verification",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-debug",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-design",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-discover",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-domain",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-enhance",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-feature",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-governance",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-greenfield",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-hotfix",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-implement",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-incident",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-migrate",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-module",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-onboard",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-performance",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-plan",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-prd",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-refactor",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-release",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-retro",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-review",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-security",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-setup",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-ship",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-spec",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-srs",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-tasks",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-test",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-test-design",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "skill-checked",
+      "message": "sdlc-verify",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "provenance-checked",
+      "message": "Local source/wrapper snapshots checked",
+      "outcome": "PASS"
+    }
+  ]
+}
+
+Exit: 0

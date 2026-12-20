@@ -3,9 +3,18 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 let args = process.argv.slice(2);
+if (args[0] === "context") {
+  const script = fileURLToPath(new URL("../scripts/context.py", import.meta.url));
+  const result = spawnSync("python3", [script, ...args.slice(1)], {
+    stdio: "inherit",
+    shell: false,
+  });
+  if (result.error) console.error(JSON.stringify({status: "ERROR", code: "IO_ERROR", message: "Cannot run Python 3"}));
+  process.exit(result.status ?? 4);
+}
 if (args[0] === "init") args = args.slice(1);
 if (args[0] === "--help" || args[0] === "-h") {
-  console.log("Usage: sdlc-kit [init] [--project <existing-directory>]\nSets up the current project by default without overwriting files.\nRequires Python 3.10+. Validator additionally requires PyYAML.");
+  console.log("Usage: sdlc-kit [init] [--project <existing-directory>]\nSets up the current project by default without overwriting files.\nRequires Python 3.10+. Validator additionally requires PyYAML.\n\nUsage: sdlc-kit context save|read <scope> [--project <dir>]\nSaves (summary JSON on stdin) or reads the newest session-continuity snapshot.");
 } else if (!(
   args.length === 0 || (args.length === 2 && args[0] === "--project")
 )) {

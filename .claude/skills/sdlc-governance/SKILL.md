@@ -32,6 +32,10 @@ definitions and provider configuration without modifying them.
    Resolve every dependency to a contained project file; rehash and check its
    current acceptance, including transitive dependencies. Malformed or stale
    prerequisites block production of a dependent accepted phase.
+   At start or resume, also run `python3 .sdlc-kit/scripts/context.py read <scope>`
+   (context read, newest snapshot only). Use it as navigation: STALE, invalid or
+   missing context blocks dependent actions until you rehash and revalidate the
+   canonical state, approvals and evidence yourself; context is never approval.
 2. **Resolve decisions.** Follow [native checkpoints](../../../.sdlc-kit/references/governance-checkpoints.md).
    Research facts yourself; ask humans for decisions. Use advertised OpenCode
    `question` or Claude Code `AskUserQuestion`, never an invented universal schema.
@@ -60,6 +64,9 @@ definitions and provider configuration without modifying them.
    recording. If any byte or dependency changed, re-present and ask again.
    Append the real response record; never manufacture a human identity,
    timestamp, response reference or acceptance for fixture/test convenience.
+   After each safe boundary (state write, recorded response, finished slice or
+   blocker) save progress with `python3 .sdlc-kit/scripts/context.py save <scope>`
+   (context save, summary JSON on stdin). Saving never replaces the gate or a response.
 7. **Finish only on PASS.** Rerun the gate against current bytes. Structural PASS,
    semantic PASS, required passing evidence and fresh explicit Accept are all
    mandatory. Atomic entry stops; an explicitly selected composite proceeds to

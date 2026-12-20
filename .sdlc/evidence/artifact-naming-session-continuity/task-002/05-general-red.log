@@ -1,0 +1,17 @@
+test_general_summary_and_fingerprint_drift (test_context.ContextCliTests.test_general_summary_and_fingerprint_drift) ... ERROR
+
+======================================================================
+ERROR: test_general_summary_and_fingerprint_drift (test_context.ContextCliTests.test_general_summary_and_fingerprint_drift)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hvu6582/workflow/agent-setup/tests/test_context.py", line 35, in test_general_summary_and_fingerprint_drift
+    result = context.save_snapshot(project, "demo", summary, clock=lambda: datetime.datetime(
+        2026, 12, 20, tzinfo=datetime.timezone.utc))
+  File "/home/hvu6582/workflow/agent-setup/.sdlc-kit/scripts/context.py", line 105, in save_snapshot
+    raise _error("INVALID_INPUT")
+context_runtime.ContextError: invalid input
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)

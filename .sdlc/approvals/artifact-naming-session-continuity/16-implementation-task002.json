@@ -1,0 +1,57 @@
+{
+  "phase": "implementation",
+  "decision": "Accept",
+  "artifacts": {
+    "artifact-naming-session-continuity:implementation-plan": "cd90d608c76ebc74e7c84cfe6e7c581c18c76035d2d91497c87f45984a707909",
+    "artifact-naming-session-continuity:file:67c6bb2b85a6": "4b6e928ae7fae1411d9a9713f92e19db4c84f049f4ceb86c339f0f18e66e9cc7",
+    "artifact-naming-session-continuity:file:019b5a2b4e1d": "a1f8fb3160b5ef1f52ec0fcdc08c7a1888e91600296db42455a0a2dce3cc72e7",
+    "artifact-naming-session-continuity:file:d30773b9a064": "4d5fd12c9595000f9595f9920d1f37274d56a918e5d214e7b7bde1cabc763f75",
+    "artifact-naming-session-continuity:file:1b3a61c8e927": "d5f664d35079bf4fe464bbe06e41b73403b8fd1ac27de4ef12c119aced82b8cc",
+    "artifact-naming-session-continuity:file:c1e59d4118e7": "94ead392e0626a404483af32acca4ea17b93204078b153445e103088a6cbe881",
+    "artifact-naming-session-continuity:file:96acffd94093": "5069138a19cbeba95c242ce4640b3b337390379960c6c6590370fd09c832bc95",
+    "artifact-naming-session-continuity:file:12fbc4bfe8b7": "a870cae4633a03006f4e6fa893b119add16ac6a2339ce0845cd6094056cca14f",
+    "artifact-naming-session-continuity:file:d0be89ae29bd": "b3f51cd65aa79b4300d7fc7d5cb4ea76378de632d52bd67264c68d6441c89525",
+    "artifact-naming-session-continuity:file:89467dd96d2f": "7fd9998dc0a253616f13a248c6a8a5ba7d211ea5569dadb3dbb78715c5f8c0f6",
+    "artifact-naming-session-continuity:file:6aa6b7b72a17": "b33379e41c16d236e3cd84d9d52e22ca548f1191bf3e2c143195529ef56ba423",
+    "artifact-naming-session-continuity:file:54bcb3e2277e": "ff2be7370957c0939c653b3ad4ba64df30510a72484bd8ff4162ef9a48397252",
+    "artifact-naming-session-continuity:file:0ff6a2a20ce9": "f73734305bc5ed5949a51c287eebbac92287bda1956c1269a2f7966daa293add",
+    "artifact-naming-session-continuity:file:9e451fbff8b5": "c54fc893b4fcc35a8e6410f0b173075cde9683b43e5742ce4040c5d827050bae",
+    "artifact-naming-session-continuity:file:47798003c59b": "562c028fa5dcc16c015ef4f821e771ee010fc62c47cb5069ef9de86b6b0052c8",
+    "artifact-naming-session-continuity:file:002610168cd0": "db6a34ac8e225bc3c047b96ec76c15947511f0cb513b3e8bd47e1ade4f671774",
+    "artifact-naming-session-continuity:file:0893a4a0fd8d": "5d80cc7d5f85d521dbdba7e5a980f74fe3ba39db167fa38c085eab623e00869b",
+    "artifact-naming-session-continuity:file:5b125f0af7d2": "e5a7ee7f69f9ecf375cc2443e73925e819c460cc71e2c383376291454fa0bd7d",
+    "artifact-naming-session-continuity:file:4ac1894b1255": "faec4d5878d24c63650d1d2e8a115271b793a6f05d91d1676557030be09322e6",
+    "artifact-naming-session-continuity:file:b33563055168": "87e398f604a858991b0c5d1fbb7e28d1b4b6c7605c9e4503eca6f3f26062b4d8",
+    "artifact-naming-session-continuity:file:f1dbe79adfb6": "689a8eb0526f97aed4324691f52f69862af57b4b7b8bbdc01d472d5343bf0840",
+    "artifact-naming-session-continuity:file:41279fc5cdb6": "41cc398eef85d509a1a7a44d2486ee1731ebc5a0f4635dfe3ce56ee2948f64af",
+    "artifact-naming-session-continuity:file:8d6279f2ca59": "c50219867563c20136b906849477513c020034c68a3415b7672a81cf56715102",
+    "artifact-naming-session-continuity:file:7ae45ad102ea": "6a557508527c9d8c47285607ef095fec8587df583e614a5525d22aa17c2a1481",
+    "artifact-naming-session-continuity:file:0739130667ad": "dc926794beb75340ae7ec31312e9ec8f8f1a53baf7d08a573fade131df727281",
+    "artifact-naming-session-continuity:file:e760cbd8cf25": "cd8b3f8b65d2dd582bdc5821f9418b0024fb5105665ff465854038d929198e93"
+  },
+  "dependencies": {
+    "artifact-naming-session-continuity:architecture": "5b36e17185b5a3b907f4230dd1a95eac866789673e4f059fbb2f72df39d10357",
+    "artifact-naming-session-continuity:constraints": "0a95cff4af9a9f72910aa52027383f49d4b77a2087d481d6e15bae9c8ce56e57",
+    "artifact-naming-session-continuity:context": "0c15b8138b9376d4839dc8acc966cdb43b2079d5526fd0019782db4c35823b25",
+    "artifact-naming-session-continuity:discovery": "7e859468700f5cefdfa3c006a7a520406a8295d4dbfdcbff2023b034385be8a7",
+    "artifact-naming-session-continuity:epics": "5c155ffffbcaaea28707c8312ca1bf2fae8702510b1fa3e9858f7d68dc8b9d4b",
+    "artifact-naming-session-continuity:implementation-plan": "cd90d608c76ebc74e7c84cfe6e7c581c18c76035d2d91497c87f45984a707909",
+    "artifact-naming-session-continuity:product": "8acce9a9499f63a96da2e7ccb70d9be6d2a90d204225f99c2c79f3fc19f830ab",
+    "artifact-naming-session-continuity:requirements": "fb081133ed653f82bb9e071fb71e9fb59925109e8a88520d68c8eb8bd53e5a2d",
+    "artifact-naming-session-continuity:test-design": "d7252373997171527289468fe98f8d8cb633566fc8070fcc3bd84b2aaaaf2227"
+  },
+  "timestamp": "2026-12-20T17:06:49.923996+00:00",
+  "source": "Claude Code AskUserQuestion",
+  "response_ref": ".sdlc/approvals/artifact-naming-session-continuity/16-implementation-task002.json#native_response",
+  "manifest_path": ".sdlc/evidence/artifact-naming-session-continuity/task-002/checkpoint-manifest.json",
+  "manifest_sha256": "2215f0ec7bbae7041db6fb434bb1c2689f68d25cf7adcdb3b15d5e1e2d1079f8",
+  "supersedes": "15-implementation-task002.json (stale; kept as history). An earlier 24-output draft of record 16 omitted output-map.json and provenance.json, was never bound to state and was withdrawn.",
+  "native_response": {
+    "question": "Accept bộ 26 output TASK-002 đã sửa (thêm output-map.json và provenance.json, bytes không đổi) theo checkpoint manifest hash 2215f0ec7bbae7041db6fb434bb1c2689f68d25cf7adcdb3b15d5e1e2d1079f8, kể cả giới hạn RED/GREEN?",
+    "answer": "Accept"
+  },
+  "limitations": [
+    "Most TASK-002 tests lack real RED; mutation-checked only (user accepted).",
+    "TASK-003 not started; no commit/push/publish."
+  ]
+}

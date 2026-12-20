@@ -1,0 +1,6 @@
+test_new_design_home_rejects_wrong_document_contract (test_validation.ArtifactContractTests.test_new_design_home_rejects_wrong_document_contract) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.018s
+
+OK

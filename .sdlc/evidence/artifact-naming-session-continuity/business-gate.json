@@ -1,0 +1,65 @@
+{
+  "outcome": "BLOCKED",
+  "checks": [
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:context",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:constraints",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:discovery",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "artifact-checked",
+      "message": "artifact-naming-session-continuity:product",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "accepted-snapshot",
+      "message": "artifact-naming-session-continuity:context",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "accepted-snapshot",
+      "message": "artifact-naming-session-continuity:constraints",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "accepted-snapshot",
+      "message": "artifact-naming-session-continuity:discovery",
+      "outcome": "PASS"
+    },
+    {
+      "category": "acceptance",
+      "code": "missing-approval",
+      "message": "artifact-naming-session-continuity:product",
+      "outcome": "BLOCKED"
+    },
+    {
+      "category": "semantic",
+      "code": "semantic-review",
+      "message": "Recorded review matches current snapshots",
+      "outcome": "PASS"
+    },
+    {
+      "category": "structural",
+      "code": "contracts",
+      "message": "Loaded 33 artifact contracts",
+      "outcome": "PASS"
+    }
+  ]
+}
