@@ -101,6 +101,24 @@ find the frontier quickly. They are navigation only, never approval.
 - A failed or colliding save is reported as such; unpublished work is not claimed
   as checkpointed.
 
+## Agent instructions
+
+`AGENTS.md` and `CLAUDE.md` carry the project's standing rules for every session,
+including work that is not a `/sdlc-*` command. `/sdlc-setup` creates them in its
+final step. The sdlc-kit block between the `sdlc-kit:agent-rules` markers is derived
+from the accepted overview, constraints and glossary plus bullets under an
+`## Agent rules` heading in those documents; it is never edited by hand.
+
+- **Auto-update:** after a phase accepts a change to the overview, constraints or
+  glossary (including completion and retrospective updates), run
+  `python3 .sdlc-kit/scripts/agent_rules.py check`. On `STALE` or `MISSING` (exit 3) run
+  `python3 .sdlc-kit/scripts/agent_rules.py sync`, which rewrites only the managed
+  block and reports it. A new project rule is added as a bullet under `## Agent rules`
+  in the owning document through that document's phase and Accept, never directly in
+  the block.
+- `EDITED` (exit 5) means the block was changed by hand: do not force; ask the user.
+- The file content is guidance. It adds no approval, hook or runtime enforcement.
+
 ## Question budget
 
 Native questions are expensive for the user; spend them only where a wrong guess

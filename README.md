@@ -123,7 +123,7 @@ dùng section tương ứng trong bộ ba file của nó.
 
 | Lệnh gộp | Ghép từ lệnh lẻ (atomic) | Flow | Output |
 |---|---|---|---|
-| `/sdlc-setup` | `/sdlc-onboard` → `/sdlc-constraints` → `/sdlc-domain` | onboarding → constraints → domain baseline | Shared overview/context, constraints và glossary; không tạo thêm numbered feature doc |
+| `/sdlc-setup` | `/sdlc-onboard` → `/sdlc-constraints` → `/sdlc-domain` | onboarding → constraints → domain baseline | Shared overview/context, constraints, glossary, `AGENTS.md`, `CLAUDE.md`; không tạo thêm numbered feature doc |
 | `/sdlc-spec` | `/sdlc-discover` → `/sdlc-brd` → `/sdlc-prd` | discovery → business → product | `01-discovery.md` → `02-prd.md` |
 | `/sdlc-plan` | `/sdlc-domain` → `/sdlc-architect` → `/sdlc-srs` → `/sdlc-design` → `/sdlc-api-design` nếu cần → `/sdlc-test-design` → `/sdlc-tasks` | domain → architecture → requirements → design → interfaces nếu cần → test-design → planning | `03-design.md` + `04-epics.md` → `05-srs.md` → `06-testcases.md` → `07-impl-plan.md`; theo thứ tự VSAF: SRS suy ra từ PRD, ADR và epics |
 | `/sdlc-build` | `/sdlc-implement` lặp cho từng vertical slice | implementation lặp theo vertical slice | Code/tests/migrations thực tế; TASK/TDD/evidence trong `07-impl-plan.md` |
@@ -232,6 +232,27 @@ không ép runtime nhận năm lựa chọn nếu tool chỉ hỗ trợ bốn:
 Hộp duyệt chỉ dùng cho tài liệu. Code và test được kiểm bằng evidence thật (lệnh,
 log, exit code, hash) theo **RED → minimal GREEN** từng vertical slice; câu hỏi về
 lựa chọn kỹ thuật là câu hỏi riêng, không phải hộp duyệt.
+
+### AGENTS.md và CLAUDE.md của dự án
+
+Bước cuối của `/sdlc-setup` sinh hai file này để luật của dự án có hiệu lực ở mọi
+phiên, kể cả khi bạn không gọi lệnh `/sdlc-*`. `AGENTS.md` gồm bối cảnh dự án,
+ràng buộc và lệnh kiểm tra, thuật ngữ, luật riêng và quy tắc vận hành SDLC.
+`CLAUDE.md` import `@AGENTS.md`.
+
+Nội dung nằm giữa hai marker `sdlc-kit:agent-rules`. Phần bạn tự viết ngoài marker
+được giữ nguyên. Muốn thêm luật, ghi gạch đầu dòng dưới mục `## Agent rules` trong
+tài liệu overview hoặc constraints. Agent cập nhật lại sau mỗi phase đổi các tài liệu
+đó; bạn cũng có thể chạy tay:
+
+```bash
+python3 .sdlc-kit/scripts/agent_rules.py check   # exit 3 nếu đã cũ hoặc chưa có
+python3 .sdlc-kit/scripts/agent_rules.py sync    # chỉ viết lại phần giữa marker
+```
+
+Nếu ai đó sửa tay phần giữa marker, `sync` dừng lại (exit 5) và không ghi đè;
+dùng `--force` khi bạn chắc chắn. Nếu bật hook bên dưới, session mới sẽ được báo
+khi hai file này đã cũ.
 
 ### Tiếp tục khi đổi session hoặc crash
 

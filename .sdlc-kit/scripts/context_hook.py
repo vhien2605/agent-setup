@@ -21,12 +21,24 @@ CHECK = ("not approval: before any dependent action rehash and revalidate with "
          "`python3 .sdlc-kit/scripts/validate.py --project . --state .sdlc/state/{scope}.json`.")
 
 
-def _context() -> Any:
-    spec = importlib.util.spec_from_file_location("sdlc_context", HERE / "context.py")
+def _load(name: str) -> Any:
+    spec = importlib.util.spec_from_file_location(f"sdlc_{name}", HERE / f"{name}.py")
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def rules_notice(project: Path) -> str:
+    """Flag outdated AGENTS.md/CLAUDE.md blocks; the hook itself never rewrites them."""
+    try:
+        status = _load("agent_rules").run(project, "check")["status"]
+    except Exception:
+        return ""
+    if status not in ("STALE", "EDITED"):
+        return ""
+    return (f" Project instructions (AGENTS.md/CLAUDE.md) are {status}: run "
+            "`python3 .sdlc-kit/scripts/agent_rules.py sync`; if EDITED, ask the user first.")
 
 
 def _scope(project: Path) -> str | None:
@@ -90,10 +102,10 @@ def main() -> int:
         scope = _scope(project)
         if scope is None or name not in ("SessionStart", "Stop"):
             return 0
-        module = _context()
+        module = _load("context")
         if name == "SessionStart":
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart",
-                  "additionalContext": start_text(module, project, scope)}}))
+                  "additionalContext": start_text(module, project, scope) + rules_notice(project)}}))
         elif not event.get("stop_hook_active"):
             decision = stop_decision(module, project, scope)
             if decision:
