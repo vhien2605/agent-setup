@@ -22,7 +22,9 @@ START_RE = re.compile(r"^<!-- sdlc-kit:agent-rules:start sha256=([0-9a-f]{64}) -
 END_RE = re.compile(r"^<!-- sdlc-kit:agent-rules:end -->$", re.M)
 SOURCE_LIMIT = 262144
 SECTION_CAP = 1200
-CELL_CAP = 100
+CELL_CAP = 200
+TABLE_CAP = 8000
+PLACEHOLDER = re.compile(r"<[A-Za-z][^<>|]*>")
 OVERVIEW = ["docs/project/overview.md", "docs/project/context.md"]
 CONSTRAINTS = ["CONSTRAINTS.md", "docs/project/constraints.md"]
 GLOSSARY = ["GLOSSARY.md", "docs/project/glossary.md", "docs/project/domain.md"]
@@ -102,9 +104,15 @@ def _clip(lines: list[str], cap: int = SECTION_CAP) -> str:
     return "\n".join(kept).strip()
 
 
+def _placeholder(line: str) -> bool:
+    """A template line still holding `<name>` guidance; comparisons such as `< 200ms` are content."""
+    return "`" not in line and bool(PLACEHOLDER.search(line))
+
+
 def _clean(body: str) -> str:
-    kept = [line for line in body.splitlines() if "<" not in line or "`" in line or ">=" in line]
-    return _clip(kept)
+    kept = [line for line in body.splitlines() if not _placeholder(line)]
+    has_table = any(line.strip().startswith("|") for line in kept)
+    return _clip(kept, TABLE_CAP if has_table else SECTION_CAP)
 
 
 def _rules(texts: list[str]) -> list[str]:
@@ -118,15 +126,19 @@ def _rules(texts: list[str]) -> list[str]:
     return found
 
 
-def _table(body: str, wanted: str | None = None) -> list[str]:
-    rows = [line for line in body.splitlines() if line.strip().startswith("|")]
-    result = []
-    for line in rows:
-        if re.fullmatch(r"\|[\s:|-]+\|?", line.strip()):
-            continue
-        if "<" in line and ">" in line and "`" not in line:
-            continue
-        result.append(line.strip())
+def _table(body: str) -> list[str]:
+    """Table lines only, with separator rows kept and a blank line between tables."""
+    result: list[str] = []
+    gap = False
+    for line in body.splitlines():
+        row = line.strip()
+        if not row.startswith("|"):
+            gap = True
+        elif not _placeholder(row):
+            if gap and result:
+                result.append("")
+            result.append(row)
+            gap = False
     return result
 
 
@@ -194,7 +206,7 @@ def build_agents_body(root: Path) -> str:
             section = by_title.get(title)
             if section:
                 rows = _table(section)
-                content = _clip(rows) if rows else _clean(section)
+                content = _clip(rows, TABLE_CAP) if rows else _clean(section)
                 if content:
                     parts += [f"### {title.capitalize()}", "", content, ""]
     else:
@@ -206,7 +218,7 @@ def build_agents_body(root: Path) -> str:
         parts += [f"Source: `{gname}`", ""]
         pick = [b for h, b in _sections(gtext) if h.casefold().startswith(("ubiquitous", "glossary", "terms"))]
         rows = _table("\n".join(pick) if pick else gtext)
-        parts += ([_clip(rows, 4000)] if rows else ["No terms recorded yet."]) + [""]
+        parts += ([_clip(rows, TABLE_CAP)] if rows else ["No terms recorded yet."]) + [""]
     else:
         parts += ["Domain language is not yet established. Run `/sdlc-domain` or `/sdlc-setup`.", ""]
 

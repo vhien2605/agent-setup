@@ -184,6 +184,51 @@ class SyncTests(unittest.TestCase):
             self.assertFalse((root / "AGENTS.md").exists())
 
 
+class TableTests(unittest.TestCase):
+    def generate(self, constraints):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "CONSTRAINTS.md").write_text(constraints)
+            self.assertEqual(run(root, "sync").returncode, 0)
+            return (root / "AGENTS.md").read_text()
+
+    def tables(self, text):
+        blocks, current = [], []
+        for line in text.splitlines() + [""]:
+            if line.startswith("|"):
+                current.append(line)
+            elif current:
+                blocks.append(current)
+                current = []
+        return blocks
+
+    def test_tables_keep_their_separator_row(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = make_project(d)
+            run(root, "sync")
+            blocks = self.tables((root / "AGENTS.md").read_text())
+        self.assertEqual(len(blocks), 3)
+        for block in blocks:
+            self.assertRegex(block[1], r"^\|(\s*:?-{3,}:?\s*\|)+$")
+
+    def test_separate_tables_in_one_section_stay_separate(self):
+        text = self.generate("## Constraints and quality floor\n| A | B |\n|---|---|\n| 1 | 2 |\n\n"
+                             "| C | D |\n|---|---|\n| 3 | 4 |\n")
+        self.assertEqual([len(b) for b in self.tables(text)], [3, 3])
+
+    def test_long_constraint_tables_keep_every_row(self):
+        rows = "".join(f"| rule-{n} | {'reason ' * 12} | floor-{n} | owner |\n" for n in range(30))
+        text = self.generate("## Constraints and quality floor\n| C | R | F | O |\n|---|---|---|---|\n" + rows)
+        for n in range(30):
+            self.assertIn(f"floor-{n}", text)
+
+    def test_comparison_operators_are_not_placeholders(self):
+        text = self.generate("## Constraints and quality floor\n| C | F |\n|---|---|\n"
+                             "| latency | p95 < 200ms and coverage >= 80% |\n| <platform> | <threshold> |\n")
+        self.assertIn("p95 < 200ms", text)
+        self.assertNotIn("<platform>", text)
+
+
 class WiringTests(unittest.TestCase):
     def test_setup_workflow_has_final_agent_instructions_step(self):
         setup = (ROOT / ".sdlc-kit/workflows/commands/setup.md").read_text()
