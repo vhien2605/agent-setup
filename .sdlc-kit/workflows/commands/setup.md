@@ -9,6 +9,8 @@ Native checkpoint each phase separately; fresh PASS/Accept is required before th
 next. Preserve existing agents/config.
 
 ## Final step: agent instructions
+For a project that already has code, first run
+`python3 .sdlc-kit/scripts/code_graph.py sync --project .` to build the optional code graph.
 Not a canonical phase: no state entry, no extra contract. After domain is accepted run
 `python3 .sdlc-kit/scripts/agent_rules.py sync --project .`. It writes a managed block into
 `AGENTS.md` (detailed project context, constraints and commands, glossary, project

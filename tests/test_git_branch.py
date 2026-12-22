@@ -1,0 +1,107 @@
+"""Build and refactoring work happens on a task branch when the project uses git."""
+
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+import test_validation as support
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / ".sdlc-kit/scripts/git_branch.py"
+
+
+class TaskBranchTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.project = Path(directory.name)
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.project), "-c", "user.name=t",
+                               "-c", "user.email=t@example.invalid", *args],
+                              text=True, capture_output=True, check=True).stdout.strip()
+
+    def init(self):
+        self.git("init", "-q", "-b", "main")
+
+    def run_script(self, *args):
+        return subprocess.run(["python3", str(SCRIPT), *args, "--project", str(self.project)],
+                              text=True, capture_output=True)
+
+    def codes(self, phase="implementation", workflow="sdlc-build", path="app.py"):
+        state = {"phase": phase, "workflow": workflow, "artifacts": [{"id": "C", "path": path}]}
+        checks = []
+        support.validator().validate_task_branch(self.project, state, checks)
+        return [c["code"] for c in checks if c["outcome"] == "FAIL"]
+
+    def test_without_git_work_happens_directly(self):
+        self.assertEqual(self.codes(), [])
+        result = self.run_script("start", "payment-retry")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["status"], "NO_GIT")
+        self.assertFalse((self.project / ".git").exists())
+
+    def test_build_on_main_fails_until_a_task_branch_is_started(self):
+        self.init()
+        self.assertEqual(self.codes(), ["not-on-task-branch"])
+        (self.project / "draft.py").write_text("x = 1\n")
+        result = self.run_script("start", "payment-retry")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.git("symbolic-ref", "--short", "HEAD"), "feat/payment-retry")
+        self.assertTrue((self.project / "draft.py").is_file())
+        self.assertEqual(self.codes(), [])
+
+    def test_only_build_phases_are_gated(self):
+        self.init()
+        self.assertEqual(self.codes("design"), [])
+        self.assertEqual(self.codes("refactoring", "sdlc-refactor"), ["not-on-task-branch"])
+
+    def test_prefix_must_fit_the_task(self):
+        self.init()
+        self.git("switch", "-q", "-c", "feat/x")
+        self.assertEqual(self.codes(workflow="sdlc-hotfix"), ["not-on-task-branch"])
+        self.assertEqual(self.codes(path="docs/hotfixes/x/01-analysis.md"), ["not-on-task-branch"])
+        self.git("switch", "-q", "-c", "fix/x")
+        self.assertEqual(self.codes(workflow="sdlc-hotfix"), [])
+        self.assertEqual(self.codes(workflow="sdlc-feature"), ["not-on-task-branch"])
+
+    def test_start_picks_the_type_and_reuses_an_existing_branch(self):
+        self.init()
+        self.git("commit", "-q", "--allow-empty", "-m", "base")
+        self.assertEqual(json.loads(self.run_script("start", "crash", "--type", "fix").stdout)["branch"],
+                         "fix/crash")
+        again = json.loads(self.run_script("start", "crash", "--type", "fix").stdout)
+        self.assertEqual(again["status"], "CURRENT")
+        self.git("switch", "-q", "main")
+        back = json.loads(self.run_script("start", "crash", "--type", "fix").stdout)
+        self.assertEqual((back["status"], back["branch"]), ("SWITCHED", "fix/crash"))
+
+    def test_check_reports_main_and_detached_head(self):
+        self.init()
+        self.assertEqual(self.run_script("check").returncode, 3)
+        self.git("commit", "-q", "--allow-empty", "-m", "base")
+        self.git("switch", "-q", "--detach")
+        self.assertEqual(self.run_script("check").returncode, 3)
+        self.assertEqual(self.codes(), ["not-on-task-branch"])
+
+    def test_bad_scope_or_type_changes_nothing(self):
+        self.init()
+        for args in (["start", "../x"], ["start", "x", "--type", "main"], ["start"]):
+            self.assertNotEqual(self.run_script(*args).returncode, 0)
+        self.assertEqual(self.git("symbolic-ref", "--short", "HEAD"), "main")
+
+    def test_wiring(self):
+        for name in ("phases/implementation.md", "phases/refactoring.md", "README.md"):
+            self.assertIn("git_branch.py start", (ROOT / ".sdlc-kit/workflows" / name).read_text(), name)
+        self.assertIn(".sdlc-kit/scripts/git_branch.py",
+                      json.loads((ROOT / "package.json").read_text())["files"])
+        self.init()
+        subprocess.run(["python3", str(ROOT / ".sdlc-kit/scripts/agent_rules.py"), "sync",
+                        "--project", str(self.project)], check=True, capture_output=True)
+        self.assertIn("git_branch.py start", (self.project / "AGENTS.md").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

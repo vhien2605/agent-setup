@@ -94,12 +94,29 @@ def stop_decision(module: Any, project: Path, scope: str) -> dict[str, str] | No
         "This is a navigation note, not approval; if nothing needs saving, stop again.")}
 
 
+def graph_decision(project: Path) -> dict[str, str] | None:
+    try:
+        changed = _load("code_graph").changed_since_sync(project)
+    except Exception:
+        return None
+    if not changed:
+        return None
+    return {"decision": "block", "reason": (
+        f"Code changed since the code graph was indexed ({', '.join(changed[:5])}). Run "
+        "`python3 .sdlc-kit/scripts/code_graph.py sync` before stopping.")}
+
+
 def main() -> int:
     try:
         event = json.loads(sys.stdin.read(65537))
         name = event.get("hook_event_name")
         project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or event.get("cwd") or ".")
         scope = _scope(project)
+        if name == "Stop" and not event.get("stop_hook_active"):
+            graph = graph_decision(project)
+            if graph:
+                print(json.dumps(graph))
+                return 0
         if scope is None or name not in ("SessionStart", "Stop"):
             return 0
         module = _load("context")

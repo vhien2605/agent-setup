@@ -31,6 +31,8 @@
     ".sdlc-kit/scripts/context.py",
     ".sdlc-kit/scripts/context_hook.py",
     ".sdlc-kit/scripts/agent_rules.py",
+    ".sdlc-kit/scripts/code_graph.py",
+    ".sdlc-kit/scripts/git_branch.py",
     ".sdlc-kit/scripts/validate.py",
     "THIRD_PARTY_NOTICES.md",
     "LICENSE"

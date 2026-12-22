@@ -119,6 +119,31 @@ from the accepted overview, constraints and glossary plus bullets under an
 - `EDITED` (exit 5) means the block was changed by hand: do not force; ask the user.
 - The file content is guidance. It adds no approval, hook or runtime enforcement.
 
+## Code graph
+
+If GitNexus is installed locally, `.sdlc-kit/scripts/code_graph.py` gives agents a code
+knowledge graph: `query <concept>`, `context <symbol>`, `impact <symbol>`. Use it for
+onboarding, investigation, impact assessment and before changing code, then read the real
+files. Run `code_graph.py sync` after every implementation or refactoring slice (git is not
+required). The graph is navigation, never evidence or approval; an empty result does not
+prove a symbol is unused.
+
+The first successful `sync` writes `.sdlc/code-graph.json` and makes the graph mandatory:
+implementation and refactoring checkpoints fail when changed code is not indexed or the
+graph was not consulted since the previous checkpoint. The opt-in Stop hook also blocks
+while code is newer than the index. Without GitNexus the script reports `UNAVAILABLE` and work
+continues with ordinary search. It never downloads GitNexus and never lets it write
+`AGENTS.md`, `CLAUDE.md` or skills.
+
+## Task branch
+
+In a git project, implementation and refactoring happen on a task branch, never on the
+default branch or a detached HEAD: run
+`python3 .sdlc-kit/scripts/git_branch.py start <scope> --type <type>` before writing code.
+Hotfix, incident and debug work uses `fix/` or `hotfix/`, refactoring `refactor/`, feature
+work `feat/`. Without git, work directly. Creating the local branch needs no separate
+authority; commit, push and merge still do.
+
 ## Question budget
 
 Native questions are expensive for the user; spend them only where a wrong guess

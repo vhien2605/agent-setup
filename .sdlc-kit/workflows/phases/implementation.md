@@ -18,3 +18,20 @@ work. Applicable UI/security/migration/telemetry procedures load on demand.
 Done when this slice's real required checks pass and no design blocker remains.
 Validate and ask its own checkpoint. Repeat only after actual Accept when a
 composite has another slice; atomic implement stops here. No automatic commit.
+
+## Task branch (mandatory in git projects)
+Before writing any code you MUST run
+`python3 .sdlc-kit/scripts/git_branch.py start <scope> --type <type>`. Choose the type that
+fits the task (feat, fix, hotfix, refactor, perf, chore, docs, test). Without git it
+reports `NO_GIT`: work directly, do not run `git init`. It keeps uncommitted changes and
+never commits or pushes; if git refuses to switch, report it and ask, without stashing or
+discarding. The validator fails the checkpoint with `not-on-task-branch`.
+
+## Code graph (mandatory when the project has one)
+You MUST read the graph before writing code: `python3 .sdlc-kit/scripts/code_graph.py
+query <concept>` or `context <symbol>`, plus `impact <symbol>` before changing an existing
+symbol; confirm the answer in the source. After the slice's tests pass, and before the
+checkpoint, you MUST run `python3 .sdlc-kit/scripts/code_graph.py sync`. The validator
+fails the checkpoint with `code-graph-not-consulted` or `stale-code-graph`. Never edit
+`.sdlc/code-graph.json` by hand; disabling the gate is the user's decision. See Code graph
+in `../README.md`.

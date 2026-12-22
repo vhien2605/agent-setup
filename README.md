@@ -254,6 +254,42 @@ Nếu ai đó sửa tay phần giữa marker, `sync` dừng lại (exit 5) và k
 dùng `--force` khi bạn chắc chắn. Nếu bật hook bên dưới, session mới sẽ được báo
 khi hai file này đã cũ.
 
+### Knowledge graph cho code (tuỳ chọn, GitNexus)
+
+Nếu máy đã cài [GitNexus](https://github.com/abhigyanpatwari/GitNexus), agent dùng nó
+để tìm code và xem ảnh hưởng trước khi sửa, và cập nhật lại sau mỗi phase
+implement/refactor. Không cần git. Không cài thì mọi thứ vẫn chạy như cũ.
+
+```bash
+npm i -g gitnexus@1.6.12                                   # license phi thương mại
+python3 .sdlc-kit/scripts/code_graph.py sync               # index lại
+python3 .sdlc-kit/scripts/code_graph.py query "tạo đơn"    # tìm theo khái niệm
+python3 .sdlc-kit/scripts/code_graph.py impact OrderService
+```
+
+GitNexus theo [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/):
+dùng thương mại phải xin license riêng. Kit không đóng gói và không tự tải nó.
+Index nằm trong `.gitnexus/`.
+
+**Bắt buộc:** sau lần `sync` thành công đầu tiên (`.sdlc/code-graph.json`), checkpoint
+implement/refactor sẽ FAIL nếu code đã đổi mà chưa index lại (`stale-code-graph`) hoặc
+chưa tra graph lần nào (`code-graph-not-consulted`). Nếu bật hook bên dưới, agent cũng
+bị chặn dừng khi code mới hơn index. Muốn tắt thì xoá `.sdlc/code-graph.json`.
+
+### Nhánh làm việc khi build
+
+Dự án có git thì phase implement/refactor **bắt buộc** làm trên nhánh của task
+(`feat/`, `fix/`, `hotfix/`, `refactor/`, `perf/`, `chore/`, `docs/`, `test/`),
+nếu không checkpoint FAIL `not-on-task-branch`. Không có git thì làm trực tiếp.
+
+```bash
+python3 .sdlc-kit/scripts/git_branch.py start payment-retry --type feat
+python3 .sdlc-kit/scripts/git_branch.py check
+```
+
+Script chỉ tạo hoặc chuyển nhánh ở local, giữ nguyên thay đổi chưa commit; không
+commit, push hay merge.
+
 ### Tiếp tục khi đổi session hoặc crash
 
 ```bash

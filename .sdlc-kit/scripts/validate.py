@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -738,6 +739,27 @@ def validate_cross_references(root: Path, state: Json, checks: list[Json]) -> No
             check(checks, "structural", "dangling-identifier", f"{name}: {identifier}", "FAIL")
 
 
+def sibling(name: str) -> Any:
+    """Load a script that ships next to this validator."""
+    spec = importlib.util.spec_from_file_location(
+        f"sdlc_{name}", Path(__file__).resolve().with_name(f"{name}.py"))
+    if spec is None or spec.loader is None:
+        raise ValueError(f"{name}.py is missing from the kit")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def validate_code_graph(root: Path, state: Json, checks: list[Json]) -> None:
+    for code, message in sibling("code_graph").gate(root, state):
+        check(checks, "structural", code, message, "FAIL")
+
+
+def validate_task_branch(root: Path, state: Json, checks: list[Json]) -> None:
+    for code, message in sibling("git_branch").gate(root, state):
+        check(checks, "structural", code, message, "FAIL")
+
+
 def validate_project(root: Path, state: Any, framework_root: Path | None = None) -> Json:
     checks: list[Json] = []
     try:
@@ -781,6 +803,8 @@ def validate_project(root: Path, state: Any, framework_root: Path | None = None)
         validate_review_and_evidence(root, state, hashes, checks, contracts)
         validate_traceability(root, state, checks)
         validate_cross_references(root, state, checks)
+        validate_code_graph(root, state, checks)
+        validate_task_branch(root, state, checks)
         check(checks, "structural", "contracts", f"Loaded {len(contracts)} artifact contracts")
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError,
             yaml.YAMLError) as error:
