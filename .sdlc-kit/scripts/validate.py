@@ -750,12 +750,33 @@ def sibling(name: str) -> Any:
     return module
 
 
+def already_accepted(root: Path, state: Json) -> bool:
+    """This phase was accepted for exactly these bytes, so newer process gates do not apply."""
+    artifacts = {a["id"]: a for a in state.get("artifacts", [])}
+    current = state.get("phase_artifacts") or list(artifacts)
+    hashes: Json = {}
+    for identity in current:
+        path = contained(root, artifacts[identity]["path"])
+        if not path.is_file():
+            return False
+        hashes[identity] = digest(path)
+    return bool(hashes) and any(
+        approval.get("decision") == "Accept" and approval.get("phase") == state.get("phase")
+        and all(str(approval.get("artifacts", {}).get(i, "")).removeprefix("sha256:") == value
+                for i, value in hashes.items())
+        for approval in state.get("approvals", []))
+
+
 def validate_code_graph(root: Path, state: Json, checks: list[Json]) -> None:
+    if already_accepted(root, state):
+        return
     for code, message in sibling("code_graph").gate(root, state):
         check(checks, "structural", code, message, "FAIL")
 
 
 def validate_task_branch(root: Path, state: Json, checks: list[Json]) -> None:
+    if already_accepted(root, state):
+        return
     for code, message in sibling("git_branch").gate(root, state):
         check(checks, "structural", code, message, "FAIL")
 

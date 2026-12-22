@@ -1,5 +1,6 @@
 """Build and refactoring work happens on a task branch when the project uses git."""
 
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -57,6 +58,31 @@ class TaskBranchTests(unittest.TestCase):
         self.init()
         self.assertEqual(self.codes("design"), [])
         self.assertEqual(self.codes("refactoring", "sdlc-refactor"), ["not-on-task-branch"])
+
+    def test_an_already_accepted_checkpoint_is_not_judged_retroactively(self):
+        self.init()
+        source = self.project / "app.py"
+        source.write_text("x = 1\n")
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        state = {"phase": "implementation", "workflow": "sdlc-build", "phase_artifacts": ["C"],
+                 "artifacts": [{"id": "C", "path": "app.py", "contract": "file"}],
+                 "approvals": [{"decision": "Accept", "phase": "implementation",
+                                "artifacts": {"C": digest}}]}
+
+        def codes():
+            checks = []
+            support.validator().validate_task_branch(self.project, state, checks)
+            return [c["code"] for c in checks]
+
+        self.assertEqual(codes(), [])
+        source.write_text("x = 2\n")
+        self.assertEqual(codes(), ["not-on-task-branch"])
+        source.write_text("x = 1\n")
+        for broken in ({"decision": "Reject"}, {"phase": "planning"}, {"artifacts": {}}):
+            original = dict(state["approvals"][0])
+            state["approvals"][0].update(broken)
+            self.assertEqual(codes(), ["not-on-task-branch"], broken)
+            state["approvals"][0] = original
 
     def test_prefix_must_fit_the_task(self):
         self.init()

@@ -144,6 +144,9 @@ Hotfix, incident and debug work uses `fix/` or `hotfix/`, refactoring `refactor/
 work `feat/`. Without git, work directly. Creating the local branch needs no separate
 authority; commit, push and merge still do.
 
+The branch and code-graph gates judge new checkpoints only: a phase already accepted for
+exactly the current bytes of all its outputs is not re-judged.
+
 ## Question budget
 
 Native questions are expensive for the user; spend them only where a wrong guess
