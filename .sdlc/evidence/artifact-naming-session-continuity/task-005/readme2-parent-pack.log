@@ -1,0 +1,1166 @@
+[
+  {
+    "id": "@hienvm6/sdlc-kit@0.4.0",
+    "name": "@hienvm6/sdlc-kit",
+    "version": "0.4.0",
+    "size": 157249,
+    "unpackedSize": 512004,
+    "shasum": "7727dfec3e0dd7834ffe632e3b972d2fbe88018b",
+    "integrity": "sha512-V5EiTXOww9dciAmwl8GeCqRsLpGBlHwRUjwWZwEhZBB3168cvKUkGLjuhKuwpv6g5uUh9lsURExVBep48YxGqA==",
+    "filename": "hienvm6-sdlc-kit-0.4.0.tgz",
+    "files": [
+      {
+        "path": ".claude/skills/sdlc-api-design/SKILL.md",
+        "size": 695,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-architect/SKILL.md",
+        "size": 696,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-architecture-change/SKILL.md",
+        "size": 735,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-brd/SKILL.md",
+        "size": 693,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-build/SKILL.md",
+        "size": 689,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-code-review/SKILL.md",
+        "size": 701,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-complete/SKILL.md",
+        "size": 706,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-constraints/SKILL.md",
+        "size": 692,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-accessibility/SKILL.md",
+        "size": 1222,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-architecture-design/SKILL.md",
+        "size": 1411,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-code-review/SKILL.md",
+        "size": 1455,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-debugging/SKILL.md",
+        "size": 1335,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-delivery/SKILL.md",
+        "size": 1602,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-documentation-sync/SKILL.md",
+        "size": 1485,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-domain-modeling/SKILL.md",
+        "size": 1134,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-frontend-engineering/SKILL.md",
+        "size": 1268,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-incremental-implementation/SKILL.md",
+        "size": 1423,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-interface-design/SKILL.md",
+        "size": 1314,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-migration/SKILL.md",
+        "size": 1314,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-performance/SKILL.md",
+        "size": 1166,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-project-context/SKILL.md",
+        "size": 1283,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-quality-constraints/SKILL.md",
+        "size": 1329,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-refactoring/SKILL.md",
+        "size": 1233,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-requirements-engineering/SKILL.md",
+        "size": 1754,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-retrospective/SKILL.md",
+        "size": 1187,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-security/SKILL.md",
+        "size": 1195,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-task-planning/SKILL.md",
+        "size": 1428,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-test-driven-development/SKILL.md",
+        "size": 1793,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-core-verification/SKILL.md",
+        "size": 1466,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-debug/SKILL.md",
+        "size": 701,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-design/SKILL.md",
+        "size": 690,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-discover/SKILL.md",
+        "size": 689,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-domain/SKILL.md",
+        "size": 684,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-enhance/SKILL.md",
+        "size": 687,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-feature/SKILL.md",
+        "size": 705,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-governance/SKILL.md",
+        "size": 6952,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-greenfield/SKILL.md",
+        "size": 705,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-hotfix/SKILL.md",
+        "size": 703,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-implement/SKILL.md",
+        "size": 706,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-incident/SKILL.md",
+        "size": 708,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-migrate/SKILL.md",
+        "size": 704,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-module/SKILL.md",
+        "size": 702,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-onboard/SKILL.md",
+        "size": 681,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-performance/SKILL.md",
+        "size": 704,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-plan/SKILL.md",
+        "size": 696,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-prd/SKILL.md",
+        "size": 689,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-refactor/SKILL.md",
+        "size": 705,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-release/SKILL.md",
+        "size": 692,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-retro/SKILL.md",
+        "size": 698,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-review/SKILL.md",
+        "size": 701,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-security/SKILL.md",
+        "size": 703,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-setup/SKILL.md",
+        "size": 690,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-ship/SKILL.md",
+        "size": 703,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-spec/SKILL.md",
+        "size": 693,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-srs/SKILL.md",
+        "size": 675,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-tasks/SKILL.md",
+        "size": 691,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-test-design/SKILL.md",
+        "size": 709,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-test/SKILL.md",
+        "size": 678,
+        "mode": 420
+      },
+      {
+        "path": ".claude/skills/sdlc-verify/SKILL.md",
+        "size": 703,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-api-design.md",
+        "size": 622,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-architect.md",
+        "size": 624,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-architecture-change.md",
+        "size": 653,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-brd.md",
+        "size": 627,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-build.md",
+        "size": 621,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-code-review.md",
+        "size": 627,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-complete.md",
+        "size": 635,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-constraints.md",
+        "size": 618,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-debug.md",
+        "size": 633,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-design.md",
+        "size": 621,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-discover.md",
+        "size": 618,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-domain.md",
+        "size": 615,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-enhance.md",
+        "size": 617,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-feature.md",
+        "size": 635,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-greenfield.md",
+        "size": 632,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-hotfix.md",
+        "size": 634,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-implement.md",
+        "size": 634,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-incident.md",
+        "size": 637,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-migrate.md",
+        "size": 634,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-module.md",
+        "size": 633,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-onboard.md",
+        "size": 611,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-performance.md",
+        "size": 630,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-plan.md",
+        "size": 629,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-prd.md",
+        "size": 623,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-refactor.md",
+        "size": 634,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-release.md",
+        "size": 622,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-retro.md",
+        "size": 630,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-review.md",
+        "size": 632,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-security.md",
+        "size": 632,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-setup.md",
+        "size": 622,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-ship.md",
+        "size": 636,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-spec.md",
+        "size": 626,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-srs.md",
+        "size": 609,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-tasks.md",
+        "size": 623,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-test-design.md",
+        "size": 635,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-test.md",
+        "size": 611,
+        "mode": 420
+      },
+      {
+        "path": ".opencode/commands/sdlc-verify.md",
+        "size": 634,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/bin/postinstall.mjs",
+        "size": 1126,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/bin/sdlc-kit.mjs",
+        "size": 1513,
+        "mode": 493
+      },
+      {
+        "path": ".sdlc-kit/contracts/artifacts.json",
+        "size": 9629,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/contracts/content-quality.md",
+        "size": 9476,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/contracts/content-rules.json",
+        "size": 16274,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/contracts/output-map.json",
+        "size": 4100,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/contracts/phases.json",
+        "size": 9166,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/contracts/profiles.json",
+        "size": 2064,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/contracts/README.md",
+        "size": 2996,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/contracts/runtime-state.md",
+        "size": 6231,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/gates/phase-gate.md",
+        "size": 3177,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/accessibility.md",
+        "size": 2856,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/architecture.md",
+        "size": 8140,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/constraints.md",
+        "size": 3383,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/context.md",
+        "size": 4075,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/debugging.md",
+        "size": 2936,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/delivery.md",
+        "size": 8567,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/domain.md",
+        "size": 2884,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/frontend.md",
+        "size": 6807,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/governance-checkpoints.md",
+        "size": 4634,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/governance-state.md",
+        "size": 8876,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/implementation.md",
+        "size": 1867,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/interfaces.md",
+        "size": 10082,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/migration.md",
+        "size": 2771,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/performance.md",
+        "size": 2640,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/planning.md",
+        "size": 2524,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/provenance.json",
+        "size": 29479,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/README.md",
+        "size": 3643,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/refactoring.md",
+        "size": 1076,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/requirements.md",
+        "size": 3972,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/retrospective.md",
+        "size": 3108,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/review.md",
+        "size": 2314,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/security.md",
+        "size": 16352,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/references/testing.md",
+        "size": 5139,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/scripts/context_hook.py",
+        "size": 4409,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/scripts/context.py",
+        "size": 17085,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/scripts/install.py",
+        "size": 5406,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/scripts/validate.py",
+        "size": 46240,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/adr.md",
+        "size": 845,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/architecture.md",
+        "size": 966,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/business.md",
+        "size": 928,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/change-brief.md",
+        "size": 1436,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/completion.md",
+        "size": 998,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/constraints.md",
+        "size": 960,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/context.md",
+        "size": 891,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/design.md",
+        "size": 893,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/discovery.md",
+        "size": 3500,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/domain.md",
+        "size": 811,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/epics.md",
+        "size": 2189,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/feature-architecture.md",
+        "size": 5151,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/feature-plan.md",
+        "size": 3651,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/feature-product.md",
+        "size": 3850,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/feature-requirements.md",
+        "size": 7407,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/feature-review.md",
+        "size": 4726,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/hotfix-analysis.md",
+        "size": 3553,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/implementation.md",
+        "size": 1258,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/interfaces.md",
+        "size": 1052,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/investigation.md",
+        "size": 1099,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/planning.md",
+        "size": 991,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/product.md",
+        "size": 857,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/README.md",
+        "size": 3185,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/refactoring.md",
+        "size": 883,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/release.md",
+        "size": 3688,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/requirements.md",
+        "size": 1161,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/retrospective.md",
+        "size": 964,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/review.md",
+        "size": 1285,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/test-design.md",
+        "size": 3011,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/templates/verification.md",
+        "size": 1053,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/adapter-contract.md",
+        "size": 1798,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/catalog.json",
+        "size": 7507,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/api-design.md",
+        "size": 481,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/architect.md",
+        "size": 491,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/architecture-change.md",
+        "size": 829,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/brd.md",
+        "size": 480,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/build.md",
+        "size": 621,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/code-review.md",
+        "size": 493,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/complete.md",
+        "size": 500,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/constraints.md",
+        "size": 476,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/debug.md",
+        "size": 504,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/design.md",
+        "size": 449,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/discover.md",
+        "size": 428,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/domain.md",
+        "size": 444,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/enhance.md",
+        "size": 800,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/feature.md",
+        "size": 896,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/greenfield.md",
+        "size": 1005,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/hotfix.md",
+        "size": 812,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/implement.md",
+        "size": 513,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/incident.md",
+        "size": 874,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/migrate.md",
+        "size": 873,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/module.md",
+        "size": 718,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/onboard.md",
+        "size": 497,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/performance.md",
+        "size": 493,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/plan.md",
+        "size": 816,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/prd.md",
+        "size": 456,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/refactor.md",
+        "size": 1048,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/release.md",
+        "size": 496,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/retro.md",
+        "size": 481,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/review.md",
+        "size": 682,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/security.md",
+        "size": 501,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/setup.md",
+        "size": 599,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/ship.md",
+        "size": 560,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/spec.md",
+        "size": 536,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/srs.md",
+        "size": 499,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/tasks.md",
+        "size": 482,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/test-design.md",
+        "size": 497,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/test.md",
+        "size": 477,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/commands/verify.md",
+        "size": 504,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/architecture.md",
+        "size": 1238,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/business.md",
+        "size": 822,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/code-review.md",
+        "size": 938,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/completion.md",
+        "size": 998,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/constraints.md",
+        "size": 861,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/design.md",
+        "size": 891,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/discovery.md",
+        "size": 802,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/domain.md",
+        "size": 974,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/implementation.md",
+        "size": 1249,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/interfaces.md",
+        "size": 1045,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/investigation.md",
+        "size": 972,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/onboarding.md",
+        "size": 929,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/performance.md",
+        "size": 833,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/planning.md",
+        "size": 1418,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/product.md",
+        "size": 803,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/refactoring.md",
+        "size": 1088,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/release.md",
+        "size": 925,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/requirements.md",
+        "size": 1536,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/retrospective.md",
+        "size": 837,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/security.md",
+        "size": 868,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/test-design.md",
+        "size": 1269,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/phases/verification.md",
+        "size": 1090,
+        "mode": 420
+      },
+      {
+        "path": ".sdlc-kit/workflows/README.md",
+        "size": 10228,
+        "mode": 420
+      },
+      {
+        "path": "LICENSE",
+        "size": 1087,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 17397,
+        "mode": 420
+      },
+      {
+        "path": "THIRD_PARTY_NOTICES.md",
+        "size": 3191,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 1080,
+        "mode": 420
+      }
+    ],
+    "entryCount": 230,
+    "bundled": []
+  }
+]

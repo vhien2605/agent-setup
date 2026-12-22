@@ -45,56 +45,193 @@ Installer không ghi đè file có sẵn; nếu tên đã tồn tại, nó dừn
 
 ## Cách dùng
 
+### Cách gọi lệnh
+
+Chọn **một lệnh phù hợp** với việc cần làm; các ví dụ không phải danh sách lệnh cần
+chạy nối tiếp.
+
+Cú pháp chung:
+
 ```text
-/sdlc-<command> <scope> [lightweight|standard|comprehensive] [focus]
+/sdlc-<command> <scope-or-artifact-path> [profile] [focus]
 ```
 
-`scope` là slug của thay đổi (ví dụ `payment-retry`) hoặc đường dẫn tài liệu có sẵn.
-`profile` quyết định độ sâu, không bỏ checkpoint. Gọi lại cùng `scope` để tiếp tục:
-agent đọc `.sdlc/state/<scope>.json` và chỉ bỏ qua phase còn hợp lệ.
+- `scope`: slug ổn định, ví dụ `payment-retry`; hoặc đường dẫn artifact hiện có.
+- `profile`: `lightweight`, `standard`, `comprehensive`. Khác nhau về độ sâu, **không**
+  giảm số checkpoint hay bỏ quality gate. Mặc định standard; greenfield dùng
+  comprehensive, hotfix/incident dùng lightweight.
+- `focus`: giới hạn trọng tâm, ví dụ `authorization` hoặc `TASK-003`.
+- Thiếu scope/quyết định quan trọng: agent hỏi bằng native question trước khi ghi.
+  Thiếu tool hỏi hoặc chưa có phản hồi: BLOCKED, không tự chấp thuận.
 
-**Chạy cả vòng đời cho một tính năng:**
+Ví dụ lựa chọn:
+
+| Việc cần làm | Lệnh gợi ý |
+|---|---|
+| Thêm tính năng vào sản phẩm hiện có | `/sdlc-feature payment-retry standard` |
+| Sửa lỗi khẩn cấp | `/sdlc-hotfix null-order lightweight` |
+| Khởi tạo dự án mới | `/sdlc-greenfield order-service comprehensive` |
+
+OpenCode đọc `.opencode/commands/sdlc-*.md`; Claude Code đọc entry points trong
+`.claude/skills/sdlc-*`. Cả hai đọc procedure từ `.sdlc-kit/`.
+Nếu vừa thêm pack vào một runtime đang mở, mở lại project/session hoặc reload theo
+runtime để cập nhật discovery. Không cần chép skill ra cấu hình global.
+
+### Output mặc định: đúng 9 file feature, 3 file hotfix
+
+Một lifecycle feature hoàn chỉnh dùng `docs/features/<scope>/`:
+
+Scope cũ giữ canonical `03-adr.md` đã ghi và approval lịch sử; không tự rename.
+
+| File | Nội dung canonical |
+|---|---|
+| `01-discovery.md` | Vấn đề, stakeholders, scope, non-goals, quyết định |
+| `02-prd.md` | Business/BRD sections, BR, mục tiêu; PRD, PR và US |
+| `03-design.md` | Domain delta, kiến trúc/ADR, LLD, interface, ERD/sequence nếu cần; chốt mọi tên route/field/cookie/mã trạng thái và seam kiểm thử |
+| `04-epics.md` | Nhóm outcome/epic và liên kết các slice, phủ PR/US; không nhân đôi TASK |
+| `05-srs.md` | FR/NFR/EC/UC, tiêu chí chấp nhận; suy ra từ PRD, ADR và epics, dùng lại nguyên văn tên của ADR |
+| `06-testcases.md` | Test strategy, seams, TC và coverage |
+| `07-impl-plan.md` | TASK/dependencies, implementation, TDD RED/GREEN và evidence |
+| `08-review.md` | Verification report, traceability, Spec/Standards, security/performance |
+| `09-ship.md` | Completion/handoff, readiness, migration/deploy/rollback plan |
+
+Thứ tự mặc định theo lifecycle: `/sdlc-spec` phụ trách `01–03`, `/sdlc-plan`
+phụ trách `04–07`, review/ship phụ trách `08–09`. Plan có thể bổ sung vào SRS và
+xin duyệt lại khi nội dung thay đổi. Với scope đã có tài liệu, giữ nguyên đường
+dẫn canonical và ID đã được duyệt; không tự đổi tên file hoặc sửa lịch sử approval.
+
+Hotfix dùng `docs/hotfixes/<scope>/`:
+
+| File | Nội dung canonical |
+|---|---|
+| `01-analysis.md` | Reproduction/root cause, delta spec/design, TC, TASK, fix/TDD evidence |
+| `02-review.md` | Regression/verification, traceability và review chuyên môn |
+| `03-ship.md` | Completion/handoff, readiness và rollback |
+
+
+Lệnh lẻ chỉ tạo/cập nhật file liên quan, không tạo ngay chín file trống. Cùng một
+document được cập nhật qua nhiều phase; mỗi phiên bản đổi cần duyệt lại.
+Mapping máy đọc: [`.sdlc-kit/contracts/output-map.json`](.sdlc-kit/contracts/output-map.json).
+
+### Lệnh gộp lifecycle — 7 lệnh
+
+Cột **Ghép từ lệnh lẻ** cho biết atomic commands tương ứng với các phase trong
+lifecycle. Đây là bản đồ thành phần để dễ hiểu flow; khi gọi lifecycle, không cần tự
+chạy các lệnh lẻ thành phần. Lifecycle thực thi phase trực tiếp, mỗi phase có
+checkpoint riêng. Trong bảng dưới, tên file trần là file feature phía trên; hotfix
+dùng section tương ứng trong bộ ba file của nó.
+
+| Lệnh gộp | Ghép từ lệnh lẻ (atomic) | Flow | Output |
+|---|---|---|---|
+| `/sdlc-setup` | `/sdlc-onboard` → `/sdlc-constraints` → `/sdlc-domain` | onboarding → constraints → domain baseline | Shared overview/context, constraints và glossary; không tạo thêm numbered feature doc |
+| `/sdlc-spec` | `/sdlc-discover` → `/sdlc-brd` → `/sdlc-prd` | discovery → business → product | `01-discovery.md` → `02-prd.md` |
+| `/sdlc-plan` | `/sdlc-domain` → `/sdlc-architect` → `/sdlc-srs` → `/sdlc-design` → `/sdlc-api-design` nếu cần → `/sdlc-test-design` → `/sdlc-tasks` | domain → architecture → requirements → design → interfaces nếu cần → test-design → planning | `03-design.md` + `04-epics.md` → `05-srs.md` → `06-testcases.md` → `07-impl-plan.md`; theo thứ tự VSAF: SRS suy ra từ PRD, ADR và epics |
+| `/sdlc-build` | `/sdlc-implement` lặp cho từng vertical slice | implementation lặp theo vertical slice | Code/tests/migrations thực tế; TASK/TDD/evidence trong `07-impl-plan.md` |
+| `/sdlc-test` | `/sdlc-verify` | Chỉ verification | Results/traceability trong `08-review.md`; không tự sửa code |
+| `/sdlc-review` | `/sdlc-code-review` → `/sdlc-security` → `/sdlc-performance` (theo rủi ro) | code-review → security → performance, độ sâu theo rủi ro | Các section trong `08-review.md`; checkpoint từng phase |
+| `/sdlc-ship` | `/sdlc-complete` → `/sdlc-release` | completion → release readiness | Shared knowledge/context updates và `09-ship.md`; không tự deploy |
+
+Ví dụ chạy từng stage:
 
 ```text
+/sdlc-setup payment-retry standard
+/sdlc-spec payment-retry standard
+/sdlc-plan payment-retry standard
+/sdlc-build payment-retry standard TASK-001
+/sdlc-test payment-retry standard
+/sdlc-review payment-retry standard
+/sdlc-ship payment-retry standard
+```
+
+Nếu thiếu prerequisite đã được duyệt, agent dừng để bổ sung; thứ tự câu lệnh
+không thay thế validation. SRS phụ thuộc quyết định kiến trúc thì có preliminary
+architecture checkpoint; plan phát hiện mâu thuẫn thì reopen SRS, không ép waterfall.
+
+### Lệnh scenario — 8 lệnh
+
+Cột **Ghép từ** cho biết lifecycle/atomic commands tương ứng với các phase trong
+scenario. Đây là bản đồ thành phần để dễ hiểu flow; khi gọi scenario, không cần tự
+chạy các lệnh thành phần. Scenario thực thi phase trực tiếp và vẫn có checkpoint
+riêng cho từng phase.
+
+| Lệnh | Ghép từ lifecycle/atomic commands | Trọng tâm bổ sung | Profile | Output tương ứng |
+|---|---|---|---|---|
+| `/sdlc-greenfield` | `/sdlc-setup` → `/sdlc-spec` → `/sdlc-plan` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Khởi tạo baseline dự án | comprehensive | 9 feature files + shared baseline thực sự cần cập nhật |
+| `/sdlc-feature` | `/sdlc-spec` → `/sdlc-plan` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Kiểm tra và liên kết baseline hiện có | standard | 9 feature files; baseline được link, không nhân đôi |
+| `/sdlc-module` | Feature flow: `/sdlc-spec` → `/sdlc-plan` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Làm rõ ownership module và interface boundary | standard | 9 feature files; boundary/contract sections trong `03-design.md`/`05-srs.md` |
+| `/sdlc-enhance` | `/sdlc-debug` → `/sdlc-srs` + `/sdlc-design` → `/sdlc-test-design` → `/sdlc-tasks` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Delta requirements/design dựa trên impact | standard | Cập nhật 9-file feature set; không thêm impact report mặc định |
+| `/sdlc-hotfix` | `/sdlc-debug` → `/sdlc-srs` → `/sdlc-test-design` → `/sdlc-tasks` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Reproduction, root cause và regression tối thiểu | lightweight | Đúng bộ 3 hotfix files |
+| `/sdlc-migrate` | `/sdlc-debug` → `/sdlc-architect` → `/sdlc-design` → `/sdlc-test-design` → `/sdlc-tasks` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Rehearsal, compatibility và rollback | standard | 9 feature files; migration/TDD trong `07-impl-plan.md`, rollback trong `09-ship.md` |
+| `/sdlc-architecture-change` | `/sdlc-debug` → `/sdlc-architect` + `/sdlc-domain` + `/sdlc-srs` → `/sdlc-design` → `/sdlc-test-design` → `/sdlc-tasks` → `/sdlc-build` → `/sdlc-test` → `/sdlc-review` → `/sdlc-ship` | Đánh giá ảnh hưởng và lưu lịch sử ADR | standard | 9 feature files; giữ ADR supersession/history |
+| `/sdlc-incident` | `/sdlc-debug` → `/sdlc-design` → `/sdlc-tasks` → `/sdlc-retro` | Điều tra, đề xuất containment và remediation; không tự thực thi containment | lightweight | Các section analysis/plan/review trong bộ feature mặc định; không tạo incident report riêng, không tự containment/deploy |
+
+Scenario gọi canonical phases trực tiếp. “Build” ở đây là TDD từng slice có
+checkpoint, “ship” là readiness trừ khi có ủy quyền deploy riêng.
+Incident chỉ tạo/cập nhật tài liệu liên quan, không giả tạo code/release để đủ file.
+
+
+### Lệnh lẻ atomic — 22 lệnh
+
+Mỗi lệnh dừng sau phase của nó và chỉ gợi ý bước kế tiếp. Lệnh refactor có safety
+envelope riêng: checkpoint investigation/proposal/tests trước thay đổi, rồi
+verification/review sau thay đổi; tái dùng phase canonical thay vì chép procedure.
+
+| Lệnh | Trách nhiệm | Output/file hoặc section |
+|---|---|---|
+| `/sdlc-onboard` | Hiểu repo, stack, evidence và unknowns | Existing shared overview/context |
+| `/sdlc-constraints` | Constraints, standards, quality floor | Existing constraints/policy và evidence `.sdlc` |
+| `/sdlc-discover` | Problem, scope, stakeholders | `01-discovery.md` |
+| `/sdlc-brd` | Mục tiêu đo được, BR/business rules | Business sections trong `02-prd.md` |
+| `/sdlc-prd` | Product requirements, PR/US | Product sections trong `02-prd.md` |
+| `/sdlc-srs` | FR/NFR/UC và measurable criteria | `05-srs.md` |
+| `/sdlc-domain` | Language, invariants, bounded contexts | Shared `GLOSSARY.md`, domain delta trong `03-design.md` |
+| `/sdlc-architect` | Architecture, alternatives, ADR | `03-design.md` |
+| `/sdlc-design` | LLD, data, interactions, failure modes | Sections trong `03-design.md` hoặc `05-srs.md` |
+| `/sdlc-api-design` | API/event/module guarantees | Interface sections `03-design.md`/`05-srs.md`; executable contracts chỉ khi cần |
+| `/sdlc-test-design` | Strategy, seams, TC/coverage | `06-testcases.md` |
+| `/sdlc-tasks` | Vertical slices, TASK, dependencies | `04-epics.md` + `07-impl-plan.md` |
+| `/sdlc-implement` | Một slice RED → minimal GREEN | Code/tests thực tế + evidence trong `07-impl-plan.md` |
+| `/sdlc-verify` | Chạy test/build/typecheck và traceability | Verification/traceability trong `08-review.md` |
+| `/sdlc-code-review` | Fixed diff, Spec/Standards riêng | Sections trong `08-review.md` |
+| `/sdlc-security` | Threats, findings, remediation evidence | Security section trong `08-review.md` |
+| `/sdlc-performance` | Workload, baseline, measurements | Performance section trong `08-review.md` |
+| `/sdlc-debug` | Repro, hypotheses, root cause/confidence | Analysis sections trong `03-design.md` hoặc hotfix `01-analysis.md` |
+| `/sdlc-refactor` | Approved seam, behavior-preserving change | `03-design.md`, TC/plan/review sections và code/tests liên quan |
+| `/sdlc-complete` | Đồng bộ docs/domain/knowledge | Shared knowledge/glossary/context + completion section `09-ship.md` |
+| `/sdlc-release` | Readiness, deployment/rollback plan | `09-ship.md`; không có deploy authorization ngầm |
+| `/sdlc-retro` | Lessons, owner và follow-up measure | Retrospective sections trong `08-review.md` |
+
+Ví dụ lẻ và resume:
+
+```text
+/sdlc-srs docs/features/payment-retry/05-srs.md standard errors
+/sdlc-test-design payment-retry standard
+/sdlc-implement payment-retry standard TASK-002
 /sdlc-feature payment-retry standard
 ```
 
-**Hoặc chạy từng giai đoạn:**
-
-| Lệnh | Việc làm | Output |
-|---|---|---|
-| `/sdlc-setup` | Hiểu repo, ràng buộc, domain | Overview, constraints, glossary dùng chung |
-| `/sdlc-spec` | Discovery, business, product | `01-discovery.md`, `02-prd.md` |
-| `/sdlc-plan` | Thiết kế, epics, SRS, test case, kế hoạch | `03-design.md` … `07-impl-plan.md` |
-| `/sdlc-build` | Triển khai từng slice theo TDD | Code, test, evidence |
-| `/sdlc-test` | Chạy test/build/typecheck, traceability | `08-review.md` |
-| `/sdlc-review` | Code review, security, performance | `08-review.md` |
-| `/sdlc-ship` | Đồng bộ tài liệu, chuẩn bị release | `09-ship.md` |
-
-**Theo tình huống:** `/sdlc-greenfield`, `/sdlc-feature`, `/sdlc-module`,
-`/sdlc-enhance`, `/sdlc-hotfix`, `/sdlc-migrate`, `/sdlc-architecture-change`,
-`/sdlc-incident`.
-
-**Lệnh lẻ** (mỗi lệnh dừng sau phase của nó): `/sdlc-onboard`, `/sdlc-constraints`,
-`/sdlc-discover`, `/sdlc-brd`, `/sdlc-prd`, `/sdlc-srs`, `/sdlc-domain`,
-`/sdlc-architect`, `/sdlc-design`, `/sdlc-api-design`, `/sdlc-test-design`,
-`/sdlc-tasks`, `/sdlc-implement`, `/sdlc-verify`, `/sdlc-code-review`,
-`/sdlc-security`, `/sdlc-performance`, `/sdlc-debug`, `/sdlc-refactor`,
-`/sdlc-complete`, `/sdlc-release`, `/sdlc-retro`.
-
-### Tài liệu đầu ra
-
-Feature nằm ở `docs/features/<scope>/`: `01-discovery`, `02-prd`, `03-design`,
-`04-epics`, `05-srs`, `06-testcases`, `07-impl-plan`, `08-review`, `09-ship` (đều `.md`).
-Hotfix nằm ở `docs/hotfixes/<scope>/`: `01-analysis`, `02-review`, `03-ship`.
-Scope cũ dùng `03-adr.md` vẫn hợp lệ.
+Gọi lại cùng scope để resume: agent đọc `.sdlc/state/<scope>.json`, rehash artifacts
+và dependencies rồi chỉ skip phase hoàn thành còn hợp lệ. State hỏng, thiếu
+approval hoặc dependency đã đổi sẽ chặn/reopen phase liên quan; chat history không
+phải nguồn approval duy nhất.
 
 ### Duyệt từng phase
 
-Sau mỗi phase, agent hiển thị đường dẫn, hash và kết quả kiểm tra rồi hỏi bạn:
-**Accept** (ghi nhận), **Reject** (giữ bản nháp, chặn phase sau), **Revise** (sửa và
-trình lại) hoặc **Pause**. Hộp duyệt chỉ dùng cho tài liệu; code và test được kiểm
-bằng evidence. Câu hỏi về lựa chọn kỹ thuật là câu hỏi riêng, không phải hộp duyệt.
+Sau **mỗi phase**, agent trình bày paths/hashes, summary, decisions, assumptions,
+risks và kết quả structural/semantic/evidence, rồi hỏi bằng native question.
+Chọn Accept / Reject / Revise / Pause; Review là đọc/giải thích trước khi hỏi lại,
+không ép runtime nhận năm lựa chọn nếu tool chỉ hỗ trợ bốn:
+
+- **Accept:** rehash rồi ghi actual response cho đúng artifact set/dependency
+  snapshot; chỉ tiến khi gate PASS. Accept không override test FAIL.
+- **Reject:** giữ draft/history, chặn dependents; hỏi reconsider/regenerate/stop.
+- **Revise:** lấy feedback, sửa, validate và xin duyệt phiên bản mới.
+- **Review:** đọc artifact theo yêu cầu rồi hỏi lại; không phải approval.
+- **Pause/tool failure/cancel/không trả lời:** giữ state, không tự Accept.
+
+Hộp duyệt chỉ dùng cho tài liệu. Code và test được kiểm bằng evidence thật (lệnh,
+log, exit code, hash) theo **RED → minimal GREEN** từng vertical slice; câu hỏi về
+lựa chọn kỹ thuật là câu hỏi riêng, không phải hộp duyệt.
 
 ### Tiếp tục khi đổi session hoặc crash
 
@@ -103,8 +240,9 @@ python3 .sdlc-kit/scripts/context.py save <scope> < summary.json   # lưu tiến
 python3 .sdlc-kit/scripts/context.py read <scope>                  # đọc bản mới nhất
 ```
 
-`read` trả `CURRENT`, `STALE` (kèm danh sách file đã đổi) hoặc `MISSING`. Snapshot
-chỉ là ghi chú điều hướng, không thay thế approval; agent vẫn kiểm tra lại state.
+`read` trả `CURRENT`, `STALE` (kèm danh sách file đã đổi, exit 3) hoặc `MISSING`.
+Snapshot chỉ là ghi chú điều hướng, không thay thế approval; agent vẫn kiểm tra lại
+state. Không đưa secrets hoặc toàn bộ chat vào summary.
 
 Muốn Claude Code tự đọc khi mở session và nhắc lưu khi dừng, thêm vào
 `.claude/settings.json` của project:
@@ -123,6 +261,7 @@ Muốn Claude Code tự đọc khi mở session và nhắc lưu khi dừng, thê
 ### Kiểm tra
 
 ```bash
+python3 .sdlc-kit/scripts/validate.py --project . --framework
 python3 .sdlc-kit/scripts/validate.py --project . --state .sdlc/state/<scope>.json
 ```
 
