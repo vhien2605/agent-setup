@@ -32,7 +32,7 @@
         {"section":"Impact assessment","columns":["Surface","Current","Proposed","Blast radius","Risk","Owner"]}
       ],
       "records": [
-        {"section":"Product requirements and stories","prefix":"US","fields":["Source","Actor","Goal","Acceptance criteria"]}
+        {"section":"Product requirements and stories","prefix":"US","fields":["Source","Actor","Goal","Description","Acceptance criteria"], "diagram": "mermaid-flowchart"}
       ],
       "semantic_criteria": ["stories_trace_to_business_outcomes","criteria_cover_failure_paths","validation_and_impact_are_specific","high_blast_radius_has_human_approval_or_is_absent"]
     },

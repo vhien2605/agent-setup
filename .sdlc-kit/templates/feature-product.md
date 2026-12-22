@@ -59,7 +59,22 @@ copying them. A one-line story without acceptance behavior is insufficient.
 - Source: <BR and PR IDs plus relevant decision>
 - Actor: <specific actor and starting context>
 - Goal: <desired behavior and value>
+- Description: <2-5 plain sentences a non-technical reader understands: trigger, main path, what happens when it fails>
 - Acceptance criteria: <Given/When/Then for success, failure and important boundary; use numbered substeps after this summary as needed>
+
+```mermaid
+flowchart TD
+    A(["<actor and trigger>"]) --> B["<main step>"]
+    B --> C{"<decision or validation>?"}
+    C -- "Yes" --> D(["<success outcome>"])
+    C -- "No" --> E["<error handling>"]
+    E --> F(["<failure outcome>"])
+```
+
+Every `US-*` record has its own flowchart: the actor's trigger, the main steps, each
+decision as a `{}` node with labelled branches, and the success and failure ends.
+Keep it at user level (no classes, tables or endpoints), quote labels, and make it
+agree with the acceptance criteria.
 
 ## Validation and adversarial findings
 | Finding | Severity | Disposition | Evidence |

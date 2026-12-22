@@ -165,6 +165,8 @@ def validate_rule_shape(rules: Any, allow_phase: bool = True) -> None:
             if key == "records" and (not isinstance(rule.get("prefix"), str) or
                                     not re.fullmatch(r"[A-Z][A-Z0-9]*", rule["prefix"])):
                 raise ValueError("Invalid content record prefix")
+            if key == "records" and rule.get("diagram", "mermaid-flowchart") != "mermaid-flowchart":
+                raise ValueError("Unknown content record diagram")
     forbidden = rules.get("forbidden_terms", [])
     if not isinstance(forbidden, list) or any(
             not isinstance(rule, dict) or set(rule) != {"section", "terms"} or
@@ -271,6 +273,47 @@ def table_cells(line: str) -> list[str]:
     return cells + [current.strip()]
 
 
+def record_fences(body: str, prefix: str) -> dict[str, list[tuple[str, str]]]:
+    """Fenced blocks (language, content) under each `<prefix>-N` heading; outer fences win."""
+    result: dict[str, list[tuple[str, str]]] = {}
+    fence, language, current, level = "", "", "", 0
+    block: list[str] = []
+    for line in body.splitlines():
+        marker = re.match(r"^\s{0,3}(`{3,}|~{3,})\s*([\w-]*)", line)
+        if fence:
+            if marker and marker.group(1)[0] == fence[0] and len(marker.group(1)) >= len(fence):
+                fence = ""
+                if current:
+                    result[current].append((language, "\n".join(block)))
+            else:
+                block.append(line)
+        elif marker:
+            fence, language, block = marker.group(1), marker.group(2).casefold(), []
+        else:
+            heading = re.match(r"^(#{1,6})[ \t]+(.+)$", line)
+            if not heading:
+                continue
+            found = re.match(rf"({re.escape(prefix)}-\d+)\b", heading.group(2), re.I)
+            if found:
+                current, level = found.group(1).casefold(), len(heading.group(1))
+                result.setdefault(current, [])
+            elif len(heading.group(1)) <= level:
+                current = ""
+    return result
+
+
+def is_logic_flow(language: str, content: str) -> bool:
+    """A Mermaid flowchart with steps and at least one decision branch."""
+    lines = [line.strip() for line in content.splitlines()
+             if line.strip() and not line.strip().startswith("%%")]
+    if language != "mermaid" or not lines or not re.match(r"(flowchart|graph)\s+(TD|TB|LR|BT|RL)\b", lines[0]):
+        return False
+    rest = "\n".join(lines[1:])
+    if re.search(r"<(?!br\s*/?>)[A-Za-z][^<>]*>", rest):
+        return False
+    return bool(re.search(r"\b\w+\{[^}]+\}", rest)) and len(re.findall(r"-->|==>|-\.->", rest)) >= 2
+
+
 def validate_content(body: str, contract: Json, phase: str | None,
                      identity: str, checks: list[Json]) -> None:
     sections = document_sections(body)
@@ -334,6 +377,11 @@ def validate_content(body: str, contract: Json, phase: str | None,
         if len(records) < rule.get("min_records", 1):
             check(checks, "structural", "missing-content-record",
                   f"{identity}: {rule['prefix']}", "FAIL")
+        if rule.get("diagram"):
+            for story, fences in record_fences(body, rule["prefix"]).items():
+                if not any(is_logic_flow(*item) for item in fences):
+                    check(checks, "structural", "missing-story-diagram",
+                          f"{identity}: {story.upper()}", "FAIL")
         ids: set[str] = set()
         for name, text in records:
             record_id = re.match(r"[\w-]+", name)
