@@ -25,7 +25,13 @@ Before writing any code you MUST run
 fits the task (feat, fix, hotfix, refactor, perf, chore, docs, test). Without git it
 reports `NO_GIT`: work directly, do not run `git init`. It keeps uncommitted changes and
 never commits or pushes; if git refuses to switch, report it and ask, without stashing or
-discarding. The validator fails the checkpoint with `not-on-task-branch`.
+discarding.
+
+After the slice's tests pass, commit on that branch and run
+`python3 .sdlc-kit/scripts/git_branch.py push` before the checkpoint; this flow is the
+authority for that commit and push. When the user says the result is OK, ask one question
+to merge, then run `python3 .sdlc-kit/scripts/git_branch.py merge --user-approved`. The
+validator fails the checkpoint with `not-on-task-branch` or `not-pushed`.
 
 ## Code graph (mandatory when the project has one)
 You MUST read the graph before writing code: `python3 .sdlc-kit/scripts/code_graph.py

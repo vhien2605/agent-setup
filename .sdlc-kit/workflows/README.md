@@ -137,12 +137,19 @@ continues with ordinary search. It never downloads GitNexus and never lets it wr
 
 ## Task branch
 
-In a git project, implementation and refactoring happen on a task branch, never on the
-default branch or a detached HEAD: run
-`python3 .sdlc-kit/scripts/git_branch.py start <scope> --type <type>` before writing code.
-Hotfix, incident and debug work uses `fix/` or `hotfix/`, refactoring `refactor/`, feature
-work `feat/`. Without git, work directly. Creating the local branch needs no separate
-authority; commit, push and merge still do.
+In a git project every build or refactoring slice follows one flow:
+
+1. `python3 .sdlc-kit/scripts/git_branch.py start <scope> --type <type>` before writing code.
+   Hotfix, incident and debug work uses `fix/` or `hotfix/`, refactoring `refactor/`, feature
+   work `feat/`.
+2. Code and test on the branch, commit, then `git_branch.py push`. These commits and pushes
+   to the task branch need no separate authority.
+3. Present the result. Only when the user says it is OK, run
+   `git_branch.py merge --user-approved`: it merges into the default branch with a merge
+   commit, pushes it and keeps the task branch. If the default branch is protected, open a
+   pull request instead. Never merge without that answer and never force-push.
+
+Without a remote the work stays on the local branch; say so. Without git, work directly.
 
 The branch and code-graph gates judge new checkpoints only: a phase already accepted for
 exactly the current bytes of all its outputs is not re-judged.
@@ -191,7 +198,7 @@ is explicit: explain impact, checkpoint changed inputs, then reaccept dependents
 
 ## Authority
 
-Artifact acceptance permits progression, not a commit, push, tracker publication,
+Artifact acceptance permits progression, not a merge, a push outside the task branch, tracker publication,
 dependency installation, production write, destructive containment or deployment.
 Obtain separate authorization for those actions. Preserve unrelated source/config
 and agent definitions. No scheduler, recursive slash execution or per-tool-call hooks

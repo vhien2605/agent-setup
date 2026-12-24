@@ -276,19 +276,21 @@ implement/refactor sẽ FAIL nếu code đã đổi mà chưa index lại (`stal
 chưa tra graph lần nào (`code-graph-not-consulted`). Nếu bật hook bên dưới, agent cũng
 bị chặn dừng khi code mới hơn index. Muốn tắt thì xoá `.sdlc/code-graph.json`.
 
-### Nhánh làm việc khi build
+### Luồng git khi build
 
-Dự án có git thì phase implement/refactor **bắt buộc** làm trên nhánh của task
-(`feat/`, `fix/`, `hotfix/`, `refactor/`, `perf/`, `chore/`, `docs/`, `test/`),
-nếu không checkpoint FAIL `not-on-task-branch`. Không có git thì làm trực tiếp.
+Dự án có git thì mỗi task đi theo luồng: tạo nhánh → code và test → commit, push nhánh
+→ bạn xem và nói OK → merge. Không có git thì làm trực tiếp.
 
 ```bash
 python3 .sdlc-kit/scripts/git_branch.py start payment-retry --type feat
-python3 .sdlc-kit/scripts/git_branch.py check
+python3 .sdlc-kit/scripts/git_branch.py push                    # sau khi test pass và commit
+python3 .sdlc-kit/scripts/git_branch.py merge --user-approved   # chỉ sau khi bạn OK
 ```
 
-Script chỉ tạo hoặc chuyển nhánh ở local, giữ nguyên thay đổi chưa commit; không
-commit, push hay merge.
+Checkpoint implement/refactor FAIL nếu code không ở nhánh task (`not-on-task-branch`)
+hoặc chưa commit và push (`not-pushed`). Agent tự commit và push nhánh task, nhưng chỉ
+merge khi bạn đồng ý. Script merge bằng merge commit, giữ lại nhánh, không force-push.
+Nhánh mặc định được bảo vệ thì mở pull request. Không có remote thì chỉ làm ở nhánh local.
 
 ### Tiếp tục khi đổi session hoặc crash
 

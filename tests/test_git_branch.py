@@ -129,5 +129,106 @@ class TaskBranchTests(unittest.TestCase):
         self.assertIn("git_branch.py start", (self.project / "AGENTS.md").read_text())
 
 
+class RemoteFlowTests(unittest.TestCase):
+    """Branch, code, test, push the branch, and merge once the user says so."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        base = Path(directory.name)
+        self.remote, self.project = base / "origin.git", base / "app"
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(self.remote)], check=True)
+        subprocess.run(["git", "clone", "-q", str(self.remote), str(self.project)],
+                       check=True, capture_output=True)
+        for key, value in (("user.name", "t"), ("user.email", "t@example.invalid")):
+            self.git("config", key, value)
+        self.git("switch", "-q", "-c", "main")
+        self.commit("README.md", "base")
+        self.git("push", "-q", "-u", "origin", "main")
+
+    def git(self, *args, where=None):
+        return subprocess.run(["git", "-C", str(where or self.project), *args],
+                              text=True, capture_output=True, check=True).stdout.strip()
+
+    def commit(self, name, text):
+        (self.project / name).write_text(text + "\n")
+        self.git("add", name)
+        self.git("commit", "-q", "-m", name)
+
+    def run_script(self, *args):
+        return subprocess.run(["python3", str(SCRIPT), *args, "--project", str(self.project)],
+                              text=True, capture_output=True)
+
+    def codes(self):
+        state = {"phase": "implementation", "workflow": "sdlc-build", "phase_artifacts": ["C"],
+                 "artifacts": [{"id": "C", "path": "app.py", "contract": "file"}], "approvals": []}
+        checks = []
+        support.validator().validate_task_branch(self.project, state, checks)
+        return [c["code"] for c in checks]
+
+    def test_code_must_be_committed_and_pushed_on_the_task_branch(self):
+        self.run_script("start", "pay")
+        (self.project / "app.py").write_text("x = 1\n")
+        self.assertEqual(self.codes(), ["not-pushed"])
+        self.commit("app.py", "x = 1")
+        self.assertEqual(self.codes(), ["not-pushed"])
+        pushed = self.run_script("push")
+        self.assertEqual(pushed.returncode, 0, pushed.stderr)
+        self.assertEqual(self.git("rev-parse", "feat/pay", where=self.remote),
+                         self.git("rev-parse", "HEAD"))
+        self.assertEqual(self.codes(), [])
+        (self.project / "app.py").write_text("x = 2\n")
+        self.assertEqual(self.codes(), ["not-pushed"])
+
+    def test_push_refuses_the_default_branch(self):
+        self.commit("app.py", "x = 1")
+        self.assertNotEqual(self.run_script("push").returncode, 0)
+        self.assertNotEqual(self.git("rev-parse", "main", where=self.remote),
+                            self.git("rev-parse", "HEAD"))
+        self.assertEqual(self.codes(), ["not-pushed"])
+
+    def test_merge_needs_the_users_ok_and_still_passes_afterwards(self):
+        self.run_script("start", "pay")
+        self.commit("app.py", "x = 1")
+        self.assertNotEqual(self.run_script("merge", "--user-approved").returncode, 0)
+        self.run_script("push")
+        self.assertNotEqual(self.run_script("merge").returncode, 0)
+        self.assertEqual(self.git("symbolic-ref", "--short", "HEAD"), "feat/pay")
+        merged = self.run_script("merge", "--user-approved")
+        self.assertEqual(merged.returncode, 0, merged.stderr)
+        self.assertEqual(self.git("symbolic-ref", "--short", "HEAD"), "main")
+        self.assertEqual(self.git("rev-parse", "main", where=self.remote), self.git("rev-parse", "HEAD"))
+        self.assertEqual(self.git("show", "main:app.py", where=self.remote), "x = 1")
+        self.assertEqual(self.git("rev-parse", "feat/pay", where=self.remote),
+                         self.git("rev-parse", "HEAD^2"))
+        self.assertEqual(self.codes(), [])
+
+    def test_merge_conflict_is_aborted_and_reported(self):
+        self.run_script("start", "pay")
+        self.commit("app.py", "branch")
+        self.run_script("push")
+        self.git("switch", "-q", "main")
+        self.commit("app.py", "main moved")
+        self.git("push", "-q", "origin", "main")
+        self.git("switch", "-q", "feat/pay")
+        before = self.git("rev-parse", "main", where=self.remote)
+        result = self.run_script("merge", "--user-approved")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.git("rev-parse", "main", where=self.remote), before)
+        self.assertEqual(self.git("symbolic-ref", "--short", "HEAD"), "feat/pay")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_rules_describe_the_whole_flow(self):
+        subprocess.run(["python3", str(ROOT / ".sdlc-kit/scripts/agent_rules.py"), "sync",
+                        "--project", str(self.project)], check=True, capture_output=True)
+        text = (self.project / "AGENTS.md").read_text()
+        for expected in ("git_branch.py push", "git_branch.py merge --user-approved"):
+            self.assertIn(expected, text)
+        for name in ("phases/implementation.md", "phases/refactoring.md", "README.md"):
+            content = (ROOT / ".sdlc-kit/workflows" / name).read_text()
+            self.assertIn("git_branch.py push", content, name)
+            self.assertIn("git_branch.py merge", content, name)
+
+
 if __name__ == "__main__":
     unittest.main()

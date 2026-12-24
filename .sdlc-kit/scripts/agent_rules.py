@@ -167,11 +167,15 @@ def _sdlc_rules() -> str:
         "does not mean unused, so confirm in the source. UNAVAILABLE means report it and search the source.",
         "- In a git project, before writing code you MUST be on a task branch: "
         "`python3 .sdlc-kit/scripts/git_branch.py start <scope> --type feat|fix|hotfix|refactor|perf|chore|docs|test`. "
-        "Never build on the default branch or a detached HEAD. Without git, work directly.",
+        "Never build on the default branch or a detached HEAD. After the tests pass, commit on that branch and "
+        "run `python3 .sdlc-kit/scripts/git_branch.py push`. Merge only after the user says OK, with "
+        "`python3 .sdlc-kit/scripts/git_branch.py merge --user-approved`. Never force-push. Without git, "
+        "work directly.",
         "- Write the failing test first, then the code. Do not skip or delete assertions to reach green.",
         "- Never hand-edit `.sdlc/state/`, `.sdlc/approvals/` or `.sdlc/evidence/`. Validate with "
         "`python3 .sdlc-kit/scripts/validate.py --project . --state .sdlc/state/<scope>.json`.",
-        "- Commits, pushes, deployments, destructive cleanup and dependency installs need explicit authority.",
+        "- Committing and pushing the task branch is part of the build flow. Merging, any other push, "
+        "deployments, destructive cleanup and dependency installs need explicit authority.",
         "- Keep `AGENTS.md` and `CLAUDE.md` current: after a phase changes the overview, constraints or "
         "glossary, run `python3 .sdlc-kit/scripts/agent_rules.py check` and, if STALE, "
         "`python3 .sdlc-kit/scripts/agent_rules.py sync`. Edit the source documents, not this block.",
