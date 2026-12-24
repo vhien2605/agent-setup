@@ -75,7 +75,8 @@
         "design": {
           "sections":["Components and interfaces","Data and interactions","Failure modes and compatibility"],
           "tables":[{"section":"Components and interfaces","columns":["Component","Responsibility","Public seam","Inputs and outputs","Requirement"]}],
-          "semantic_criteria":["design_covers_data_interactions_and_failures"]
+          "diagrams":[{"section":"Data and interactions","type":"mermaid-sequence"}],
+          "semantic_criteria":["design_covers_data_interactions_and_failures","cross_component_flows_have_sequence_diagrams"]
         },
         "interfaces": {
           "tables":[{"section":"Components and interfaces","columns":["Operation","Request","Success","Errors","Authorization","Compatibility"]}],

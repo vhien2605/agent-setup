@@ -1,6 +1,6 @@
 {
   "name": "@hienvm6/sdlc-kit",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Project-local SDLC workflows for OpenCode and Claude Code",
   "license": "MIT",
   "repository": {

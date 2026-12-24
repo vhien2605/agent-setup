@@ -73,7 +73,26 @@ resource cleanup and side-effect ordering. Link SRS guarantees rather than
 redefining them. Name the testability seams that later test design and the plan
 must rely on (time source, randomness, fault injection, I/O boundaries) and who
 owns them; test design and the plan reuse these names and never introduce an
-undeclared seam such as an injected clock. Use inline sequence/state/ERD views only when applicable.
+undeclared seam such as an injected clock. Use inline state/ERD views only when applicable.
+
+### Sequence — <flow name> (<US/PR IDs>)
+Required from the design checkpoint: one block for each main flow that crosses two
+or more components. Participants use the Components names; messages use the
+Interfaces operation and event names; show at least one failure path with
+`alt`/`else` or `opt`. One-component scope: omit the block and record it under
+Applicability. The SRS links to the flow name instead of redrawing it.
+
+```mermaid
+sequenceDiagram
+    participant A as <caller component>
+    participant B as <callee component>
+    A->>B: <operation>
+    alt <success condition>
+        B-->>A: <success result>
+    else <failure condition>
+        B-->>A: <error result>
+    end
+```
 
 ## Failure modes and compatibility
 Cover partial failures, duplicate/concurrent requests, timeouts/retries,
@@ -94,6 +113,8 @@ For omitted diagrams, external protocols, migration or deployment models, state
 the actual boundary, evidence, reason and reviewer. N/A is not an empty required
 decision or a waiver of a phase checkpoint. Later sections may be pending before
 their producing phase, but that is not acceptance of a complete design.
+A scope with no cross-component flow records, as one list line:
+`Sequence diagram: N/A — <reason>`.
 
 ## Acceptance criteria
 - <Decisions compare real alternatives and satisfy the relevant accepted guarantees.>

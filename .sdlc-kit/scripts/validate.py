@@ -51,6 +51,9 @@ DOCUMENT_CONTRACTS = {
 }
 PLACEHOLDER = re.compile(r"\b(TODO|TBD|FIXME)\b|\{\{[^}]+\}\}|<insert[^>]*>", re.I)
 
+# An unfilled `<...>` template slot; `List<Message>` and `/users/<id>` are content.
+PLACEHOLDER_TAG = re.compile(r"(?<![\w/])<(?!br\s*/?>)[A-Za-z][^<>]*>")
+
 
 def unique_yaml_keys(node: yaml.Node | None, seen: set[int] | None = None) -> None:
     visited = set() if seen is None else seen
@@ -142,7 +145,8 @@ def document_sections(body: str) -> dict[str, str]:
 
 
 def validate_rule_shape(rules: Any, allow_phase: bool = True) -> None:
-    keys = {"sections", "tables", "records", "semantic_criteria", "chapters", "forbidden_terms"}
+    keys = {"sections", "tables", "records", "semantic_criteria", "chapters", "forbidden_terms",
+            "diagrams"}
     if allow_phase:
         keys.add("by_phase")
     if not isinstance(rules, dict) or set(rules) - keys:
@@ -168,6 +172,12 @@ def validate_rule_shape(rules: Any, allow_phase: bool = True) -> None:
                 raise ValueError("Invalid content record prefix")
             if key == "records" and rule.get("diagram", "mermaid-flowchart") != "mermaid-flowchart":
                 raise ValueError("Unknown content record diagram")
+    diagrams = rules.get("diagrams", [])
+    if not isinstance(diagrams, list) or any(
+            not isinstance(rule, dict) or set(rule) != {"section", "type"} or
+            not isinstance(rule["section"], str) or not rule["section"].strip() or
+            rule["type"] != "mermaid-sequence" for rule in diagrams):
+        raise ValueError("Invalid diagrams rule")
     forbidden = rules.get("forbidden_terms", [])
     if not isinstance(forbidden, list) or any(
             not isinstance(rule, dict) or set(rule) != {"section", "terms"} or
@@ -189,7 +199,7 @@ def content_rules(contract: Json, phase: str | None) -> Json:
     current = base.get("by_phase", {}).get(phase, {})
     return {key: base.get(key, []) + current.get(key, [])
             for key in ("sections", "tables", "records", "semantic_criteria", "chapters",
-                         "forbidden_terms")}
+                         "forbidden_terms", "diagrams")}
 
 
 def load_contracts(root: Path) -> Json:
@@ -214,7 +224,7 @@ def load_contracts(root: Path) -> Json:
                 profile = profiles[name]
                 validate_rule_shape(profile)
                 for key in ("sections", "tables", "records", "semantic_criteria", "chapters",
-                            "forbidden_terms"):
+                            "forbidden_terms", "diagrams"):
                     combined.setdefault(key, []).extend(profile.get(key, []))
                 for phase, rules in profile.get("by_phase", {}).items():
                     target = combined["by_phase"].setdefault(phase, {})
@@ -310,9 +320,74 @@ def is_logic_flow(language: str, content: str) -> bool:
     if language != "mermaid" or not lines or not re.match(r"(flowchart|graph)\s+(TD|TB|LR|BT|RL)\b", lines[0]):
         return False
     rest = "\n".join(lines[1:])
-    if re.search(r"<(?!br\s*/?>)[A-Za-z][^<>]*>", rest):
+    if PLACEHOLDER_TAG.search(rest):
         return False
     return bool(re.search(r"\b\w+\{[^}]+\}", rest)) and len(re.findall(r"-->|==>|-\.->", rest)) >= 2
+
+
+def section_fences(body: str, section: str) -> list[tuple[str, str]]:
+    """Fenced blocks (language, content) under one section and its subsections."""
+    result: list[tuple[str, str]] = []
+    fence, language, level = "", "", 0
+    block: list[str] = []
+    for line in body.splitlines():
+        marker = re.match(r"^\s{0,3}(`{3,}|~{3,})\s*([\w-]*)", line)
+        if fence:
+            if marker and marker.group(1)[0] == fence[0] and len(marker.group(1)) >= len(fence):
+                fence = ""
+                if level:
+                    result.append((language, "\n".join(block)))
+            else:
+                block.append(line)
+        elif marker:
+            fence, language, block = marker.group(1), marker.group(2).casefold(), []
+        else:
+            heading = re.match(r"^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$", line)
+            if not heading:
+                continue
+            if section_key(heading.group(2)) == section.casefold():
+                level = len(heading.group(1))
+            elif len(heading.group(1)) <= level:
+                level = 0
+    return result
+
+
+def sequence_problem(content: str) -> str | None:
+    """Why a Mermaid sequence diagram does not count, or None when it does."""
+    content = re.sub(r"\A\s*---[ \t]*\n.*?\n[ \t]*---[ \t]*\n", "", content, flags=re.S)
+    lines = [line.strip() for line in content.splitlines()
+             if line.strip() and not line.strip().startswith("%%")]
+    if not lines or lines[0].rstrip("; ") != "sequenceDiagram":
+        return "not a sequenceDiagram"
+    for line in lines:
+        placeholder = PLACEHOLDER_TAG.search(line)
+        if placeholder:
+            return f"unfilled placeholder {placeholder[0]}"
+    messages: list[tuple[str, str]] = []
+    for line in lines[1:]:
+        found = re.match(r"(?!note\b)([^:]+?)\s*--?(?:>>|>|x|\))\s*[+-]?\s*([^:]+?)\s*:\s*\S",
+                         line, re.I)
+        if found:
+            messages.append((found[1], found[2]))
+    if len(messages) < 2:
+        return "fewer than two messages"
+    if all(sender == receiver for sender, receiver in messages):
+        return "no message between two participants"
+    if "end" not in lines or not any(
+            re.match(r"(alt|opt|break|critical)\b", line) for line in lines[1:]):
+        return "no alt/opt/break/critical block closed by end"
+    return None
+
+
+def is_sequence_flow(language: str, content: str) -> bool:
+    """A Mermaid sequence diagram between participants with at least one alternative path."""
+    return language == "mermaid" and sequence_problem(content) is None
+
+
+def not_applicable(sections: dict[str, str]) -> bool:
+    found = re.search(r"^[ \t]*[-*][ \t]+Sequence diagram:[ \t]*N/A[ \t]*(?:—|–|-|:)[ \t]*(.+)$",
+                      sections.get("applicability", ""), re.M | re.I)
+    return found is not None and filled(found.group(1))
 
 
 def validate_content(body: str, contract: Json, phase: str | None,
@@ -365,6 +440,18 @@ def validate_content(body: str, contract: Json, phase: str | None,
             if re.search(rf"\b{re.escape(term)}\b", text, re.I):
                 check(checks, "structural", "vague-requirement-language",
                       f"{identity}: {rule['section']}: {term}", "FAIL")
+    for rule in rules["diagrams"]:
+        if not_applicable(sections):
+            continue
+        blocks = [content for language, content in section_fences(body, rule["section"])
+                  if language == "mermaid" and "sequenceDiagram" in content]
+        problems = [sequence_problem(content) for content in blocks]
+        if not blocks:
+            check(checks, "structural", "missing-sequence-diagram",
+                  f"{identity}: {rule['section']}", "FAIL")
+        elif None not in problems:
+            check(checks, "structural", "invalid-sequence-diagram",
+                  f"{identity}: {rule['section']}: {'; '.join(map(str, problems))}", "FAIL")
     for rule in rules["records"]:
         group = sections.get(rule["section"].casefold(), "")
         identifiers = re.findall(
@@ -820,6 +907,9 @@ def validate_project(root: Path, state: Any, framework_root: Path | None = None)
             fingerprint = validate_artifact(root, artifact, contracts, checks, phase)
             if fingerprint:
                 hashes[artifact["id"]] = fingerprint
+        if already_accepted(root, state):
+            checks[:] = [item for item in checks if item["code"] not in {"missing-sequence-diagram",
+                                                            "invalid-sequence-diagram"}]
         validate_acceptance(state, hashes, checks)
         validate_review_and_evidence(root, state, hashes, checks, contracts)
         validate_traceability(root, state, checks)
