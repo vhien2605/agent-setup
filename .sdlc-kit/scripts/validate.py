@@ -390,6 +390,25 @@ def not_applicable(sections: dict[str, str]) -> bool:
     return found is not None and filled(found.group(1))
 
 
+def verification_kinds(root: Path, state: Json) -> set[str]:
+    """Evidence `/sdlc-test` owes a feature: `e2e` and `load`, unless its review says why not."""
+    if state.get("phase") != "verification":
+        return set()
+    current = state.get("phase_artifacts") or [item["id"] for item in state["artifacts"]]
+    needed: set[str] = set()
+    for artifact in state["artifacts"]:
+        if artifact["id"] not in current or Path(artifact["path"]).name != "08-review.md":
+            continue
+        path = contained(root, artifact["path"])
+        section = document_sections(path.read_text()).get("test execution", "") if path.is_file() else ""
+        for kind, label in (("e2e", "E2E"), ("load", "Load")):
+            reason = re.search(rf"^[ \t]*[-*][ \t]+{label}:[ \t]*N/A[ \t]*(?:—|–|-|:)[ \t]*(.+)$",
+                               section, re.M | re.I)
+            if reason is None or not filled(reason.group(1)):
+                needed.add(kind)
+    return needed
+
+
 def validate_content(body: str, contract: Json, phase: str | None,
                      identity: str, checks: list[Json]) -> None:
     sections = document_sections(body)
@@ -709,7 +728,7 @@ def validate_review_and_evidence(root: Path, state: Json, hashes: Json,
     source_paths = {path for req in state.get("requirements", []) for path in req.get("sources", [])}
     source_paths.update(test["path"] for test in state.get("test_cases", []))
     source_paths.update(state.get("source_files", []))
-    required_kinds = set(state.get("required_evidence", []))
+    required_kinds = set(state.get("required_evidence", [])) | verification_kinds(root, state)
     for result in state.get("results", []):
         index = result.get("evidence")
         if type(index) is int and 0 <= index < len(evidence):

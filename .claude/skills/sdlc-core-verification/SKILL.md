@@ -11,8 +11,10 @@ Load governance and [behavioral criteria](../../../.sdlc-kit/references/testing.
 ## Procedure
 1. Design branch: map every in-scope criterion to public seam, TC, task, source
    path and expected observable result; checkpoint strategy before implementation.
-2. Execution branch: inspect tested bytes/environment and run agreed focused/full
-   tests, build, typecheck and applicable specialist checks. Save real logs/exit codes.
+2. Execution branch: inspect tested bytes/environment and cite the build and
+   test command that already passed on them; run it once only when no current result exists.
+   Run the E2E tests and one light load run; other specialist checks only
+   when an accepted TC requires them. Save real logs/exit codes.
 3. Create stable result IDs with PASS/FAIL linked to evidence indexes, TC and
    requirements. Record commands, conditions, output paths and tested artifact hashes.
 4. Compare coverage with criteria; report missing/unexecuted checks explicitly.

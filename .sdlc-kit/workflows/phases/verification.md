@@ -1,10 +1,13 @@
 # Verification only
 
 Read `../README.md`, contract `verification`, accepted TC/requirements and actual
-implementation. Load verification and applicable specialist procedures. Execute
-trusted targeted/regression/build/typecheck commands against current content;
-capture logs, environment, exit codes and tested fingerprints. Browser/manual
-checks require actual runtime evidence; unavailable checks are NOT_RUN/BLOCKED.
+implementation. Load verification and applicable specialist procedures. Do not
+repeat the build and test command if it passed on the current code: cite that log, otherwise
+run it once. Then run the E2E tests (Playwright for a web UI) and one light load run as Test
+scope in `../README.md` describes, and record them as evidence kinds `e2e` and `load`, or
+write the N/A reason. Hotfixes run them only when the fix touches a user flow or its speed.
+Capture logs, environment, exit codes and tested fingerprints; unavailable checks are
+NOT_RUN/BLOCKED. Check every item of the Acceptance floor before PASS.
 
 Use `.sdlc-kit/templates/feature-review.md` for `08-review.md` (hotfix `02-review.md`).
 Populate state requirements/test_cases/tasks/results/evidence and corresponding

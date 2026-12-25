@@ -9,6 +9,9 @@ Use `.sdlc-kit/templates/feature-review.md` for `08-review.md` (hotfix `02-revie
 preserving verification/traceability. Cite paths, evidence, severity,
 requirement/decision, owner and concrete remediation for each finding.
 
+Reuse the verification evidence while the tested content is unchanged; run only a check
+that is missing. See Test scope in `../README.md`.
+
 Use authorized native delegation only when available and permitted; otherwise
 perform separate passes and state the independence limitation. Fixes reopen
 implementation/verification. Done when blocking findings are resolved with fresh

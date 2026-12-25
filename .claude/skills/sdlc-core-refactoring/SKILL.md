@@ -12,7 +12,7 @@ Load governance and [simplification/deepening](../../../.sdlc-kit/references/ref
 1. Understand why the current structure exists before touching it.
 2. Establish passing characterization at agreed public seams; propose uncertain
    interface changes through `sdlc-core-architecture-design` first.
-3. Change one scoped design concern at a time; rerun tests after every change.
+3. Change one scoped design concern at a time; rerun focused tests after every change.
 4. Verify identical externally observable behavior, error modes and performance
    obligations; use `sdlc-core-verification` for durable evidence.
 

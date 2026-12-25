@@ -9,8 +9,8 @@ Use `.sdlc-kit/templates/refactoring.md` as section guidance in `03-design.md` (
 implementation/evidence in `07-impl-plan.md` and `.sdlc` state. Hotfix uses
 `01-analysis.md`; no standalone default refactoring report.
 
-Execute approved changes incrementally and rerun characterization/regression and
-typecheck. Stop/reopen design when behavior or scope would change. Done when the
+Execute approved changes incrementally: the focused characterization tests after each change,
+the build and test command once at the end. Stop/reopen design when behavior or scope would change. Done when the
 agreed boundary is preserved by real evidence. Checkpoint changed code/tests and
 reports. The public refactor workflow additionally checkpoints investigation,
 proposal, test design, verification and review; it is not a broad permission slip.

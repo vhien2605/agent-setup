@@ -8,6 +8,11 @@ Define TC IDs, requirement references, inputs, steps, expected behavior, level,
 environment and failure/regression cases in `06-testcases.md` using
 `.sdlc-kit/templates/test-design.md`. Specialist checks follow actual risk.
 
+Design the fewest TCs that cover critical paths and complex logic: main path, error path and
+the edge cases that matter. Add E2E TCs for every in-scope user story, taken from its
+flowchart: the main flow and each important failure branch. Add one light load TC for the main
+endpoints. Race TCs only for contended writes. See Test scope in `../README.md`.
+
 Done when every in-scope FR/NFR maps to a TC or an explicit accepted assessment
 method, tests can fail for the intended defect, and costs/access are understood.
 This phase designs tests; it does not claim they ran or write broad implementation.

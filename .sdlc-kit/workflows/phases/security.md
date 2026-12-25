@@ -8,6 +8,9 @@ Use Security findings in `08-review.md` (hotfix `02-review.md`) with
 `.sdlc-kit/templates/feature-review.md`; keep Spec,
 Standards and performance sections with prior conclusions or reasoned applicability.
 
+Reuse the verification evidence while the tested content is unchanged; run only a check
+that is missing. See Test scope in `../README.md`.
+
 Done when blockers are remediated and required evidence rerun; unresolved material
 security risk blocks progression. Do not infer security from a clean dependency
 scan alone. Validate and checkpoint this phase's exact report version. A shared

@@ -18,7 +18,10 @@ because the file exists.
 |---|---|---|---|---|
 | <actual check/TC> | <executed command, versions and data> | <actual status/exit> | <real log path> | <tested content/revision> |
 
-Record time, duration where relevant, positive/negative controls, failures,
+Include the test gate, the E2E run (user stories and branches covered) and the load run
+(endpoints, level, p95, error rate). If one does not apply, write it as a list line:
+`- E2E: N/A — <reason>` or `- Load: N/A — <reason>`.
+Record time, duration where relevant, failures,
 skipped tests and tool errors. NOT_RUN is never a mandatory-gate success.
 
 ## Requirement traceability

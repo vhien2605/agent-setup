@@ -26,7 +26,7 @@ link here rather than creating another task definition.
 - Requirements and tests: <FR/NFR and actual TC IDs>
 - Affected paths: <planned source, test, contract/migration/document paths>
 - Dependencies: <blocking TASK/input IDs and reason; explicit independence when none>
-- Validation command: <trusted concrete invocation/environment and expected signal>
+- Validation command: <this task's test files and typecheck, with expected signal>
 - Definition of done: <independent oracle, passing checks and checkpoint>
 - Status: <planned/in progress/blocked/completed supported by actual evidence>
 

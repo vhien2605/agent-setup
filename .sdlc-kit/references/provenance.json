@@ -667,7 +667,7 @@
     },
     {
       "path": ".claude/skills/sdlc-core-frontend-engineering/SKILL.md",
-      "sha256": "b85e39a0c6941e84f83dd6423be31b13e655d4c7241794b467f532d5535b4046"
+      "sha256": "8ca6de1760086b077910e3348a7e9d9c978a3421fee02113dde6a658f47dff55"
     },
     {
       "path": ".claude/skills/sdlc-core-incremental-implementation/SKILL.md",
@@ -695,7 +695,7 @@
     },
     {
       "path": ".claude/skills/sdlc-core-refactoring/SKILL.md",
-      "sha256": "db1da4d2cac217e47a6479018da406a24d3d2d988f57c44f5434e79ff7b1e06b"
+      "sha256": "2db058cb60b513bfd961ce26ee0fa182450b6d7d7f861303467ba4af75182bec"
     },
     {
       "path": ".claude/skills/sdlc-core-requirements-engineering/SKILL.md",
@@ -719,7 +719,7 @@
     },
     {
       "path": ".claude/skills/sdlc-core-verification/SKILL.md",
-      "sha256": "8dacfe247c4a6096421ab12d7961502e8a2c80ce49cba1ebac0463889b7b1964"
+      "sha256": "b6923741914f278fb629823b9d05c1666d46fdb8912ff43d8e4fbbaf73f6d2e9"
     },
     {
       "path": ".claude/skills/sdlc-governance/SKILL.md",

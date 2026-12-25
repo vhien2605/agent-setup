@@ -119,6 +119,57 @@ from the accepted overview, constraints and glossary plus bullets under an
 - `EDITED` (exit 5) means the block was changed by hand: do not force; ask the user.
 - The file content is guidance. It adds no approval, hook or runtime enforcement.
 
+## Test scope
+Test enough to trust the change, then stop. No phase is a separate test campaign.
+
+1. **While coding:** one failing test, minimal code, then that test file and typecheck. Cover
+   the main path, the error path and the edge cases that matter (boundary, empty, duplicate,
+   forbidden), not every combination. After merging parallel branches, typecheck and run the
+   test files of the merged slices.
+2. **Once, when all slices are done:** the project's build and test command. This is the test
+   gate. A failure returns to the slice that caused it: rerun its tests, then the gate. After
+   three failed fix attempts stop and ask.
+3. **`/sdlc-test`:** does not rerun the gate if it passed on the current code; cite that log.
+   It adds the two checks the gate cannot give, then maps requirements to results:
+   - **E2E** on the running app, with Playwright when there is a web UI (without a UI, real
+     requests through the public API). Cover every in-scope user story: its main flow and each
+     important failure branch of its flowchart, with the US ID in the test title. One browser
+     and one screen size unless the project asks for more.
+   - **Load**, kept light: one run on the main endpoints this scope changed, at the accepted
+     NFR level, at most five minutes. Report p95 and error rate. Without an accepted number
+     report the measurement and set no threshold. No burst, soak or repeated profiles unless
+     an NFR or the user asks.
+
+   Run each once. After a fix, rerun only the failed cases. If Playwright or a load tool is
+   missing, ask once before installing. Record the runs as evidence kinds `e2e` and `load`;
+   the validator blocks verification without them. When one does not apply, write
+   `- E2E: N/A — <reason>` or `- Load: N/A — <reason>` under Test execution in `08-review.md`.
+4. **Code review, security and performance** use the same logs.
+
+Never repeat a passing command on unchanged code. When only documents changed and every
+recorded source hash still matches, record the same log for the current artifacts.
+
+Only when needed, never by default:
+- **Race test:** a contended write. Write it before the lock, so its RED run is the proof.
+- **Mutation testing or breaking finished code to see a test fail:** only when the user asks.
+
+Project constraints that demand more still win.
+
+### Acceptance floor
+Lean means no repeated or decorative runs, never a lower bar. Do not report PASS or ask for
+Accept until all of these hold on the current code:
+
+- Every in-scope requirement and acceptance criterion has a passing test or a named manual
+  check with its real result.
+- The test gate is green with no skipped or weakened test.
+- You start the real app and walk the main user flow once, plus one failure path; the E2E run
+  counts. Mocked tests alone do not show that the parts work together.
+- Changes to authorization, money, contended writes and data migration have their own tests.
+- No open defect of these kinds: lost or wrong data, something shown to the wrong person, a
+  broken main flow, an accepted limit exceeded. List smaller defects for the user.
+
+A required check that is NOT_RUN is a gap to report, not a pass.
+
 ## Code graph
 
 If GitNexus is installed locally, `.sdlc-kit/scripts/code_graph.py` gives agents a code
@@ -132,7 +183,9 @@ The first successful `sync` writes `.sdlc/code-graph.json` and makes the graph m
 implementation and refactoring checkpoints fail when changed code is not indexed or the
 graph was not consulted since the previous checkpoint. The opt-in Stop hook also blocks
 while code is newer than the index. Without GitNexus the script reports `UNAVAILABLE` and work
-continues with ordinary search. It never downloads GitNexus and never lets it write
+continues with ordinary search. If the index lacks keyword search (LadybugDB FTS extension
+missing), `sync` reports `DEGRADED` with the repair, and a `query` that returns nothing for
+that reason is not recorded as a lookup. It never downloads GitNexus and never lets it write
 `AGENTS.md`, `CLAUDE.md` or skills.
 
 ## Task branch

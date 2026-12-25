@@ -18,8 +18,13 @@ import subprocess
 import sys
 from typing import Any
 
-HINT = ("Optional: install with `npm i -g gitnexus@1.6.12`. Its license is noncommercial "
-        "(PolyForm Noncommercial 1.0.0). Until then search the source directly.")
+HINT = ("Optional: install with `npm i -g gitnexus@1.6.12`, or without root "
+        "`npm i -g --prefix ~/.local gitnexus@1.6.12` (~/.local/bin must be on PATH). "
+        "Its license is noncommercial (PolyForm Noncommercial 1.0.0). "
+        "Until then search the source directly.")
+FIX = ("Keyword search (`query`) is off because the LadybugDB FTS extension is missing; "
+       "`context` and `impact` still work. Repair with `gitnexus analyze <project> --repair-fts "
+       "--index-only` (needs the extension download; if it fails, see `gitnexus doctor`).")
 TIMEOUT = 600
 STAMP = ".sdlc/code-graph.json"
 CODE = {".py", ".js", ".jsx", ".mjs", ".ts", ".tsx", ".java", ".kt", ".go", ".rs", ".cs",
@@ -141,6 +146,25 @@ def binary() -> str | None:
     return shutil.which(configured or "gitnexus")
 
 
+def keyword_search_missing(project: Path) -> bool:
+    """What GitNexus recorded about its own index; unknown counts as present."""
+    try:
+        meta = json.loads((project / ".gitnexus/meta.json").read_text(encoding="utf-8"))
+        return bool(meta["capabilities"]["fts"]["status"] == "unavailable")
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def searched_nothing(output: str) -> bool:
+    """A query that warns about FTS and returns no match did not consult the graph."""
+    try:
+        answer = json.loads(output)
+        return "FTS" in str(answer.get("warning", "")) and not any(
+            answer.get(key) for key in ("processes", "process_symbols", "definitions"))
+    except (ValueError, AttributeError):
+        return False
+
+
 def command(action: str, project: Path, term: str | None) -> list[str]:
     if action == "sync":
         args = ["analyze", str(project), "--index-only"]
@@ -165,12 +189,23 @@ def main(argv: list[str] | None = None) -> int:
         if tool is None:
             print(json.dumps({"status": "UNAVAILABLE", "hint": HINT}))
             return 0
-        result = subprocess.run([tool, *arguments], cwd=project, timeout=TIMEOUT, check=False)
+        searching = args.action == "query"
+        result = subprocess.run([tool, *arguments], cwd=project, timeout=TIMEOUT, check=False,
+                                stdout=subprocess.PIPE if searching else None, text=True)
+        if searching:
+            sys.stdout.write(result.stdout)
         if result.returncode != 0:
             raise ValueError(f"gitnexus exited with {result.returncode}")
+        if searching and searched_nothing(result.stdout):
+            print(json.dumps({"status": "DEGRADED", "recorded": False, "fix": FIX}),
+                  file=sys.stderr)
+            return 0
         record(project, args.action, args.term)
         if args.action == "sync":
-            print(json.dumps({"status": "UPDATED", "index": ".gitnexus/"}))
+            report = {"status": "UPDATED", "index": ".gitnexus/"}
+            if keyword_search_missing(project):
+                report = {**report, "status": "DEGRADED", "fix": FIX}
+            print(json.dumps(report))
         return 0
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         print(json.dumps({"status": "ERROR", "message": str(error)}), file=sys.stderr)

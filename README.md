@@ -262,6 +262,7 @@ implement/refactor. Không cần git. Không cài thì mọi thứ vẫn chạy 
 
 ```bash
 npm i -g gitnexus@1.6.12                                   # license phi thương mại
+# không có quyền root: npm i -g --prefix ~/.local gitnexus@1.6.12
 python3 .sdlc-kit/scripts/code_graph.py sync               # index lại
 python3 .sdlc-kit/scripts/code_graph.py query "tạo đơn"    # tìm theo khái niệm
 python3 .sdlc-kit/scripts/code_graph.py impact OrderService
@@ -269,7 +270,8 @@ python3 .sdlc-kit/scripts/code_graph.py impact OrderService
 
 GitNexus theo [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/):
 dùng thương mại phải xin license riêng. Kit không đóng gói và không tự tải nó.
-Index nằm trong `.gitnexus/`.
+Index nằm trong `.gitnexus/`. Nếu `sync` báo `DEGRADED` (thiếu extension FTS), `query` theo từ
+khoá không dùng được; `context` và `impact` vẫn chạy.
 
 **Bắt buộc:** sau lần `sync` thành công đầu tiên (`.sdlc/code-graph.json`), checkpoint
 implement/refactor sẽ FAIL nếu code đã đổi mà chưa index lại (`stale-code-graph`) hoặc

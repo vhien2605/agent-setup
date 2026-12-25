@@ -8,6 +8,9 @@ Use Performance findings in `08-review.md` (hotfix `02-review.md`) with
 `.sdlc-kit/templates/feature-review.md`; keep actual
 measurement files in the checkpoint.
 
+Reuse the verification evidence while the tested content is unchanged; run only a check
+that is missing. See Test scope in `../README.md`.
+
 Done when claimed changes have actual comparable measurements and required budgets
 pass. With no changed performance-sensitive surface, document a bounded assessed
 applicability rationale; never invent benchmarks. Missing mandatory measurement

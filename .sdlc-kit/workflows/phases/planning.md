@@ -10,6 +10,11 @@ without duplicating TASK or story definitions. Hotfix combines both in `01-analy
 For wide migrations load migration and sequence expand/migrate/contract with
 rehearsal, rollback and integration-only exceptions explicitly approved.
 
+Each TASK's validation command is its own test files plus typecheck. Plan the full build and
+test command once, after the last slice. The E2E run and the light load run happen once, in
+`/sdlc-test`; writing the E2E scripts belongs to the slices they cover. See Test scope in
+`../README.md`.
+
 Done when task dependencies are acyclic, granularity and seams are confirmed, and
 each slice can be validated without completing all implementation first. Missing
 design decisions become decision work, not speculative tasks. Validate and

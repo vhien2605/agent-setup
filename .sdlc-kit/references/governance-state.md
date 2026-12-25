@@ -115,7 +115,8 @@ rehash, present and obtain new acceptance in dependency order.
 
 Semantic review and engineering evidence are also content-bound. An output
 change after tests invalidates that evidence unless the gate's approved evidence
-scope genuinely excludes it. New bytes require fresh review/evidence and a new
+scope genuinely excludes it. When only documents changed and every recorded
+source hash still matches, record the same log for the current artifacts; no rerun. New bytes require fresh review/evidence and a new
 response; never patch hashes into old approvals.
 
 ## Resume

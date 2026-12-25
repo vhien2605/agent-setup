@@ -14,7 +14,11 @@ FAKE = """#!{python}
 import json, os, sys
 with open(os.environ["FAKE_LOG"], "a") as log:
     log.write(json.dumps(sys.argv[1:]) + "\\n")
-print("answer from graph")
+if sys.argv[1] == "analyze" and os.environ.get("FAKE_FTS"):
+    os.makedirs(os.path.join(sys.argv[2], ".gitnexus"), exist_ok=True)
+    with open(os.path.join(sys.argv[2], ".gitnexus", "meta.json"), "w") as meta:
+        json.dump({{"capabilities": {{"fts": {{"status": os.environ["FAKE_FTS"]}}}}}}, meta)
+print(os.environ.get("FAKE_OUTPUT", "answer from graph"))
 sys.exit(int(os.environ.get("FAKE_EXIT", "0")))
 """
 
@@ -31,14 +35,66 @@ class GraphProject(unittest.TestCase):
         self.fake.write_text(FAKE.format(python=sys.executable))
         self.fake.chmod(0o755)
 
-    def run_graph(self, *args, binary=None, fail=0):
-        env = {**os.environ, "SDLC_GITNEXUS": str(binary or self.fake),
+    def run_graph(self, *args, binary=None, fail=0, extra=None):
+        env = {**os.environ, **(extra or {}), "SDLC_GITNEXUS": str(binary or self.fake),
                "FAKE_LOG": str(self.log), "FAKE_EXIT": str(fail)}
         return subprocess.run(["python3", str(SCRIPT), *args, "--project", str(self.project)],
                               text=True, capture_output=True, env=env)
 
     def calls(self):
         return [json.loads(line) for line in self.log.read_text().splitlines()]
+
+WARNING = "FTS extension failed to load — keyword search degraded; run analyze --repair-fts"
+EMPTY = json.dumps({"processes": [], "process_symbols": [], "definitions": [], "warning": WARNING})
+FOUND = json.dumps({"definitions": [{"name": "Order"}], "warning": WARNING})
+
+
+class MissingSearchExtensionTests(GraphProject):
+    def lookups(self):
+        return json.loads((self.project / ".sdlc/code-graph.json").read_text())["lookups"]
+
+    def test_sync_without_keyword_search_is_degraded_but_still_indexed(self):
+        result = self.run_graph("sync", extra={"FAKE_FTS": "unavailable"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout.splitlines()[-1])
+        self.assertEqual(report["status"], "DEGRADED")
+        self.assertIn("--repair-fts", report["fix"])
+        self.assertIn("context", report["fix"])
+        self.assertEqual(self.lookups(), [])
+
+    def test_sync_with_keyword_search_stays_updated(self):
+        result = self.run_graph("sync", extra={"FAKE_FTS": "available"})
+        self.assertEqual(json.loads(result.stdout.splitlines()[-1])["status"], "UPDATED")
+
+    def test_empty_degraded_query_is_not_a_lookup(self):
+        self.run_graph("sync")
+        result = self.run_graph("query", "order", extra={"FAKE_OUTPUT": EMPTY})
+        self.assertIn("keyword search degraded", result.stdout)
+        self.assertIn("DEGRADED", result.stderr)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(self.lookups(), [])
+
+    def test_degraded_query_with_results_still_counts(self):
+        self.run_graph("sync")
+        self.run_graph("query", "order", extra={"FAKE_OUTPUT": FOUND})
+        self.assertEqual([item["action"] for item in self.lookups()], ["query"])
+
+    def test_context_does_not_depend_on_keyword_search(self):
+        self.run_graph("sync", extra={"FAKE_FTS": "unavailable"})
+        self.run_graph("context", "Order")
+        self.assertEqual([item["action"] for item in self.lookups()], ["context"])
+
+    def test_install_hint_covers_a_prefix_without_root(self):
+        result = self.run_graph("sync", binary=self.project / "absent")
+        self.assertIn("--prefix ~/.local", json.loads(result.stdout)["hint"])
+
+    def test_instructions_require_saying_when_the_graph_is_absent(self):
+        setup = (ROOT / ".sdlc-kit/workflows/commands/setup.md").read_text()
+        for word in ("UNAVAILABLE", "DEGRADED", "PolyForm"):
+            self.assertIn(word, setup)
+        rules = (ROOT / ".sdlc-kit/scripts/agent_rules.py").read_text()
+        self.assertIn("UNAVAILABLE", rules)
+
 
 class CodeGraphTests(GraphProject):
     def test_sync_indexes_without_git_and_never_injects_files(self):

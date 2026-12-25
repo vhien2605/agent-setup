@@ -19,6 +19,14 @@ Done when this slice's real required checks pass and no design blocker remains.
 Validate and ask its own checkpoint. Repeat only after actual Accept when a
 composite has another slice; atomic implement stops here. No automatic commit.
 
+## Test scope
+Per slice run only its own test files and typecheck. Run the build and test command once,
+after the last slice: that is the test gate. If the plan asks for more in every TASK, report
+it and propose the lean command. Write the slice's E2E scripts here, but run them in
+`/sdlc-test`. Do not repeat a passing command on unchanged code. After the
+gate, walk the main flow in the running app. See Test scope and its Acceptance floor in
+`../README.md`.
+
 ## Task branch (mandatory in git projects)
 Before writing any code you MUST run
 `python3 .sdlc-kit/scripts/git_branch.py start <scope> --type <type>`. Choose the type that
