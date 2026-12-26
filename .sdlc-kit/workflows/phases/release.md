@@ -12,3 +12,7 @@ authorization and human-only steps without exposing credentials. Actual deploy,
 publish, push, destructive rollback or cutover requires separate explicit
 authorization. Done when readiness and reversibility are supported by actual
 required evidence; no mandatory failure can be waived. Validate and checkpoint.
+
+State in the release question that Accept also closes the scope. After an Accept with PASS
+run `python3 .sdlc-kit/scripts/scope.py close <scope> --response-ref "<answer>"`, so later
+work elsewhere does not turn this scope red. See Closing a scope in `../README.md`.

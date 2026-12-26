@@ -37,6 +37,8 @@ decision for every current output must match the current phase even if its bytes
 were accepted earlier by another phase.
 Record actual response, tool-response reference, timestamp, validation and
 evidence snapshots in a separate durable record. No fabricated identity claims.
+One answer covers only the phase and documents it was asked about: never copy it into
+approvals of other phases or scopes. For a changed shared document use `scope.py amend`.
 
 Store state/approvals under `.sdlc/` using the validator-owned schemas. Preserve
 history; use temporary-file + atomic replacement for current state. A changed

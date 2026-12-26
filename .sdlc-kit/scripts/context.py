@@ -20,7 +20,12 @@ PHASES = {
     "implementation", "verification", "code-review", "security", "performance",
     "investigation", "refactoring", "completion", "release", "retrospective",
 }
-STATE_LIMIT = 1048576  # canonical state may grow with evidence; snapshots stay 131072
+STATE_LIMIT = 8388608  # every evidence entry repeats all artifact hashes; snapshots stay small
+SNAPSHOT_LIMIT = 131072
+SUMMARY_LIMIT = 32768
+TRACKED_LIMIT = 128  # paths fingerprinted one by one; beyond it code files share one record
+DIGEST_CHARS = 16  # per code file in that record: enough to notice drift, never evidence
+SHOWN_PATHS = 50
 UNSUPPORTED = {errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP, errno.EXDEV, errno.EINVAL}
 
 
@@ -31,27 +36,32 @@ class ContextError(Exception):
         self.exit_code = exit_code
 
 
-def _error(code: str, exit_code: int = 2) -> ContextError:
-    return ContextError(code, exit_code, code.replace("_", " ").lower())
+def _error(code: str, exit_code: int = 2, detail: str = "") -> ContextError:
+    text = code.replace("_", " ").lower()
+    return ContextError(code, exit_code, f"{text}: {detail}" if detail else text)
+
+
+def _invalid(detail: str) -> ContextError:
+    return _error("INVALID_INPUT", detail=detail)
 
 
 def _object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
-            raise _error("INVALID_INPUT")
+            raise _invalid(f"duplicate JSON key {key[:80]!r}")
         result[key] = value
     return result
 
 
-def _json(data: bytes, limit: int) -> Any:
+def _json(data: bytes, limit: int, what: str) -> Any:
     if len(data) > limit:
-        raise _error("INVALID_INPUT")
+        raise _invalid(f"{what} is larger than {limit} bytes")
     try:
         return json.loads(data.decode("utf-8"), object_pairs_hook=_object,
                           parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
     except (UnicodeError, ValueError, RecursionError):
-        raise _error("INVALID_INPUT") from None
+        raise _invalid(f"{what} is not valid JSON") from None
 
 
 def _directory(parent: int, name: str, create: bool = False) -> int:
@@ -109,11 +119,11 @@ def _read_file(directory: int, name: str, limit: int | None = None) -> bytes:
 
 def _path(value: Any) -> str:
     if not isinstance(value, str) or not value or len(value) > 2048:
-        raise _error("INVALID_INPUT")
+        raise _invalid("a path must be text of 1 to 2048 characters")
     try:
         value.encode("utf-8")
     except UnicodeError:
-        raise _error("INVALID_INPUT") from None
+        raise _invalid("a path is not valid UTF-8") from None
     parts = value.split("/")
     if value.startswith("/") or any(part in ("", ".", "..") for part in parts) or "\0" in value:
         raise _error("UNSAFE_PATH")
@@ -168,58 +178,108 @@ def _file(root: int, path: str, *, metadata: bool = False, limit: int | None = N
         raise _error("IO_ERROR", 4) from None
 
 
-def _text(value: Any) -> None:
-    if not isinstance(value, str) or not value.strip() or len(value) > 2048:
-        raise _error("INVALID_INPUT")
+def _text(value: Any, field: str) -> None:
+    if not isinstance(value, str) or not value.strip():
+        raise _invalid(f"{field} is empty or not text")
+    if len(value) > 2048:
+        raise _invalid(f"{field} has {len(value)} characters, at most 2048")
     try:
         value.encode("utf-8")
     except UnicodeError:
-        raise _error("INVALID_INPUT") from None
+        raise _invalid(f"{field} is not valid UTF-8") from None
+
+
+def _phase(value: Any, field: str) -> str:
+    if not isinstance(value, str) or value not in PHASES:
+        raise _invalid(f"{field} is not a canonical phase")
+    return value
 
 
 def _summary(summary: Any, root: int, *, saving: bool) -> None:
     required = {"phase", "task", "completed", "in_progress", "blockers",
                 "decisions", "verification", "next_action"}
-    if not isinstance(summary, dict) or not required <= set(summary) or set(summary) - required - {"source_files"}:
-        raise _error("INVALID_INPUT")
-    if not isinstance(summary["phase"], str) or summary["phase"] not in PHASES:
-        raise _error("INVALID_INPUT")
+    if not isinstance(summary, dict):
+        raise _invalid("summary must be a JSON object")
+    missing, unknown = required - set(summary), set(summary) - required - {"source_files"}
+    if missing:
+        raise _invalid(f"summary lacks {', '.join(sorted(missing))}")
+    if unknown:
+        raise _invalid(f"unknown summary field {sorted(unknown)[0][:80]!r}")
+    _phase(summary["phase"], "summary phase")
     if summary["task"] is not None:
-        _text(summary["task"])
-    _text(summary["next_action"])
+        _text(summary["task"], "task")
+    _text(summary["next_action"], "next_action")
     for key in ("completed", "in_progress", "blockers", "decisions", "verification", "source_files"):
-        values = summary.get(key, [])
-        if not isinstance(values, list) or len(values) > (64 if key == "source_files" else 32):
-            raise _error("INVALID_INPUT")
+        values, allowed = summary.get(key, []), 64 if key == "source_files" else 32
+        if not isinstance(values, list):
+            raise _invalid(f"{key} must be a list")
+        if len(values) > allowed:
+            raise _invalid(f"{key} has {len(values)} entries, at most {allowed}")
         for value in values:
             if key in ("completed", "in_progress", "blockers"):
-                _text(value)
+                _text(value, f"{key} entry")
             elif key == "source_files":
                 _path(value)
             else:
                 fields = {"decision", "rationale", "source"} if key == "decisions" else {"command", "status", "evidence"}
                 if not isinstance(value, dict) or set(value) != fields:
-                    raise _error("INVALID_INPUT")
+                    raise _invalid(f"each {key} entry needs exactly {', '.join(sorted(fields))}")
                 if key == "decisions":
-                    _text(value["decision"])
-                    _text(value["rationale"])
+                    _text(value["decision"], "decisions decision")
+                    _text(value["rationale"], "decisions rationale")
                     pointer = value["source"]
                 else:
-                    _text(value["command"])
+                    _text(value["command"], "verification command")
                     if value["status"] not in ("PASS", "FAIL", "NOT_RUN"):
-                        raise _error("INVALID_INPUT")
+                        raise _invalid("verification status must be PASS, FAIL or NOT_RUN")
                     pointer = value["evidence"]
                     if pointer is None:
                         continue
-                _text(pointer)
+                _text(pointer, f"{key} pointer")
                 _path(pointer)
                 if saving:
-                    _file(root, pointer, metadata=True)
+                    try:
+                        _file(root, pointer, metadata=True)
+                    except ContextError as exc:
+                        raise _named(exc, pointer) from None
+
+
+def _named(error: ContextError, path: str) -> ContextError:
+    """Say which tracked path failed; the code and exit status stay the same."""
+    return _error(error.code, error.exit_code, path[:200])
 
 
 def _scope(scope: Any) -> None:
     if not isinstance(scope, str) or len(scope) > 64 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", scope):
-        raise _error("INVALID_INPUT")
+        raise _invalid("scope must be a lowercase slug of at most 64 characters")
+
+
+def _tracked(state: Any, scope: str, summary: dict[str, Any]) -> tuple[set[str], set[str]]:
+    """Documents and code files a scope tracks, without the state file itself."""
+    if not isinstance(state, dict) or type(state.get("schema_version")) is not int or state["schema_version"] != 1:
+        raise _invalid("state must be an object with schema_version 1")
+    if state.get("scope") != scope:
+        raise _invalid(f"state names another scope than {scope}")
+    artifacts, sources = state.get("artifacts"), state.get("source_files", [])
+    if not isinstance(artifacts, list) or not isinstance(sources, list):
+        raise _invalid("state artifacts and source_files must be lists")
+    documents: set[str] = set()
+    code = {_path(path) for path in sources + summary.get("source_files", [])}
+    for artifact in artifacts:
+        if not isinstance(artifact, dict) or "path" not in artifact:
+            raise _invalid("every state artifact needs a path")
+        (code if artifact.get("contract") == "file" else documents).add(_path(artifact["path"]))
+    own = f".sdlc/state/{scope}.json"
+    return documents - {own}, code - documents - {own}
+
+
+def _digest(root: int, path: str) -> str:
+    try:
+        body = _file(root, path)
+    except ContextError as exc:
+        raise _named(exc, path) from None
+    assert body is not None
+    return hashlib.sha256(body).hexdigest()
 
 
 def _head(project: Path) -> str | None:
@@ -271,39 +331,30 @@ def save_snapshot(project: Path, scope: str, summary: Any, *,
         own = f".sdlc/state/{scope}.json"
         state_bytes = _file(root, own, limit=STATE_LIMIT)
         assert state_bytes is not None
-        state = _json(state_bytes, STATE_LIMIT)
-        if (not isinstance(state, dict) or type(state.get("schema_version")) is not int or
-                state["schema_version"] != 1 or state.get("scope") != scope or
-                not isinstance(state.get("phase"), str) or state["phase"] not in PHASES or
-                state["phase"] != summary["phase"]):
-            raise _error("INVALID_INPUT")
-        artifacts = state.get("artifacts")
-        sources = state.get("source_files", [])
-        if not isinstance(artifacts, list) or not isinstance(sources, list):
-            raise _error("INVALID_INPUT")
-        paths = {own}
-        for artifact in artifacts:
-            if not isinstance(artifact, dict) or "path" not in artifact:
-                raise _error("INVALID_INPUT")
-            paths.add(_path(artifact["path"]))
-        for path in sources + summary.get("source_files", []):
-            paths.add(_path(path))
-        if len(paths) > 128:
-            raise _error("INVALID_INPUT")
+        state = _json(state_bytes, STATE_LIMIT, "state")
+        documents, code = _tracked(state, scope, summary)
+        if _phase(state.get("phase"), "state phase") != summary["phase"]:
+            raise _invalid(f"summary phase is {summary['phase']}, state phase is {state['phase']}")
+        grouped = 1 + len(documents) + len(code) > TRACKED_LIMIT
+        single = documents if grouped else documents | code
+        if 1 + len(single) > TRACKED_LIMIT:
+            raise _invalid(f"scope tracks {1 + len(single)} documents including its state, "
+                           f"at most {TRACKED_LIMIT}")
         hashes = {own: hashlib.sha256(state_bytes).hexdigest()}
-        for path in sorted(paths - {own}):
-            body = _file(root, path)
-            assert body is not None
-            hashes[path] = hashlib.sha256(body).hexdigest()
+        hashes.update((path, _digest(root, path)) for path in sorted(single))
         now = clock() if clock else datetime.datetime.now(datetime.timezone.utc)
         if not isinstance(now, datetime.datetime) or now.utcoffset() != datetime.timedelta(0):
-            raise _error("INVALID_INPUT")
+            raise _invalid("clock must return UTC")
         stamp = now.strftime("%Y%m%dT%H%M%S%fZ")
         snapshot = {"schema_version": 1, "scope": scope, "saved_at": stamp,
                     "summary": summary, "repo": {"head": _head(project)}, "fingerprints": hashes}
+        if grouped:
+            snapshot["files"] = {"count": len(code), "digests": "".join(
+                _digest(root, path)[:DIGEST_CHARS] for path in sorted(code))}
         body = json.dumps(snapshot, ensure_ascii=False).encode("utf-8")
-        if len(body) > 131072:
-            raise _error("INVALID_INPUT")
+        if len(body) > SNAPSHOT_LIMIT:
+            raise _invalid(f"snapshot would be {len(body)} bytes, at most {SNAPSHOT_LIMIT} "
+                           f"({len(hashes)} documents, {len(code)} code files); shorten the summary")
         sdlc = _directory(root, ".sdlc")
         descriptors.append(sdlc)
         context = _directory(sdlc, "context", create=True)
@@ -332,6 +383,41 @@ def save_snapshot(project: Path, scope: str, summary: Any, *,
             os.close(fd)
 
 
+def _valid_files(files: Any) -> bool:
+    return (isinstance(files, dict) and set(files) == {"count", "digests"} and
+            type(files["count"]) is int and files["count"] > 0 and isinstance(files["digests"], str) and
+            re.fullmatch(r"[0-9a-f]+", files["digests"]) is not None and
+            len(files["digests"]) == files["count"] * DIGEST_CHARS)
+
+
+def _changed_files(root: int, scope: str, snapshot: dict[str, Any]) -> list[str]:
+    """Code files that drifted. The unchanged state supplies their order, so no path is stored twice."""
+    data = _file(root, f".sdlc/state/{scope}.json", limit=STATE_LIMIT)
+    assert data is not None
+    paths = sorted(_tracked(_json(data, STATE_LIMIT, "state"), scope, snapshot["summary"])[1])
+    files = snapshot["files"]
+    if len(paths) != files["count"]:
+        raise _invalid("snapshot does not match the files its state tracks")
+    changed = []
+    for index, path in enumerate(paths):
+        body = _file(root, path, drift=True)
+        recorded = files["digests"][index * DIGEST_CHARS:(index + 1) * DIGEST_CHARS]
+        if body is None or hashlib.sha256(body).hexdigest()[:DIGEST_CHARS] != recorded:
+            changed.append(path)
+    return changed
+
+
+def _printable(result: dict[str, Any]) -> dict[str, Any]:
+    """What an agent needs to read; long digests and path lists only cost it context."""
+    if "files" in result.get("snapshot", {}):
+        snapshot = {**result["snapshot"], "files": {"count": result["snapshot"]["files"]["count"]}}
+        return {**result, "snapshot": snapshot}
+    changed = result.get("changed_paths", [])
+    if len(changed) > SHOWN_PATHS:
+        return {**result, "changed_paths": changed[:SHOWN_PATHS], "changed_count": len(changed)}
+    return result
+
+
 def read_snapshot(project: Path, scope: str) -> dict[str, Any]:
     _scope(scope)
     project = Path(project)
@@ -355,29 +441,34 @@ def read_snapshot(project: Path, scope: str) -> dict[str, Any]:
         if not candidates:
             raise _error("MISSING")
         name = max(candidates)
-        snapshot = _json(_read_file(target, name, 131072), 131072)
+        snapshot = _json(_read_file(target, name, SNAPSHOT_LIMIT), SNAPSHOT_LIMIT, "snapshot")
         own = f".sdlc/state/{scope}.json"
         if (not isinstance(snapshot, dict) or
-                set(snapshot) != {"schema_version", "scope", "saved_at", "summary", "repo", "fingerprints"} or
+                set(snapshot) - {"files"} != {"schema_version", "scope", "saved_at", "summary", "repo",
+                                              "fingerprints"} or
                 type(snapshot["schema_version"]) is not int or snapshot["schema_version"] != 1 or
                 snapshot["scope"] != scope or snapshot["saved_at"] != name[:-5] or
                 not isinstance(snapshot["repo"], dict) or set(snapshot["repo"]) != {"head"} or
                 not isinstance(snapshot["fingerprints"], dict) or
-                not 1 <= len(snapshot["fingerprints"]) <= 128 or own not in snapshot["fingerprints"]):
-            raise _error("INVALID_INPUT")
+                not 1 <= len(snapshot["fingerprints"]) <= TRACKED_LIMIT or
+                own not in snapshot["fingerprints"] or
+                ("files" in snapshot and not _valid_files(snapshot["files"]))):
+            raise _invalid("snapshot has an unexpected shape")
         head = snapshot["repo"]["head"]
         if head is not None and (not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", head)):
-            raise _error("INVALID_INPUT")
+            raise _invalid("snapshot has an invalid git head")
         _summary(snapshot["summary"], root, saving=False)
         for path, digest in snapshot["fingerprints"].items():
             _path(path)
             if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
-                raise _error("INVALID_INPUT")
+                raise _invalid("snapshot has an invalid fingerprint")
         changed = []
         for path, digest in snapshot["fingerprints"].items():
             data = _file(root, path, drift=True)
             if data is None or hashlib.sha256(data).hexdigest() != digest:
                 changed.append(path)
+        if "files" in snapshot and own not in changed:
+            changed += _changed_files(root, scope, snapshot)
         if _head(project) != head:
             changed.append("@git-head")
         snapshot_path = f".sdlc/context/{scope}/{name}"
@@ -398,11 +489,11 @@ def main() -> int:
             raise _error("USAGE")
         project = Path(args[3]) if len(args) == 4 else Path.cwd()
         if args[0] == "save":
-            data = _json(sys.stdin.buffer.read(32769), 32768)
+            data = _json(sys.stdin.buffer.read(SUMMARY_LIMIT + 1), SUMMARY_LIMIT, "summary")
             result = save_snapshot(project, args[1], data)
         else:
             result = read_snapshot(project, args[1])
-        print(json.dumps(result))
+        print(json.dumps(_printable(result)))
         return 3 if result["status"] == "STALE" else 0
     except ContextError as exc:
         print(json.dumps({"status": "ERROR", "code": exc.code, "message": str(exc)}), file=sys.stderr)

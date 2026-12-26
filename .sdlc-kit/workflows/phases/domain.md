@@ -13,3 +13,7 @@ Done when named scenarios use consistent language and cross-context ownership is
 explicit. Implementation details stay out of the pure glossary. Consequential
 trade-offs route to architecture/ADR; preserve superseded ADR history. Validate
 and checkpoint the changed glossary/model, including shared baseline dependencies.
+
+When an accepted change replaces an earlier accepted version, ask in the same question which
+open scopes it affects and record it once with `scope.py amend`; see Changing a shared
+document in `../README.md`.

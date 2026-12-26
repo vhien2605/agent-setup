@@ -119,6 +119,16 @@ scope genuinely excludes it. When only documents changed and every recorded
 source hash still matches, record the same log for the current artifacts; no rerun. New bytes require fresh review/evidence and a new
 response; never patch hashes into old approvals.
 
+Two recorded user decisions limit this invalidation, both written by
+`.sdlc-kit/scripts/scope.py` and described in `workflows/README.md`:
+
+- **Closing a scope** freezes it at its accepted snapshot. Later code or shared documents
+  are not compared with it any more; its state and its own documents still are.
+- **Amending a shared document** (overview, constraints, glossary) links the previous
+  accepted version to the new one for every scope the decision does not name. Approvals,
+  semantic review and evidence bound to the previous version stay valid there. A version
+  nobody judged breaks the chain, so a relevant change is never skipped.
+
 ## Resume
 
 1. Read applicable rules, selected workflow/profile, full state and actual working

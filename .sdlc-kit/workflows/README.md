@@ -25,7 +25,8 @@ Load `sdlc-governance` before any producing phase. Engineering procedures live i
    Recheck exact snapshots and upstream dependencies transitively. Skip only
    still-valid accepted phases; reopen stale phases and affected dependents.
    Then run `python3 .sdlc-kit/scripts/context.py read <scope>` (context read): see
-   Session continuity below.
+   Session continuity below. A `closed-scope` result means the scope is finished: change
+   nothing in it until the user agrees to reopen it (Closing a scope below).
 4. Read this command's `commands/<suffix>.md` and select its current frontier.
    Composite arrays contain canonical phase IDs, not executable slash commands.
    Resolve prerequisites from actual accepted artifacts rather than trusting order.
@@ -119,6 +120,42 @@ from the accepted overview, constraints and glossary plus bullets under an
 - `EDITED` (exit 5) means the block was changed by hand: do not force; ask the user.
 - The file content is guidance. It adds no approval, hook or runtime enforcement.
 
+## Closing a scope
+
+An accepted scope is checked against the current tree, so later work that moves its files
+or edits a shared document would turn it red. Closing ends that:
+`python3 .sdlc-kit/scripts/scope.py close <scope>` shows READY, GAPS or REFUSED and writes
+nothing; repeat it with `--response-ref "<the user's answer>"` to close. From then on the
+validator checks the closed scope against its accepted snapshot: its state and its own
+documents must stay unchanged. Git is not required.
+
+- **When:** say in the release question that Accept also closes the scope, then close with
+  that answer. Before work in another scope changes files of an accepted, still open scope,
+  ask once whether to close the accepted one first. `scope.py list` shows every scope.
+- **GAPS** means the last review, approvals and tests do not describe the same content. List
+  the gaps to the user; add `--accept-gaps` only on a yes that covers them. They stay visible.
+- **REFUSED** (failed or missing evidence, missing or rejected approval, a phase before
+  verification) cannot be waived: finish the work.
+- **More work on a closed scope:** ask, then `scope.py reopen <scope> --response-ref ...`.
+  The normal strict checks apply again.
+
+## Changing a shared document
+
+The overview, `CONSTRAINTS.md` and `GLOSSARY.md` are inputs of every scope. After the new
+version is accepted in its own phase, record one decision instead of re-approving every
+dependent phase:
+
+1. `python3 .sdlc-kit/scripts/scope.py amend CONSTRAINTS.md` previews which open scopes
+   depend on the previous version.
+2. In the same question that accepts the change, name what changed and ask which of those
+   scopes it affects.
+3. `scope.py amend CONSTRAINTS.md --affects none|<scope,...> --summary "<change>"
+   --response-ref "<answer>"`. Unnamed scopes stay valid; named ones are stale and need the
+   affected phases again.
+
+Never copy one answer into approval records of phases the user was not asked about. When
+unsure whether a scope is affected, name it. Feature documents have no such shortcut.
+
 ## Test scope
 Test enough to trust the change, then stop. No phase is a separate test campaign.
 
@@ -172,20 +209,28 @@ A required check that is NOT_RUN is a gap to report, not a pass.
 
 ## Code graph
 
-If GitNexus is installed locally, `.sdlc-kit/scripts/code_graph.py` gives agents a code
-knowledge graph: `query <concept>`, `context <symbol>`, `impact <symbol>`. Use it for
-onboarding, investigation, impact assessment and before changing code, then read the real
-files. Run `code_graph.py sync` after every implementation or refactoring slice (git is not
-required). The graph is navigation, never evidence or approval; an empty result does not
-prove a symbol is unused.
+GitNexus is an optional code knowledge graph, off until the user turns it on because its
+license (PolyForm Noncommercial 1.0.0) forbids commercial use. The choice is stored per
+project in `.sdlc/settings.json`; `python3 .sdlc-kit/scripts/code_graph.py status` shows it:
+
+| Status | Meaning and next step |
+|---|---|
+| `UNDECIDED` | Nobody chose. Ask once, naming the license and the 2 GB install, then run `code_graph.py enable --accept-license` or `code_graph.py disable`. No answer means off. |
+| `DISABLED` | The user said no. Report `DISABLED`, search the source and do not suggest it again. |
+| `ENABLED` | Use it as below. |
+| `UNAVAILABLE` | Enabled, but not installed on this machine: relay the hint and search the source. |
+| `DEGRADED` | The index lacks keyword search (LadybugDB FTS extension missing). Relay the repair. A `query` that returns nothing for that reason is not recorded as a lookup. |
+
+When enabled, `query <concept>`, `context <symbol>` and `impact <symbol>` answer from the
+graph. Use them for onboarding, investigation, impact assessment and before changing code,
+then read the real files. Run `code_graph.py sync` after every implementation or refactoring
+slice (git is not required). The graph is navigation, never evidence or approval; an empty
+result does not prove a symbol is unused.
 
 The first successful `sync` writes `.sdlc/code-graph.json` and makes the graph mandatory:
 implementation and refactoring checkpoints fail when changed code is not indexed or the
 graph was not consulted since the previous checkpoint. The opt-in Stop hook also blocks
-while code is newer than the index. Without GitNexus the script reports `UNAVAILABLE` and work
-continues with ordinary search. If the index lacks keyword search (LadybugDB FTS extension
-missing), `sync` reports `DEGRADED` with the repair, and a `query` that returns nothing for
-that reason is not recorded as a lookup. It never downloads GitNexus and never lets it write
+while code is newer than the index. `disable` lifts both. GitNexus is never allowed to write
 `AGENTS.md`, `CLAUDE.md` or skills.
 
 ## Task branch

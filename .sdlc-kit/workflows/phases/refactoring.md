@@ -30,6 +30,7 @@ to merge, then run `python3 .sdlc-kit/scripts/git_branch.py merge --user-approve
 validator fails the checkpoint with `not-on-task-branch` or `not-pushed`.
 
 ## Code graph (mandatory when the project has one)
+On status `DISABLED` or `UNDECIDED` skip this section and search the source.
 You MUST read the graph before writing code: `python3 .sdlc-kit/scripts/code_graph.py
 query <concept>` or `context <symbol>`, plus `impact <symbol>` before changing an existing
 symbol; confirm the answer in the source. After the slice's tests pass, and before the

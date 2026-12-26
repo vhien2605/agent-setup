@@ -9,11 +9,14 @@ Native checkpoint each phase separately; fresh PASS/Accept is required before th
 next. Preserve existing agents/config.
 
 ## Final step: agent instructions
-For a project that already has code, first run
-`python3 .sdlc-kit/scripts/code_graph.py sync --project .` to build the optional code graph.
-Never leave its state unsaid. On UNAVAILABLE tell the user GitNexus is not installed and
-ask once whether to install it, naming its noncommercial license (PolyForm Noncommercial
-1.0.0) and the command from the hint; install only on a yes. On DEGRADED relay the fix.
+First settle the optional code graph with `python3 .sdlc-kit/scripts/code_graph.py status`.
+On UNDECIDED ask once whether to turn GitNexus on, saying that its license (PolyForm
+Noncommercial 1.0.0) forbids commercial use such as company work and that it takes about
+2 GB. Yes: `python3 .sdlc-kit/scripts/code_graph.py enable --accept-license`, which installs
+it for this user. No: `python3 .sdlc-kit/scripts/code_graph.py disable`. No answer leaves it
+off. On DISABLED do not ask again. When it is enabled and the project already has code, run
+`python3 .sdlc-kit/scripts/code_graph.py sync --project .`. Never leave its state unsaid; on
+UNAVAILABLE or DEGRADED relay the hint or fix.
 Not a canonical phase: no state entry, no extra contract. After domain is accepted run
 `python3 .sdlc-kit/scripts/agent_rules.py sync --project .`. It writes a managed block into
 `AGENTS.md` (detailed project context, constraints and commands, glossary, project

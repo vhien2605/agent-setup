@@ -159,14 +159,15 @@ def _sdlc_rules() -> str:
         "- Ask questions sparingly: only for material decisions or scoped authority, batched, with a "
         "recommended default. Use ordinary decision questions with concrete options for coding choices; "
         "record trivial choices as assumptions.",
-        "- Code graph (when `.sdlc/code-graph.json` exists or GitNexus is installed): before writing or changing "
+        "- Code graph (when `python3 .sdlc-kit/scripts/code_graph.py status` says ENABLED): before writing or changing "
         "code you MUST read the graph with `python3 .sdlc-kit/scripts/code_graph.py query <concept>` or "
         "`context <symbol>`, and run `python3 .sdlc-kit/scripts/code_graph.py impact <symbol>` before changing "
         "an existing symbol. After changing code you MUST run `python3 .sdlc-kit/scripts/code_graph.py sync`. "
         "The implementation and refactoring gates fail otherwise. The graph is navigation: no callers found "
         "does not mean unused, so confirm in the source. State the graph status in every phase report: "
-        "UPDATED, DEGRADED (keyword `query` is off; use `context`/`impact`) or UNAVAILABLE (not installed; "
-        "search the source).",
+        "UPDATED, DEGRADED (keyword `query` is off; use `context`/`impact`), UNAVAILABLE (not installed; "
+        "search the source), UNDECIDED (nobody chose yet) or DISABLED (the user said no: search the source and "
+        "do not suggest it again).",
         "- In a git project, before writing code you MUST be on a task branch: "
         "`python3 .sdlc-kit/scripts/git_branch.py start <scope> --type feat|fix|hotfix|refactor|perf|chore|docs|test`. "
         "Never build on the default branch or a detached HEAD. After the tests pass, commit on that branch and "
@@ -184,6 +185,10 @@ def _sdlc_rules() -> str:
         "result, no test is skipped or weakened, you start the real app and walk the main user flow once, and "
         "authorization, money, contended writes and data migration have their own tests. A required check that "
         "did not run is a gap to report.",
+        "- When a scope is finished, close it with `python3 .sdlc-kit/scripts/scope.py close <scope>` after the "
+        "user agrees, so later work does not turn it red; do not change a closed scope before the user agrees "
+        "to reopen it. When an accepted change to the overview, constraints or glossary leaves other scopes "
+        "unaffected, record one `scope.py amend` decision. Never copy one answer into other phases' approvals.",
         "- Write the failing test first, then the code. Do not skip or delete assertions to reach green.",
         "- Never hand-edit `.sdlc/state/`, `.sdlc/approvals/` or `.sdlc/evidence/`. Validate with "
         "`python3 .sdlc-kit/scripts/validate.py --project . --state .sdlc/state/<scope>.json`.",

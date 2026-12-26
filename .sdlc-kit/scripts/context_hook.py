@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 SCOPE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 MAX_STATES = 50
 MAX_TEXT = 4000
+MAX_PATHS = 20
 CHECK = ("not approval: before any dependent action rehash and revalidate with "
          "`python3 .sdlc-kit/scripts/validate.py --project . --state .sdlc/state/{scope}.json`.")
 
@@ -46,7 +47,8 @@ def _scope(project: Path) -> str | None:
     try:
         entries = [p for p in sorted(states.iterdir())[:MAX_STATES]
                    if p.suffix == ".json" and p.is_file() and not p.is_symlink()
-                   and SCOPE.fullmatch(p.stem)]
+                   and SCOPE.fullmatch(p.stem)
+                   and not (project / ".sdlc/closed" / p.name).exists()]
     except OSError:
         return None
     if not entries:
@@ -71,8 +73,10 @@ def start_text(module: Any, project: Path, scope: str) -> str:
         return (lead + f"Newest snapshot {result['snapshot_path']} matches the tracked files; it is "
                 + CHECK.format(scope=scope) + f" Summary (navigation only): {body}")
     if status == "STALE" and result:
+        changed = result["changed_paths"]
+        more = f" and {len(changed) - MAX_PATHS} more" if len(changed) > MAX_PATHS else ""
         return (lead + f"Snapshot {result['snapshot_path']} is outdated; changed: "
-                + ", ".join(result["changed_paths"]) + ". Treat it as a hint only; "
+                + ", ".join(changed[:MAX_PATHS]) + more + ". Treat it as a hint only; "
                 + CHECK.format(scope=scope))
     if status == "MISSING":
         return (lead + "No snapshot exists. Use bounded canonical discovery (state, approvals, "

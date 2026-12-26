@@ -56,6 +56,23 @@ class SessionStartTests(unittest.TestCase):
             self.assertIn("not approval", text)
             self.assertIn("validate.py", text)
 
+    def test_a_long_list_of_changed_files_is_shortened(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = project(directory)
+            names = [f"file_{n:03d}.py" for n in range(200)]
+            for name in names:
+                (root / name).write_text("x")
+            (root / ".sdlc/state/demo.json").write_text(json.dumps(
+                {"schema_version": 1, "scope": "demo", "phase": "design", "artifacts": [],
+                 "source_files": names}))
+            save(root)
+            for name in names:
+                (root / name).write_text("y")
+            text = self.context(run_hook(root, "SessionStart", source="resume"))
+            self.assertIn("file_000.py", text)
+            self.assertIn("and 180 more", text)
+            self.assertNotIn("file_199.py", text)
+
     def test_stale_snapshot_lists_changed_paths_and_demands_revalidation(self):
         with tempfile.TemporaryDirectory() as directory:
             root = project(directory)

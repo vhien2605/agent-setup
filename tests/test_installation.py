@@ -201,6 +201,35 @@ class InstallationTests(unittest.TestCase):
             self.assertTrue((project / ".sdlc-kit/scripts/context_hook.py").is_file())
             self.assertFalse((project / ".claude/settings.json").exists())
 
+    def test_installed_version_is_recorded_and_can_be_shown(self):
+        version = json.loads((ROOT / "package.json").read_text())["version"]
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            result = self.install(project)
+            self.assertIn(f"sdlc-kit {version}", result.stdout)
+            record = project / ".sdlc-kit/installation.json"
+            self.assertEqual(json.loads(record.read_text())["version"], version)
+            command = ["python3", str(project / ".sdlc-kit/scripts/validate.py"), "--version"]
+            shown = subprocess.run(command, text=True, capture_output=True)
+            self.assertEqual((shown.returncode, shown.stdout.strip()), (0, f"sdlc-kit {version}"))
+            old = json.loads(record.read_text())
+            del old["version"]
+            record.write_text(json.dumps(old))
+            shown = subprocess.run(command, text=True, capture_output=True)
+            self.assertEqual((shown.returncode, shown.stdout.strip()),
+                             (0, "sdlc-kit unknown (installed before 0.7.0)"))
+        for flag in ("--version", "-v"):
+            shown = subprocess.run(["node", str(ROOT / ".sdlc-kit/bin/sdlc-kit.mjs"), flag],
+                                   text=True, capture_output=True)
+            self.assertEqual((shown.returncode, shown.stdout.strip()), (0, f"sdlc-kit {version}"))
+
+    def test_install_without_a_terminal_leaves_gitnexus_off(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            result = self.install(project)
+            self.assertIn("code-graph choose", result.stdout)
+            self.assertFalse((project / ".sdlc").exists())
+
     def test_repeat_install_is_refused_without_overwriting(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)

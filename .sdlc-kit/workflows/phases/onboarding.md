@@ -13,3 +13,7 @@ Done drafting when another engineer can locate the actual system entry points
 and distinguish evidence from unknowns. Validate the `context` contract, review
 semantics and checkpoint the full output set through `.sdlc-kit/gates/phase-gate.md`.
 Atomic onboard stops after fresh Accept; next candidate is constraints.
+
+When an accepted change replaces an earlier accepted version, ask in the same question which
+open scopes it affects and record it once with `scope.py amend`; see Changing a shared
+document in `../README.md`.

@@ -1,6 +1,6 @@
 {
   "name": "@hienvm6/sdlc-kit",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "Project-local SDLC workflows for OpenCode and Claude Code",
   "license": "MIT",
   "repository": {
@@ -33,6 +33,7 @@
     ".sdlc-kit/scripts/agent_rules.py",
     ".sdlc-kit/scripts/code_graph.py",
     ".sdlc-kit/scripts/git_branch.py",
+    ".sdlc-kit/scripts/scope.py",
     ".sdlc-kit/scripts/validate.py",
     "THIRD_PARTY_NOTICES.md",
     "LICENSE"

@@ -53,9 +53,20 @@ persist, and rerun validation: completion requires PASS. Accept never converts a
 failed mandatory check to PASS. Use a temporary sibling file and atomic rename for
 current state; preserve historical records under `.sdlc/approvals/<scope>/`.
 
+`python3 .sdlc-kit/scripts/scope.py close <scope>` writes `.sdlc/closed/<scope>.json`:
+`{schema_version, scope, phase, closed_at, source, response_ref, state_sha256,
+documents:{path:sha256}, gaps:[text], git_head, kit_version}`. While it exists, the
+validator checks only that the state and those documents are unchanged and reports
+`closed-scope`, `closed-with-gap`, `closure-outdated` or `closed-document-changed`.
+Reopening moves it to `.sdlc/closed/history/`. `scope.py amend <document>` writes
+`.sdlc/amendments/<time>-<document>.json`: `{schema_version, path, from:sha256, to:sha256,
+decision:"Accept", affects:[scope], summary, timestamp, source, response_ref}`. Both need
+the reference of an actual user answer; never write them by hand.
+
 Session context snapshots live in `.sdlc/context/<scope>/<UTC timestamp>.json`
 and are navigation, not state: they carry a summary plus fingerprints of the state,
-artifacts and source files, and are read newest-only through `context read`.
+artifacts and source files, and are read newest-only through `context read`. A scope that
+tracks more than 128 paths stores its code files as one compact record (`files`).
 They never replace this state, approvals or evidence and carry no acceptance.
 
 Source code, tests, editable API contracts and logs can participate in the artifact

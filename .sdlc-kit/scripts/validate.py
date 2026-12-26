@@ -8,7 +8,7 @@ import importlib.util
 import json
 from pathlib import Path
 import re
-from typing import Any
+from typing import Any, Callable
 
 import yaml
 
@@ -49,6 +49,10 @@ DOCUMENT_CONTRACTS = {
     "02-review.md": {"verification", "review", "feature-review"},
     "03-ship.md": {"completion", "release"},
 }
+SCOPE_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+# Project-level documents many scopes depend on; only these can be amended with one decision.
+SHARED_CONTRACTS = {"context", "constraints", "domain"}
 PLACEHOLDER = re.compile(r"\b(TODO|TBD|FIXME)\b|\{\{[^}]+\}\}|<insert[^>]*>", re.I)
 
 # An unfilled `<...>` template slot; `List<Message>` and `/users/<id>` are content.
@@ -74,6 +78,19 @@ def unique_yaml_keys(node: yaml.Node | None, seen: set[int] | None = None) -> No
     elif isinstance(node, yaml.SequenceNode):
         for child in node.value:
             unique_yaml_keys(child, visited)
+
+
+def kit_version() -> str:
+    """Version recorded by the installer, or the package version in the source checkout."""
+    kit = Path(__file__).resolve().parents[1]
+    for path in (kit / "installation.json", kit.parent / "package.json"):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if path.name == "installation.json" or record.get("name") == "@hienvm6/sdlc-kit":
+            return str(record.get("version") or "unknown (installed before 0.7.0)")
+    return "unknown"
 
 
 def digest(path: Path) -> str:
@@ -577,7 +594,56 @@ def validate_artifact(root: Path, artifact: Json, contracts: Json,
     return digest(path)
 
 
-def validate_acceptance(state: Json, hashes: Json, checks: list[Json]) -> None:
+def amendments(root: Path) -> list[Json]:
+    """Accepted decisions that a new shared-document version leaves named scopes unaffected."""
+    records = []
+    folder = contained(root, ".sdlc/amendments")
+    for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        record = json.loads(contained(root, f".sdlc/amendments/{path.name}").read_text())
+        if (not isinstance(record, dict) or record.get("schema_version") != 1
+                or record.get("decision") != "Accept"
+                or any(not isinstance(record.get(key), str) or not record[key].strip()
+                       for key in ("path", "from", "to", "summary", "timestamp", "source", "response_ref"))
+                or any(not SHA256.fullmatch(record[key]) for key in ("from", "to"))
+                or not isinstance(record.get("affects"), list)
+                or not all(isinstance(scope, str) for scope in record["affects"])):
+            raise ValueError(f"Malformed amendment: {path.name}")
+        records.append(record)
+    return records
+
+
+def unaffected_versions(records: list[Json], scope: str, path: str, current: str) -> set[str]:
+    """Versions of a shared document that are as good as the current one for this scope."""
+    links = {(r["from"], r["to"]) for r in records if r["path"] == path}
+    links -= {(r["from"], r["to"]) for r in records if r["path"] == path and scope in r["affects"]}
+    versions = {current}
+    while True:
+        earlier = {old for old, new in links if new in versions} - versions
+        if not earlier:
+            return versions
+        versions |= earlier
+
+
+def valid_versions(root: Path, state: Json, hashes: Json) -> dict[str, set[str]]:
+    records = amendments(root)
+    return {a["id"]: unaffected_versions(records, state["scope"], a["path"], hashes[a["id"]])
+            for a in state["artifacts"]
+            if records and a.get("contract") in SHARED_CONTRACTS and a["id"] in hashes}
+
+
+def is_current(identity: str, recorded: Any, hashes: Json,
+               versions: dict[str, set[str]] | None = None) -> bool:
+    return identity in hashes and (recorded == hashes[identity]
+                                   or recorded in (versions or {}).get(identity, set()))
+
+
+def snapshot_matches(recorded: Any, hashes: Json, versions: dict[str, set[str]] | None = None) -> bool:
+    return isinstance(recorded, dict) and set(recorded) == set(hashes) and all(
+        is_current(identity, value, hashes, versions) for identity, value in recorded.items())
+
+
+def validate_acceptance(state: Json, hashes: Json, checks: list[Json],
+                        versions: dict[str, set[str]] | None = None) -> None:
     approvals = state.get("approvals", [])
     artifacts = {a["id"]: a for a in state["artifacts"]}
     current_outputs = state.get("phase_artifacts", list(artifacts))
@@ -618,12 +684,13 @@ def validate_acceptance(state: Json, hashes: Json, checks: list[Json]) -> None:
         latest = matching[-1]
         if latest.get("decision") != "Accept":
             check(checks, "acceptance", "not-accepted", identity, "BLOCKED")
-        elif latest["artifacts"].get(identity) != hashes.get(identity) or identity not in hashes:
+        elif not is_current(identity, latest["artifacts"].get(identity), hashes,
+                            None if identity in current_outputs else versions):
             check(checks, "acceptance", "stale-approval", identity, "BLOCKED")
         elif not all(latest.get(key) for key in ("timestamp", "source", "response_ref")):
             check(checks, "acceptance", "missing-decision-provenance", identity, "BLOCKED")
-        elif any(latest.get("dependencies", {}).get(parent) != hashes.get(parent)
-                 or parent not in hashes for parent in parents):
+        elif any(not is_current(parent, latest.get("dependencies", {}).get(parent), hashes, versions)
+                 for parent in parents):
             check(checks, "acceptance", "stale-dependency", identity, "BLOCKED")
         elif artifact["status"] in {"REJECTED", "BLOCKED", "SUPERSEDED"}:
             check(checks, "acceptance", "not-accepted", identity, "BLOCKED")
@@ -677,13 +744,19 @@ def state_shape(state: Any) -> None:
 
 
 def validate_review_and_evidence(root: Path, state: Json, hashes: Json,
-                                 checks: list[Json], contracts: Json | None = None) -> None:
+                                 checks: list[Json], contracts: Json | None = None,
+                                 versions: dict[str, set[str]] | None = None,
+                                 source_fresh: Callable[[str, Any], bool] | None = None) -> None:
+    def unchanged_on_disk(path: str, recorded: Any) -> bool:
+        return contained(root, path).is_file() and recorded == digest(contained(root, path))
+
+    source_fresh = source_fresh or unchanged_on_disk
     semantic = state.get("semantic_review", {})
     status = semantic.get("status")
     if status != "PASS" or not semantic.get("notes"):
         check(checks, "semantic", "semantic-review", "Explicit semantic review is required",
               "FAIL" if status == "FAIL" else "BLOCKED")
-    elif semantic.get("artifact_hashes") != hashes:
+    elif not snapshot_matches(semantic.get("artifact_hashes"), hashes, versions):
         check(checks, "semantic", "stale-semantic-review", "Review snapshots differ", "BLOCKED")
     else:
         check(checks, "semantic", "semantic-review", "Recorded review matches current snapshots")
@@ -745,10 +818,9 @@ def validate_review_and_evidence(root: Path, state: Json, hashes: Json,
             check(checks, "evidence", "failed-evidence", kind, "FAIL")
         elif not isinstance(latest.get("command"), str) or not latest["command"].strip():
             check(checks, "evidence", "missing-evidence-command", kind, "FAIL")
-        elif latest.get("artifact_hashes") != hashes:
+        elif not snapshot_matches(latest.get("artifact_hashes"), hashes, versions):
             check(checks, "evidence", "stale-evidence", kind, "BLOCKED")
-        elif any(not contained(root, path).is_file()
-                 or latest.get("source_hashes", {}).get(path) != digest(contained(root, path))
+        elif any(not source_fresh(path, latest.get("source_hashes", {}).get(path))
                  for path in source_paths):
             check(checks, "evidence", "stale-source-evidence", kind, "BLOCKED")
         else:
@@ -887,10 +959,53 @@ def validate_task_branch(root: Path, state: Json, checks: list[Json]) -> None:
         check(checks, "structural", code, message, "FAIL")
 
 
+def state_fingerprint(state: Json) -> str:
+    return hashlib.sha256(json.dumps(state, sort_keys=True, ensure_ascii=False,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
+def load_closure(root: Path, scope: str) -> Json | None:
+    """The record `scope.py close` wrote after the user agreed to close this scope."""
+    if not SCOPE_NAME.fullmatch(scope):
+        return None
+    path = contained(root, f".sdlc/closed/{scope}.json")
+    if not path.exists():
+        return None
+    record = json.loads(path.read_text())
+    if (not isinstance(record, dict) or record.get("schema_version") != 1
+            or record.get("scope") != scope or not isinstance(record.get("documents"), dict)
+            or not record["documents"] or not isinstance(record.get("gaps"), list)
+            or any(not isinstance(record.get(key), str) or not record[key].strip()
+                   for key in ("closed_at", "source", "response_ref", "state_sha256"))):
+        raise ValueError(f"Malformed closure record for {scope}")
+    return record
+
+
+def validate_closed(root: Path, state: Json, closure: Json, checks: list[Json]) -> None:
+    """Judge a closed scope by its accepted snapshot; later code and rules are other scopes' work."""
+    if state_fingerprint(state) != closure["state_sha256"]:
+        check(checks, "closure", "closure-outdated",
+              "State changed after closing: run scope.py reopen, then continue the scope", "BLOCKED")
+    for name, recorded in closure["documents"].items():
+        path = contained(root, name)
+        if not path.is_file() or digest(path) != recorded:
+            check(checks, "closure", "closed-document-changed",
+                  f"{name}: restore it, or run scope.py reopen", "BLOCKED")
+    if not checks:
+        check(checks, "closure", "closed-scope",
+              f"Closed {closure['closed_at']}: {closure['response_ref']}")
+        for gap in closure["gaps"]:
+            check(checks, "closure", "closed-with-gap", f"Known at closing: {gap}")
+
+
 def validate_project(root: Path, state: Any, framework_root: Path | None = None) -> Json:
     checks: list[Json] = []
     try:
         state_shape(state)
+        closure = load_closure(root, state["scope"])
+        if closure is not None:
+            validate_closed(root, state, closure, checks)
+            return report(checks)
         contracts = load_contracts(root if framework_root is None else framework_root)
         hashes: Json = {}
         paths: set[Path] = set()
@@ -929,8 +1044,9 @@ def validate_project(root: Path, state: Any, framework_root: Path | None = None)
         if already_accepted(root, state):
             checks[:] = [item for item in checks if item["code"] not in {"missing-sequence-diagram",
                                                             "invalid-sequence-diagram"}]
-        validate_acceptance(state, hashes, checks)
-        validate_review_and_evidence(root, state, hashes, checks, contracts)
+        versions = valid_versions(root, state, hashes)
+        validate_acceptance(state, hashes, checks, versions)
+        validate_review_and_evidence(root, state, hashes, checks, contracts, versions)
         validate_traceability(root, state, checks)
         validate_cross_references(root, state, checks)
         validate_code_graph(root, state, checks)
@@ -1048,6 +1164,7 @@ def main() -> int:
                         help="Read shared contracts from this explicit root; do not copy the kit into the app")
     parser.add_argument("--framework", action="store_true",
                         help="Validate pack structure, not project approval")
+    parser.add_argument("--version", action="version", version=f"sdlc-kit {kit_version()}")
     args = parser.parse_args()
     try:
         if args.framework:

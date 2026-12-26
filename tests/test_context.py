@@ -140,7 +140,7 @@ class ContextCliTests(unittest.TestCase):
             state.parent.mkdir(parents=True)
             state_json = b'{"schema_version":1,"scope":"demo","phase":"design","artifacts":[]}'
             summary = b'{"phase":"design","task":null,"completed":[],"in_progress":[],"blockers":[],"decisions":[],"verification":[],"next_action":"review"}'
-            state.write_bytes(state_json + b" " * (1048576 - len(state_json)))
+            state.write_bytes(state_json + b" " * (context.STATE_LIMIT - len(state_json)))
             command = ["node", str(CLI), "context", "save", "demo", "--project", directory]
             payload = summary + b" " * (32768 - len(summary))
             result = subprocess.run(command, input=payload, capture_output=True)
@@ -208,13 +208,147 @@ class ContextCliTests(unittest.TestCase):
             self.assertEqual(len(body["fingerprints"]), 128)
             data["artifacts"].append({"path": "f127"})
             state.write_text(json.dumps(data))
+            saved = context.save_snapshot(project, "demo", summary)
+            body = json.loads((project / saved["snapshot_path"]).read_text())
+            self.assertEqual((len(body["fingerprints"]), body["files"]["count"]), (65, 64))
+            data["artifacts"] = [{"path": f"f{n}"} for n in range(128)]
+            state.write_text(json.dumps(data))
             with self.assertRaises(context.ContextError) as caught:
                 context.save_snapshot(project, "demo", summary)
             self.assertEqual(caught.exception.code, "INVALID_INPUT")
+            self.assertIn("129 documents", str(caught.exception))
+            self.assertIn("at most 128", str(caught.exception))
             summary["source_files"].append("f64")
             with self.assertRaises(context.ContextError) as caught:
                 context.save_snapshot(project, "demo", summary)
             self.assertEqual(caught.exception.code, "INVALID_INPUT")
+
+    def large_scope(self, directory, count):
+        project = Path(directory)
+        state = project / ".sdlc/state/demo.json"
+        state.parent.mkdir(parents=True)
+        (project / "src").mkdir()
+        (project / "plan.md").write_text("plan")
+        names = [f"src/module/with/a/long/path/file_{n:04d}.py" for n in range(count)]
+        (project / "src/module/with/a/long/path").mkdir(parents=True)
+        for name in names:
+            (project / name).write_text(name)
+        state.write_text(json.dumps({
+            "schema_version": 1, "scope": "demo", "phase": "design", "source_files": names[count // 2:],
+            "artifacts": [{"path": "plan.md", "contract": "feature-plan"}] + [
+                {"path": name, "contract": "file"} for name in names[:count // 2]]}))
+        return project, state, names, {
+            "phase": "design", "task": None, "completed": [], "in_progress": [], "blockers": [],
+            "decisions": [], "verification": [], "next_action": "review"}
+
+    def test_a_scope_with_thousands_of_code_files_is_saved_and_checked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project, state, names, summary = self.large_scope(directory, 3000)
+            saved = context.save_snapshot(project, "demo", summary)
+            self.assertLess((project / saved["snapshot_path"]).stat().st_size, 131072)
+            self.assertEqual(context.read_snapshot(project, "demo")["status"], "CURRENT")
+            (project / names[7]).write_text("changed")
+            (project / names[2999]).unlink()
+            stale = context.read_snapshot(project, "demo")
+            self.assertEqual((stale["status"], stale["changed_paths"]), ("STALE", [names[7], names[2999]]))
+            (project / names[7]).write_text(names[7])
+            (project / names[2999]).write_text(names[2999])
+            self.assertEqual(context.read_snapshot(project, "demo")["status"], "CURRENT")
+            state.write_text(state.read_text() + " ")
+            self.assertEqual(context.read_snapshot(project, "demo")["changed_paths"],
+                             [".sdlc/state/demo.json"])
+            state.unlink()
+            self.assertEqual(context.read_snapshot(project, "demo")["changed_paths"],
+                             [".sdlc/state/demo.json"])
+
+    def test_large_scope_output_stays_short_for_the_agent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project, _, names, summary = self.large_scope(directory, 600)
+            command = ["node", str(CLI), "context"]
+            saved = subprocess.run([*command, "save", "demo", "--project", directory],
+                                   input=json.dumps(summary), text=True, capture_output=True)
+            self.assertEqual(saved.returncode, 0, saved.stderr)
+            result = subprocess.run([*command, "read", "demo", "--project", directory],
+                                    text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertLess(len(result.stdout), 2000)
+            self.assertEqual(json.loads(result.stdout)["snapshot"]["files"], {"count": 600})
+            for name in names:
+                (project / name).write_text("changed")
+            result = subprocess.run([*command, "read", "demo", "--project", directory],
+                                    text=True, capture_output=True)
+            report = json.loads(result.stdout)
+            self.assertEqual((result.returncode, report["changed_count"]), (3, 600))
+            self.assertEqual(len(report["changed_paths"]), 50)
+
+    def test_a_damaged_file_record_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project, _, _, summary = self.large_scope(directory, 200)
+            path = project / context.save_snapshot(project, "demo", summary)["snapshot_path"]
+            snapshot = json.loads(path.read_text())
+            for files in ({"count": 200, "digests": "00"}, {"count": True, "digests": "0" * 16},
+                          {"count": 200, "digests": "z" * 3200}, {"count": 0, "digests": ""}, None):
+                path.write_text(json.dumps({**snapshot, "files": files}))
+                with self.subTest(files=files), self.assertRaises(context.ContextError) as caught:
+                    context.read_snapshot(project, "demo")
+                self.assertEqual(caught.exception.code, "INVALID_INPUT")
+
+    def test_every_refusal_names_the_limit_or_field(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            state = project / ".sdlc/state/demo.json"
+            state.parent.mkdir(parents=True)
+            good = {"schema_version": 1, "scope": "demo", "phase": "design", "artifacts": []}
+            summary = {"phase": "design", "task": None, "completed": [], "in_progress": [],
+                       "blockers": [], "decisions": [], "verification": [], "next_action": "review"}
+
+            def message(data=good, **changes):
+                state.write_text(json.dumps(data))
+                with self.assertRaises(context.ContextError) as caught:
+                    context.save_snapshot(project, "demo", {**summary, **changes})
+                self.assertEqual(caught.exception.code, "INVALID_INPUT")
+                return str(caught.exception)
+
+            for expected, text in (
+                    (("phase", "design", "planning"), message({**good, "phase": "planning"})),
+                    (("scope", "demo"), message({**good, "scope": "other"})),
+                    (("completed", "33", "32"), message(completed=["x"] * 33)),
+                    (("source_files", "65", "64"), message(source_files=[f"f{n}" for n in range(65)])),
+                    (("next_action", "empty"), message(next_action=" ")),
+                    (("task", "2049", "2048"), message(task="x" * 2049)),
+                    (("extra", "unknown"), message(extra=1)),
+                    (("verification", "status"), message(
+                        verification=[{"command": "x", "status": "OK", "evidence": None}])),
+                    (("decisions", "rationale"), message(decisions=[{"decision": "x"}])),
+            ):
+                for word in expected:
+                    self.assertIn(word, text)
+
+    def test_size_errors_name_the_real_and_allowed_size(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory) / ".sdlc/state/demo.json"
+            state.parent.mkdir(parents=True)
+            state.write_bytes(b" " * (context.STATE_LIMIT + 1))
+            summary = {"phase": "design", "task": None, "completed": [], "in_progress": [],
+                       "blockers": [], "decisions": [], "verification": [], "next_action": "review"}
+            command = ["node", str(CLI), "context", "save", "demo", "--project", directory]
+            result = subprocess.run(command, input=json.dumps(summary), text=True, capture_output=True)
+            self.assertIn("state is larger than 8388608 bytes", json.loads(result.stderr)["message"])
+            result = subprocess.run(command, input=" " * 40000, text=True, capture_output=True)
+            self.assertIn("summary is larger than 32768 bytes", json.loads(result.stderr)["message"])
+
+    def test_missing_tracked_file_is_named(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory) / ".sdlc/state/demo.json"
+            state.parent.mkdir(parents=True)
+            state.write_text(json.dumps({"schema_version": 1, "scope": "demo", "phase": "design",
+                                         "artifacts": [{"path": "docs/gone.md"}]}))
+            with self.assertRaises(context.ContextError) as caught:
+                context.save_snapshot(Path(directory), "demo", {
+                    "phase": "design", "task": None, "completed": [], "in_progress": [], "blockers": [],
+                    "decisions": [], "verification": [], "next_action": "review"})
+            self.assertEqual(caught.exception.code, "MISSING")
+            self.assertIn("docs/gone.md", str(caught.exception))
 
     def test_snapshot_schema_and_size_limit(self):
         with tempfile.TemporaryDirectory() as directory:

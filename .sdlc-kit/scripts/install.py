@@ -9,8 +9,13 @@ from pathlib import Path
 import shutil
 import tempfile
 
+import code_graph
 
 SOURCE = Path(__file__).resolve().parents[2]
+
+
+def source_version() -> str:
+    return str(json.loads((SOURCE / "package.json").read_text(encoding="utf-8"))["version"])
 
 
 def install(project: Path) -> None:
@@ -81,7 +86,7 @@ def install(project: Path) -> None:
         provenance_path.write_text(json.dumps(provenance, indent=2) + "\n")
         (kit / "installation.json").write_text(json.dumps({
             "schema_version": 1, "layout": "project-local",
-            "source": "agent-setup", "skills": 59, "commands": 37,
+            "source": "agent-setup", "version": source_version(), "skills": 59, "commands": 37,
             "note": "Existing installations are not overwritten. No global configuration changed.",
         }, indent=2) + "\n")
         # Preflight completed before publishing any kit or native adapter.
@@ -104,7 +109,16 @@ def main() -> int:
         install(args.project)
     except (OSError, ValueError, KeyError) as error:
         parser.exit(1, f"Install failed: {error}\n")
-    print(f"Installed project-local SDLC kit in {args.project.resolve()}")
+    print(f"Installed sdlc-kit {source_version()} in {args.project.resolve()}")
+    # The kit is installed whatever happens here; GitNexus stays off without an answer.
+    if code_graph.interactive():
+        try:
+            print(json.dumps(code_graph.choose(args.project.resolve())))
+            return 0
+        except (OSError, ValueError) as error:
+            print(f"GitNexus is not enabled: {error}")
+    print("Optional GitNexus code graph is off. To choose: "
+          "python3 .sdlc-kit/scripts/code_graph.py choose (npx: sdlc-kit code-graph choose)")
     return 0
 
 

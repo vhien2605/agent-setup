@@ -256,27 +256,36 @@ khi hai file này đã cũ.
 
 ### Knowledge graph cho code (tuỳ chọn, GitNexus)
 
-Nếu máy đã cài [GitNexus](https://github.com/abhigyanpatwari/GitNexus), agent dùng nó
-để tìm code và xem ảnh hưởng trước khi sửa, và cập nhật lại sau mỗi phase
-implement/refactor. Không cần git. Không cài thì mọi thứ vẫn chạy như cũ.
+[GitNexus](https://github.com/abhigyanpatwari/GitNexus) giúp agent tìm code và xem ảnh
+hưởng trước khi sửa. Mặc định **không bật**; kit vẫn chạy đủ khi không có nó. Cài kit trong
+terminal thì được hỏi ngay, và bạn đổi lại lúc nào cũng được:
 
 ```bash
-npm i -g gitnexus@1.6.12                                   # license phi thương mại
-# không có quyền root: npm i -g --prefix ~/.local gitnexus@1.6.12
+npx @hienvm6/sdlc-kit code-graph choose    # hỏi bật hay không
+npx @hienvm6/sdlc-kit code-graph status    # ENABLED, DISABLED hoặc UNDECIDED
+```
+
+> **Giấy phép:** GitNexus theo
+> [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/),
+> không cho dùng vào mục đích thương mại, ví dụ dự án của công ty, nếu chưa xin giấy phép riêng.
+
+Chọn bật thì kit cài GitNexus cho riêng user của bạn (`~/.local`, khoảng 2 GB) nếu máy chưa
+có. Lựa chọn lưu theo dự án trong `.sdlc/settings.json`. Khi chọn không bật, kit ghi
+`DISABLED` và không nhắc lại.
+
+```bash
 python3 .sdlc-kit/scripts/code_graph.py sync               # index lại
 python3 .sdlc-kit/scripts/code_graph.py query "tạo đơn"    # tìm theo khái niệm
 python3 .sdlc-kit/scripts/code_graph.py impact OrderService
 ```
 
-GitNexus theo [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/):
-dùng thương mại phải xin license riêng. Kit không đóng gói và không tự tải nó.
-Index nằm trong `.gitnexus/`. Nếu `sync` báo `DEGRADED` (thiếu extension FTS), `query` theo từ
-khoá không dùng được; `context` và `impact` vẫn chạy.
+Index nằm trong `.gitnexus/`, không cần git. Nếu `sync` báo `DEGRADED` (thiếu extension FTS),
+`query` theo từ khoá không dùng được; `context` và `impact` vẫn chạy.
 
-**Bắt buộc:** sau lần `sync` thành công đầu tiên (`.sdlc/code-graph.json`), checkpoint
-implement/refactor sẽ FAIL nếu code đã đổi mà chưa index lại (`stale-code-graph`) hoặc
-chưa tra graph lần nào (`code-graph-not-consulted`). Nếu bật hook bên dưới, agent cũng
-bị chặn dừng khi code mới hơn index. Muốn tắt thì xoá `.sdlc/code-graph.json`.
+**Bắt buộc khi đã bật:** sau lần `sync` thành công đầu tiên, checkpoint implement/refactor sẽ
+FAIL nếu code đã đổi mà chưa index lại (`stale-code-graph`) hoặc chưa tra graph lần nào
+(`code-graph-not-consulted`). Nếu bật hook bên dưới, agent cũng bị chặn dừng khi code mới hơn
+index. Muốn tắt thì chạy `code-graph disable`.
 
 ### Luồng git khi build
 
@@ -293,6 +302,41 @@ Checkpoint implement/refactor FAIL nếu code không ở nhánh task (`not-on-ta
 hoặc chưa commit và push (`not-pushed`). Agent tự commit và push nhánh task, nhưng chỉ
 merge khi bạn đồng ý. Script merge bằng merge commit, giữ lại nhánh, không force-push.
 Nhánh mặc định được bảo vệ thì mở pull request. Không có remote thì chỉ làm ở nhánh local.
+
+### Đóng scope đã nghiệm thu
+
+Validator so hồ sơ của scope với code hiện tại, nên việc làm sau có thể làm một scope đã
+xong bị báo lỗi. Đóng scope thì nó được kiểm theo đúng bản đã nghiệm thu, không cần git:
+
+```bash
+python3 .sdlc-kit/scripts/scope.py list                 # mọi scope và khả năng đóng
+python3 .sdlc-kit/scripts/scope.py close payment-retry  # chỉ xem trước, chưa ghi gì
+python3 .sdlc-kit/scripts/scope.py close payment-retry --response-ref "câu trả lời của bạn"
+python3 .sdlc-kit/scripts/scope.py reopen payment-retry --response-ref "câu trả lời của bạn"
+```
+
+| Kết quả xem trước | Ý nghĩa |
+|---|---|
+| `READY` | Tài liệu, review và test khớp nhau, đóng được |
+| `GAPS` | Có tài liệu sửa sau lần review cuối; đóng cần thêm `--accept-gaps` và sai lệch được lưu lại |
+| `REFUSED` | Test đỏ, thiếu duyệt hoặc chưa qua verification; phải làm nốt |
+
+Agent chạy các lệnh này sau khi hỏi bạn. Scope đã đóng vẫn báo lỗi nếu tài liệu hoặc state
+của chính nó bị sửa.
+
+### Sửa quy tắc chung của dự án
+
+Overview, `CONSTRAINTS.md` và `GLOSSARY.md` là đầu vào của mọi scope. Khi sửa một file này,
+bạn trả lời một lần: thay đổi ảnh hưởng tới scope nào.
+
+```bash
+python3 .sdlc-kit/scripts/scope.py amend CONSTRAINTS.md    # xem scope nào đang phụ thuộc
+python3 .sdlc-kit/scripts/scope.py amend CONSTRAINTS.md --affects none \
+  --summary "Thêm quy tắc đặt tên" --response-ref "câu trả lời của bạn"
+```
+
+Scope không bị nêu tên giữ nguyên phê duyệt; scope bị nêu tên phải kiểm lại các phase liên
+quan. Chưa có quyết định thì mọi scope phụ thuộc vẫn bị coi là cũ, như trước.
 
 ### Tiếp tục khi đổi session hoặc crash
 
@@ -324,6 +368,18 @@ Muốn Claude Code tự đọc khi mở session và nhắc lưu khi dừng, thê
 ```bash
 python3 .sdlc-kit/scripts/validate.py --project . --framework
 python3 .sdlc-kit/scripts/validate.py --project . --state .sdlc/state/<scope>.json
+python3 .sdlc-kit/scripts/validate.py --version          # phiên bản kit đã cài
+```
+
+### Nâng cấp
+
+Installer không ghi đè, nên nâng cấp là gỡ phần của kit rồi cài lại. Tài liệu trong `docs/`,
+dữ liệu trong `.sdlc/` và phần bạn tự viết trong `AGENTS.md` được giữ nguyên.
+
+```bash
+rm -rf .sdlc-kit .claude/skills/sdlc-* .opencode/commands/sdlc-*.md
+npx @hienvm6/sdlc-kit@latest
+python3 .sdlc-kit/scripts/agent_rules.py sync
 ```
 
 Chi tiết quy trình: [`.sdlc-kit/workflows/README.md`](.sdlc-kit/workflows/README.md).
