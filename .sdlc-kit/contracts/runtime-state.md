@@ -19,7 +19,7 @@ SHA-256 of actual file bytes, not fabricated example strings.
 | `requirements` | Array of `{id,acceptance_criteria:[string],tests:[TC-id],tasks:[TASK-id],sources:[path],results:[result-id]}` |
 | `test_cases` | Array of `{id,path,result_id}` |
 | `tasks` | Array of `{id}` |
-| `results` | Array of `{id,status:PASS|FAIL,evidence:zero-based-index}` |
+| `results` | Array of `{id,status:PASS|FAIL,evidence:zero-based-index}`, or `{id,status:NOT_RUN,kind:e2e|e2e-full|load}` for a test type the user left out; the review file must hold the matching `NOT_RUN` line |
 | `source_files` | Optional extra tested project-relative source paths |
 
 `decision` is exactly `Accept`, `Reject`, `Revise` or `Pause`. Review is a native
@@ -55,7 +55,7 @@ current state; preserve historical records under `.sdlc/approvals/<scope>/`.
 
 `python3 .sdlc-kit/scripts/scope.py close <scope>` writes `.sdlc/closed/<scope>.json`:
 `{schema_version, scope, phase, closed_at, source, response_ref, state_sha256,
-documents:{path:sha256}, gaps:[text], git_head, kit_version}`. While it exists, the
+documents:{path:sha256}, gaps:[text], not_run:[text], git_head, kit_version}`. While it exists, the
 validator checks only that the state and those documents are unchanged and reports
 `closed-scope`, `closed-with-gap`, `closure-outdated` or `closed-document-changed`.
 Reopening moves it to `.sdlc/closed/history/`. `scope.py amend <document>` writes

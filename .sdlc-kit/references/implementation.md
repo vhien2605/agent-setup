@@ -44,6 +44,9 @@ Load `sdlc-core-test-driven-development` at pre-agreed seams.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
+**Local test policy:** "Existing tests must pass" and "the full test suite once at the end" are
+met in `/sdlc-test`, not in the build. The build runs the tests that cover the changed code.
+
 **Local authority/order:** The slice uses RED before production changes, then
 minimal GREEN. Commit examples are intent guidance, not automatic permission.
 No commits in a task that forbids them; checkpoint each independently verifiable slice.

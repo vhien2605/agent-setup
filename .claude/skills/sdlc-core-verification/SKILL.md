@@ -11,13 +11,14 @@ Load governance and [behavioral criteria](../../../.sdlc-kit/references/testing.
 ## Procedure
 1. Design branch: map every in-scope criterion to public seam, TC, task, source
    path and expected observable result; checkpoint strategy before implementation.
-2. Execution branch: inspect tested bytes/environment and cite the build and
-   test command that already passed on them; run it once only when no current result exists.
-   Run the E2E tests and one light load run; other specialist checks only
+2. Execution branch: inspect tested bytes/environment and run all unit
+   and integration tests once, or cite the log when they already passed on them.
+   Run an E2E or load test only when the user chose it; other specialist checks only
    when an accepted TC requires them. Save real logs/exit codes.
 3. Create stable result IDs with PASS/FAIL linked to evidence indexes, TC and
    requirements. Record commands, conditions, output paths and tested artifact hashes.
 4. Compare coverage with criteria; report missing/unexecuted checks explicitly.
+   E2E or load the user left out is NOT_RUN: not a pass and not a blocker.
    Route fixes back through accepted delta/TDD work rather than changing code here.
 
 **Rules:** `/sdlc-test` means verification, not another coding loop. Source inspection,

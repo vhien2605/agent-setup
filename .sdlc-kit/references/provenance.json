@@ -35,13 +35,13 @@
     "delivery.md": "In shipping-and-launch replace fixed-threshold imperative with examples whose actual values are set in the accepted release plan; replace Roll back immediately if with escalation plus rollback only under explicit operational authority. In pre-launch checklist replace Color contrast meets WCAG 2.1 AA (4.5:1 for text) with Color contrast meets the accepted WCAG target/version (4.5:1 for normal text). Retain full selected CI pipeline 24-54, flags 210-227, telemetry and atomic-commit wording unchanged. Add local CI failure reproduction, actual-run/log/hash checks, skipped-job/error controls, applicable-check rationale and action-authority boundary.",
     "domain.md": "Replace domain-modeling's GLOSSARY-FORMAT.md relative-link sentence ending with Use the rules below; include the selected rules from that resource locally. Retain Addy's ADR lifecycle; Matt's delete-old-ADR policy is intentionally excluded.",
     "frontend.md": "Retain reference-led UI, state management, keyboard/ARIA examples, empty/responsive/loading/optimistic-update examples and runtime verification wording unchanged. Replace source Accessibility (WCAG 2.1 AA) heading with Accessibility (accepted NFR target/version). Exclude source focus example 218-237 because focusing one button and dialog open do not implement modal focus containment; add explicit local APG initial/trapped/returned-focus and Escape checks without claiming the omitted sketch is complete. Add local existing-stack, reduced-motion/concurrency verification, browser evidence and nine/three-output boundaries.",
-    "implementation.md": "Replace Matt implement's tdd Skill call with Load sdlc-core-test-driven-development at pre-agreed seams. Preserve selected task intake and typechecking/test frequency; omit upstream auto-commit tail.",
+    "implementation.md": "Replace Matt implement's tdd Skill call with Load sdlc-core-test-driven-development at pre-agreed seams. Preserve selected task intake and typechecking/test frequency; omit upstream auto-commit tail. A local note says that the full suite runs in /sdlc-test.",
     "interfaces.md": "Replace api-and-interface-design's deprecation-and-migration reference with sdlc-core-migration.",
     "migration.md": "Replace deprecation-and-migration's incremental-implementation cross-skill pointer with sdlc-core-incremental-implementation.",
     "performance.md": "Replace Keep action's automatic commit with recording measurements and separate commit authorization. Replace all three table Revert actions with Undo agent-owned experiment only. Preserve matched conditions, noise, correctness and attempt ledger.",
     "planning.md": "Replace Any prefactoring should be done first with Any prefactoring must be separately scoped, characterized and accepted first. Preserve tracer bullets, blocking edges and wide-refactor expand-contract sequence; local note guards integration-only-green exception.",
     "security.md": "Retain threat model, concrete hardening controls, selected security checklist/error-handling examples and full quality-gate.mjs parser. In hardening controls replace relative references/hardening-patterns.md link with pinned GitHub source; replace each Patterns/Pattern resource line with named sections of that pinned document (Injection/XSS/Access control, Authentication, Misconfiguration/Sensitive data exposure, Schema validation/File upload, SSRF, Destructive paths, Rate limiting, Secrets management, Dependency audit triage, Data classification, LLM output handling). Replace references/shared/security-checklist.md pointers with pinned root references/security-checklist.md. Normalize observability-and-instrumentation to sdlc-core-delivery telemetry branch and debugging-and-error-recovery to sdlc-core-debugging. All actual control/checklist/parser wording otherwise unchanged. Add local scanner exit/report interpretation, action authority, no mandatory waiver and canonical review-output boundary. Parser is fenced as reference text, not an installed helper; no registry rules copied.",
-    "testing.md": "Replace Matt tdd's codebase-design Skill-call paragraph with normalized sdlc-core-architecture-design and architecture.md link. Replace review-stage/code-review refactor pointer with separate controlled review/refactor activity sdlc-core-refactoring. Addy's selected RED and minimal GREEN and selected tests.md/mocking.md text are unchanged."
+    "testing.md": "Replace Matt tdd's codebase-design Skill-call paragraph with normalized sdlc-core-architecture-design and architecture.md link. Replace review-stage/code-review refactor pointer with separate controlled review/refactor activity sdlc-core-refactoring. Addy's selected RED and minimal GREEN and selected tests.md/mocking.md text are unchanged. Addy's test-driven-development is quoted from the newer revision named in its source entries, because that revision lets the repository's test policy defer the full suite; the quoted text is unchanged."
   },
   "assets": [
     {
@@ -337,7 +337,7 @@
     },
     {
       "local_path": ".sdlc-kit/references/implementation.md",
-      "local_sha256": "f6b3fcbbc6312b507b28b7d77bd7378385727d6ce372924baa05aaf24c97eaf0",
+      "local_sha256": "a69ed70ec8a02febef52ffbd0cd0ee31014aea3c872799f1fee98b34b14d5efb",
       "sources": [
         {
           "repo": "addy",
@@ -595,15 +595,46 @@
     },
     {
       "local_path": ".sdlc-kit/references/testing.md",
-      "local_sha256": "cd3e8741a46ec9cc18a92b468de67f336bea6629dcea8a9693d8166cd8843c75",
+      "local_sha256": "2fbd03d45d46ec215cf33b5289b2be97d98b4348c6d2556828ade0252c4f7742",
       "sources": [
         {
           "repo": "addy",
+          "revision": "702dac3bb2282d8c88c003acb15070e21331cd08",
           "path": "skills/test-driven-development/SKILL.md",
-          "original_sha256": "e091e4569a448c03bce50e2eef565f10c04a24d58392b454ae625804132f2ac0",
+          "original_sha256": "7e33f760594ae7e3488d83e294439338726e8b4612467e6a8fd31d34e1702cfb",
+          "lines": [
+            24,
+            34
+          ]
+        },
+        {
+          "repo": "addy",
+          "revision": "702dac3bb2282d8c88c003acb15070e21331cd08",
+          "path": "skills/test-driven-development/SKILL.md",
+          "original_sha256": "7e33f760594ae7e3488d83e294439338726e8b4612467e6a8fd31d34e1702cfb",
           "lines": [
             49,
             84
+          ]
+        },
+        {
+          "repo": "addy",
+          "revision": "702dac3bb2282d8c88c003acb15070e21331cd08",
+          "path": "skills/test-driven-development/SKILL.md",
+          "original_sha256": "7e33f760594ae7e3488d83e294439338726e8b4612467e6a8fd31d34e1702cfb",
+          "lines": [
+            144,
+            186
+          ]
+        },
+        {
+          "repo": "addy",
+          "revision": "702dac3bb2282d8c88c003acb15070e21331cd08",
+          "path": "skills/test-driven-development/SKILL.md",
+          "original_sha256": "7e33f760594ae7e3488d83e294439338726e8b4612467e6a8fd31d34e1702cfb",
+          "lines": [
+            400,
+            400
           ]
         },
         {
@@ -639,7 +670,7 @@
   "wrapper_hashes": [
     {
       "path": ".claude/skills/sdlc-core-accessibility/SKILL.md",
-      "sha256": "8e1cbea7ff3bde08a1095edad99d88134a9c9032b8c7097f04d2447d6daa4917"
+      "sha256": "6a2fab4890fe1986271005e583f9fb34199d282e9e56fe5a071e0d5732646a2a"
     },
     {
       "path": ".claude/skills/sdlc-core-architecture-design/SKILL.md",
@@ -651,7 +682,7 @@
     },
     {
       "path": ".claude/skills/sdlc-core-debugging/SKILL.md",
-      "sha256": "9bcddb5245aa162dc37f5d8155c36b3d60451a79408743d6ca849ff6a3ee004b"
+      "sha256": "9e2352677f8fc59c78c0ae7586e59de70438b5034df949ae78ab0c36726c2327"
     },
     {
       "path": ".claude/skills/sdlc-core-delivery/SKILL.md",
@@ -667,11 +698,11 @@
     },
     {
       "path": ".claude/skills/sdlc-core-frontend-engineering/SKILL.md",
-      "sha256": "8ca6de1760086b077910e3348a7e9d9c978a3421fee02113dde6a658f47dff55"
+      "sha256": "9647fa4e60408e050b46f064f2ef325d53ec6afdc17575b15605769e25e1459a"
     },
     {
       "path": ".claude/skills/sdlc-core-incremental-implementation/SKILL.md",
-      "sha256": "eb9e6520aadb1a2bae06ac4ccdc12132d572284bfaf94c47f62fa28fc53456e1"
+      "sha256": "7c1225423a891389b48b1c0078e11dedc17cef98cc3da39636f1cf9d6681bba1"
     },
     {
       "path": ".claude/skills/sdlc-core-interface-design/SKILL.md",
@@ -715,11 +746,11 @@
     },
     {
       "path": ".claude/skills/sdlc-core-test-driven-development/SKILL.md",
-      "sha256": "a4a3913735fdd9c9614004c70f0252c840405f07540a28134ce06327875d409e"
+      "sha256": "142ca06ba1760f402be5b3aa3814331775de4e129d028b402fe68ba892b545e4"
     },
     {
       "path": ".claude/skills/sdlc-core-verification/SKILL.md",
-      "sha256": "b6923741914f278fb629823b9d05c1666d46fdb8912ff43d8e4fbbaf73f6d2e9"
+      "sha256": "fe813e403cfb933b59fe1de461a0f74182189e6c7f1bc29edee4cc4716683f40"
     },
     {
       "path": ".claude/skills/sdlc-governance/SKILL.md",

@@ -10,7 +10,8 @@ preserving verification/traceability. Cite paths, evidence, severity,
 requirement/decision, owner and concrete remediation for each finding.
 
 Reuse the verification evidence while the tested content is unchanged; run only a check
-that is missing. See Test scope in `../README.md`.
+that is missing, never an E2E or load test the user did not choose. See Test scope in
+`../README.md`.
 
 Use authorized native delegation only when available and permitted; otherwise
 perform separate passes and state the independence limitation. Fixes reopen

@@ -15,8 +15,8 @@ Load governance and [reference-led UI practice](../../../.sdlc-kit/references/fr
    project components/tokens/content rather than generic decorative defaults.
 3. Verify focus, keyboard/forms, semantic markup, async errors, responsive layouts
    and realistic content. Route audit to `sdlc-core-accessibility`.
-4. Run the focused project-native component tests and preserve evidence; write
-   Playwright tests for the user flows of this scope.
+4. Run the focused project-native component tests and preserve evidence.
+   Playwright flows are written and run in `/sdlc-test`, only when the user chooses E2E.
 
 **Rules:** Accepted NFR sets WCAG version; no invented browser access, mandatory
 new UI stack, copied proprietary design assets or unapproved dependency install.

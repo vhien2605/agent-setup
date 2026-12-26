@@ -157,55 +157,87 @@ Never copy one answer into approval records of phases the user was not asked abo
 unsure whether a scope is affected, name it. Feature documents have no such shortcut.
 
 ## Test scope
-Test enough to trust the change, then stop. No phase is a separate test campaign.
+How to test comes from the upstream skills quoted in `../references/testing.md` and
+`../references/implementation.md`. This section is the project's test policy they refer to:
+which phase runs what.
 
-1. **While coding:** one failing test, minimal code, then that test file and typecheck. Cover
-   the main path, the error path and the edge cases that matter (boundary, empty, duplicate,
-   forbidden), not every combination. After merging parallel branches, typecheck and run the
-   test files of the merged slices.
-2. **Once, when all slices are done:** the project's build and test command. This is the test
-   gate. A failure returns to the slice that caused it: rerun its tests, then the gate. After
-   three failed fix attempts stop and ask.
-3. **`/sdlc-test`:** does not rerun the gate if it passed on the current code; cite that log.
-   It adds the two checks the gate cannot give, then maps requirements to results:
-   - **E2E** on the running app, with Playwright when there is a web UI (without a UI, real
-     requests through the public API). Cover every in-scope user story: its main flow and each
-     important failure branch of its flowchart, with the US ID in the test title. One browser
-     and one screen size unless the project asks for more.
-   - **Load**, kept light: one run on the main endpoints this scope changed, at the accepted
-     NFR level, at most five minutes. Report p95 and error rate. Without an accepted number
-     report the measurement and set no threshold. No burst, soak or repeated profiles unless
-     an NFR or the user asks.
+| Phase | Always runs | Asks first | Never runs |
+|---|---|---|---|
+| `/sdlc-build` | Unit and integration tests that cover the code just added or changed; build or compile with typecheck | Nothing | The whole existing suite, E2E, load |
+| `/sdlc-test` | All unit and integration tests, once | E2E with Playwright, load | A type the user did not choose |
 
-   Run each once. After a fix, rerun only the failed cases. If Playwright or a load tool is
-   missing, ask once before installing. Record the runs as evidence kinds `e2e` and `load`;
-   the validator blocks verification without them. When one does not apply, write
-   `- E2E: N/A — <reason>` or `- Load: N/A — <reason>` under Test execution in `08-review.md`.
+1. **Build** (Matt `tdd` and `implement`, Addy `incremental-implementation`): red before green,
+   one slice at a time, at the agreed seams. Run typechecking and single test files regularly.
+   After each slice the project builds and the tests covering its code pass, including those
+   for authorization, money and contended writes when it touches them. Never the whole suite,
+   E2E or load tests, not after the last slice and not in the background. If an accepted TASK
+   lists a wider command, run only this part and say so; the plan need not be reopened.
+2. **The full suite is deferred** to `/sdlc-test` (Addy `test-driven-development`): the build
+   report lists the focused checks that ran and says that the full suite waits.
+3. **`/sdlc-test`:** run the project's test command for all unit and integration tests once,
+   without the browser and load suites. This is the test gate; do not rerun it if it passed on the current
+   code, cite that log. A failure reopens the slice that caused it; then rerun the failed tests
+   and the gate. After three failed fix attempts stop and ask.
 4. **Code review, security and performance** use the same logs.
 
 Never repeat a passing command on unchanged code. When only documents changed and every
 recorded source hash still matches, record the same log for the current artifacts.
 
-Only when needed, never by default:
+Pure logic gets a unit test, a crossed boundary (API, database, files) an integration test, a
+critical user flow an E2E test (Addy). Put the effort on critical paths and complex logic
+instead of every edge case (Matt). Only when needed, never by default:
 - **Race test:** a contended write. Write it before the lock, so its RED run is the proof.
 - **Mutation testing or breaking finished code to see a test fail:** only when the user asks.
 
-Project constraints that demand more still win.
+Project constraints that demand more apply in `/sdlc-test`. They do not widen the build, and
+the user's answer decides E2E and load.
+
+### E2E and load: the user chooses
+Both are Large tests in Addy's test sizes: minutes, not seconds. So `/sdlc-test` runs them only
+when the user chose them.
+
+- **Ask once,** before starting the app, in one multi-select question with an estimated time
+  for each: the last duration recorded in this project plus the time to start the app, or "no
+  measurement yet". Name a tool that must be installed, and say when an accepted NFR or
+  constraint asks for the type. A type the prompt settles (`e2e`, `no load`, `only e2e`) is not
+  asked about again.
+- **No answer means not chosen.** What the user did not choose must not run in any phase, not
+  while building, reviewing or shipping, and not in the background. Do not write its scripts.
+- **E2E, when chosen:** the main flow of each user story this change touches, in the project's
+  own framework, linear and simple, one browser, US ID in the title. Failure branches belong to
+  unit and integration tests. The rest of an existing browser suite runs only when the prompt
+  asks. Write missing main-flow scripts then; they do not make the gate stale, so record the
+  same gate log with their hashes.
+- **Load, when chosen:** one run of at most five minutes on the main endpoints this change
+  touches, at the accepted NFR level. Report p95 and error rate; never invent a threshold.
+- Run each once; after a fix rerun only the failed cases. A disturbed run (busy machine, app
+  not up) is not a result: say so and ask before repeating it.
+
+Record a run as evidence kind `e2e` or `load`. For a type left out write, under Test execution
+in the review file, `- E2E: NOT_RUN — <the user's answer>` or `- Load: NOT_RUN — <the user's
+answer>`, and give its planned TCs a result with status `NOT_RUN` and `kind` `e2e` or `load`.
+For planned browser cases beyond the main flows use the label `E2E full` and `kind`
+`e2e-full`. A type that cannot apply is `- Load: N/A — <reason>` and is not offered.
+
+A type left out does not block, and it is not a pass: write "not measured" at an NFR nobody
+measured, and name it at the checkpoint. Only these two types can be left out, and a type whose
+last run failed stays a failure until a run passes.
 
 ### Acceptance floor
 Lean means no repeated or decorative runs, never a lower bar. Do not report PASS or ask for
 Accept until all of these hold on the current code:
 
 - Every in-scope requirement and acceptance criterion has a passing test or a named manual
-  check with its real result.
+  check with its real result, or is listed as not measured because the user left its test out.
 - The test gate is green with no skipped or weakened test.
-- You start the real app and walk the main user flow once, plus one failure path; the E2E run
-  counts. Mocked tests alone do not show that the parts work together.
+- Integration tests show that the parts work together through the real entry points; mocked
+  tests alone do not. A chosen E2E run passes. Without one, say that nobody tried the running
+  app and give the user the few steps to try the main flow.
 - Changes to authorization, money, contended writes and data migration have their own tests.
 - No open defect of these kinds: lost or wrong data, something shown to the wrong person, a
   broken main flow, an accepted limit exceeded. List smaller defects for the user.
 
-A required check that is NOT_RUN is a gap to report, not a pass.
+Any other check that is NOT_RUN is a gap to report, not a pass.
 
 ## Code graph
 
@@ -266,6 +298,8 @@ Accept checkpoint or the authority rules in `AGENTS.md`.
   routine "continue?" or progress confirmations; or low-risk reversible choices.
   Pick the default, record it as an assumption in the artifact and show it at the
   phase checkpoint, where the user can still Revise.
+- **One fixed question:** whether `/sdlc-test` runs E2E and load tests, unless the prompt
+  already said so (E2E and load above).
 - **Batch** the remaining questions into one call (at most 4), each stating the
   recommended option first. Never ask the same question twice in a phase.
 - **Two kinds of box.** The Accept / Reject / Revise / Pause box approves *document*

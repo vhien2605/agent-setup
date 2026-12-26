@@ -142,14 +142,15 @@ def assess(root: Path, state: Json) -> Json:
     older_rules = {c["message"].split(": ")[0] for c in checks if c["code"] == "stale-semantic-contract"}
     gaps: list[str] = []
     blocking: list[str] = []
+    not_run = [f"{c['code']}: {c['message']}" for c in checks if c["outcome"] == "NOT_RUN"]
     for item in checks:
-        if item["outcome"] == "PASS" or item["code"] in LATER_WORK or (
+        if item["outcome"] in {"PASS", "NOT_RUN"} or item["code"] in LATER_WORK or (
                 item["code"] in CRITERIA and item["message"].split(": ")[0] in older_rules):
             continue
         (gaps if item["code"] in GAPS else blocking).append(f"{item['code']}: {item['message']}")
     status = "REFUSED" if blocking else "GAPS" if gaps else "READY"
-    return {"status": status, "blocking": blocking, "gaps": gaps, "documents": documents,
-            "changed_since_acceptance": changed}
+    return {"status": status, "blocking": blocking, "gaps": gaps, "not_run": not_run,
+            "documents": documents, "changed_since_acceptance": changed}
 
 
 def close(root: Path, scope: str, answer: str | None, source: str, accept_gaps: bool) -> tuple[int, Json]:
@@ -164,8 +165,8 @@ def close(root: Path, scope: str, answer: str | None, source: str, accept_gaps: 
         return 3, {"scope": scope, **result, "next": "ask the user, then repeat with --response-ref"}
     record = {"schema_version": 1, "scope": scope, "phase": state["phase"], "closed_at": now(),
               "source": source, "response_ref": answer, "state_sha256": V.state_fingerprint(state),
-              "documents": documents, "gaps": result["gaps"], "git_head": git_head(root),
-              "kit_version": V.kit_version()}
+              "documents": documents, "gaps": result["gaps"], "not_run": result["not_run"],
+              "git_head": git_head(root), "kit_version": V.kit_version()}
     write_new(folder(root, "closed") / f"{scope}.json", record)
     return 0, {"scope": scope, **result, "status": "CLOSED", "record": f".sdlc/closed/{scope}.json"}
 

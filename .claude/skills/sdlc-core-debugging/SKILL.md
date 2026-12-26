@@ -14,8 +14,8 @@ Load governance and [stop-line/tight-loop methods](../../../.sdlc-kit/references
    symptom. Pin seeds/time/data; for flakes record and improve reproduction rate.
 3. Minimize one element at a time until all remaining elements are load-bearing.
 4. Rank 3–5 falsifiable hypotheses; probe one variable, recording verdicts.
-5. Apply minimal root-cause fix through TDD, verify focused/full regression and
-   end-to-end symptom, then remove scoped temporary instrumentation.
+5. Apply minimal root-cause fix through TDD, verify the focused regression and
+   the reported symptom, then remove scoped temporary instrumentation.
 
 **Rules:** No loop means request access/redacted capture and report BLOCKED, not
 speculation-as-diagnosis. AFK permits only authorized nonmaterial probes; material

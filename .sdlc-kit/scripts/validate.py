@@ -407,23 +407,97 @@ def not_applicable(sections: dict[str, str]) -> bool:
     return found is not None and filled(found.group(1))
 
 
+TEST_TYPES = {"e2e": "E2E", "e2e-full": "E2E full", "load": "Load"}
+# What a build slice owes: one of each. The full suite, E2E and load belong to `/sdlc-test`.
+BUILD_CHECKS = {"tests of the changed code": {"unit", "integration"},
+                "build or compile": {"build", "compile", "typecheck"}}
+
+
+def family(kind: Any) -> str:
+    """`load-api` is a load run: projects name their evidence freely after the type."""
+    return str(kind).split("-")[0]
+
+
+def last_exits(state: Json) -> Json:
+    return {str(item.get("kind")): item.get("exit_code") for item in state.get("evidence", [])}
+
+
+def test_notes(root: Path, artifact: Json, word: str) -> dict[str, str]:
+    """What a review says per test type: `- Load: NOT_RUN — <answer>` or `- Load: N/A — <reason>`."""
+    path = contained(root, artifact["path"])
+    section = document_sections(path.read_text()).get("test execution", "") if path.is_file() else ""
+    notes = {}
+    for kind, label in TEST_TYPES.items():
+        found = re.search(rf"^[ \t]*[-*][ \t]+{label}:[ \t]*`?{word}`?[ \t]*(?:—|–|-|:)[ \t]*(.+)$",
+                          section, re.M | re.I)
+        if found is not None and filled(found.group(1)):
+            notes[kind] = found.group(1).strip()
+    return notes
+
+
+def left_out(root: Path, state: Json) -> dict[str, str]:
+    """Test types the user chose not to run, with the answer. A failed last run stays a failure."""
+    notes: dict[str, str] = {}
+    for artifact in state["artifacts"]:
+        if Path(artifact["path"]).name in {"08-review.md", "02-review.md"}:
+            notes.update(test_notes(root, artifact, "NOT_RUN"))
+    if "e2e" in notes:
+        notes.setdefault("e2e-full", notes["e2e"])
+    failed = {family(kind) for kind, code in last_exits(state).items() if code != 0}
+    return {kind: answer for kind, answer in notes.items() if family(kind) not in failed}
+
+
+def answer_for(kind: Any, chosen: dict[str, str]) -> str | None:
+    """The user's answer when this evidence kind belongs to a type they left out."""
+    if family(kind) == "e2e" and kind != "e2e":
+        return chosen.get("e2e-full")
+    return chosen.get(family(kind))
+
+
+def skipped_results(root: Path, state: Json) -> dict[str, str]:
+    """Results of the test types the user left out, also a pass that older code earned."""
+    chosen, evidence = left_out(root, state), state.get("evidence", [])
+    skipped = {}
+    for item in state.get("results", []):
+        index = item.get("evidence")
+        kind = item.get("kind")
+        if item.get("status") == "PASS":
+            kind = evidence[index].get("kind") if type(index) is int and 0 <= index < len(evidence) else None
+        answer = answer_for(kind, chosen) if item.get("status") in {"PASS", "NOT_RUN"} else None
+        if answer is not None:
+            skipped[item["id"]] = f"{item['id']} ({kind}): {answer}"
+    return skipped
+
+
 def verification_kinds(root: Path, state: Json) -> set[str]:
-    """Evidence `/sdlc-test` owes a feature: `e2e` and `load`, unless its review says why not."""
+    """Test types a feature review leaves open: no N/A reason and no choice of the user."""
     if state.get("phase") != "verification":
         return set()
     current = state.get("phase_artifacts") or [item["id"] for item in state["artifacts"]]
     needed: set[str] = set()
     for artifact in state["artifacts"]:
-        if artifact["id"] not in current or Path(artifact["path"]).name != "08-review.md":
-            continue
-        path = contained(root, artifact["path"])
-        section = document_sections(path.read_text()).get("test execution", "") if path.is_file() else ""
-        for kind, label in (("e2e", "E2E"), ("load", "Load")):
-            reason = re.search(rf"^[ \t]*[-*][ \t]+{label}:[ \t]*N/A[ \t]*(?:—|–|-|:)[ \t]*(.+)$",
-                               section, re.M | re.I)
-            if reason is None or not filled(reason.group(1)):
-                needed.add(kind)
-    return needed
+        if artifact["id"] in current and Path(artifact["path"]).name == "08-review.md":
+            needed |= {"e2e", "load"} - set(test_notes(root, artifact, "N/A"))
+    kinds = [str(item.get("kind")) for item in state.get("evidence", [])]
+    runs = {base: [kind for kind in kinds if family(kind) == base] for base in needed}
+    return {base if base in runs[base] or not runs[base] else runs[base][-1]
+            for base in needed - set(left_out(root, state))}
+
+
+def build_kinds(state: Json, checks: list[Json]) -> set[str]:
+    """Evidence a build slice owes: its own tests and a compile, whatever else the scope recorded."""
+    exits = last_exits(state)
+    declared = {kind for kind in state.get("required_evidence", []) if isinstance(kind, str)}
+    owed: set[str] = set()
+    for name, families in BUILD_CHECKS.items():
+        recorded = [str(item.get("kind")) for item in state.get("evidence", [])
+                    if family(item.get("kind")) in families]
+        if not recorded:
+            check(checks, "evidence", "missing-build-check",
+                  f"{name}: record a run as {' or '.join(sorted(families))}", "BLOCKED")
+        owed |= {kind for kind in declared if family(kind) in families}
+        owed |= {kind for kind in recorded if exits[kind] != 0} | set(recorded[-1:])
+    return owed
 
 
 def validate_content(body: str, contract: Json, phase: str | None,
@@ -799,17 +873,33 @@ def validate_review_and_evidence(root: Path, state: Json, hashes: Json,
                       "FAIL" if entry.get("status") == "FAIL" else "BLOCKED")
     evidence = state.get("evidence", [])
     source_paths = {path for req in state.get("requirements", []) for path in req.get("sources", [])}
-    source_paths.update(test["path"] for test in state.get("test_cases", []))
+    skipped = skipped_results(root, state)
+    source_paths.update(test["path"] for test in state.get("test_cases", [])
+                        if test.get("result_id") not in skipped)
     source_paths.update(state.get("source_files", []))
-    required_kinds = set(state.get("required_evidence", [])) | verification_kinds(root, state)
+    building = state["phase"] == "implementation"
+    undecided = verification_kinds(root, state)
+    chosen = left_out(root, state)
+    required_kinds = {kind for kind in state.get("required_evidence", []) if answer_for(kind, chosen) is None}
+    required_kinds |= undecided
     for result in state.get("results", []):
         index = result.get("evidence")
-        if type(index) is int and 0 <= index < len(evidence):
+        if result["id"] not in skipped and type(index) is int and 0 <= index < len(evidence):
             required_kinds.add(evidence[index].get("kind"))
+    if building:
+        required_kinds = build_kinds(state, checks)
     for kind in sorted(required_kinds):
         if not isinstance(kind, str) or not kind:
             raise ValueError("Evidence kinds must be nonempty strings")
         matches = [e for e in evidence if e.get("kind") == kind]
+        if kind in undecided and (not matches or matches[-1].get("exit_code") == 0 and any(
+                not source_fresh(path, matches[-1].get("source_hashes", {}).get(path))
+                for path in source_paths)):
+            check(checks, "evidence", "missing-test-choice",
+                  f"{kind}: no result on this version. It runs only if the user chose it: ask, unless the prompt said so. If they "
+                  f"did not, write `- {TEST_TYPES[family(kind)]}: NOT_RUN — <the user's answer>` under Test execution",
+                  "BLOCKED")
+            continue
         if not matches:
             check(checks, "evidence", "missing-evidence", kind, "BLOCKED")
             continue
@@ -835,6 +925,7 @@ def validate_traceability(root: Path, state: Json, checks: list[Json]) -> None:
     requirements = state.get("requirements", [])
     tasks = {item["id"] for item in state.get("tasks", [])}
     tests = {item["id"]: item for item in state.get("test_cases", [])}
+    skipped = skipped_results(root, state)
     results = {item["id"]: item for item in state.get("results", [])}
     identities = {item["id"] for key in ("artifacts", "requirements", "test_cases", "tasks", "results")
                   for item in state.get(key, [])}
@@ -870,14 +961,27 @@ def validate_traceability(root: Path, state: Json, checks: list[Json]) -> None:
             if not contained(root, value).is_file():
                 check(checks, "structural", "broken-source-mapping", value, "FAIL")
     for identity, test in tests.items():
-        if not contained(root, test.get("path")).is_file():
+        if test.get("result_id") not in skipped and not contained(root, test.get("path")).is_file():
             check(checks, "structural", "missing-test-file", identity, "FAIL")
         if delivery_phase and test.get("result_id") not in results:
             check(checks, "structural", "missing-test-result", identity, "FAIL")
+    for requirement in requirements:
+        if requirement.get("results") and set(requirement["results"]) <= set(skipped):
+            check(checks, "evidence", "not-measured", requirement["id"], "NOT_RUN")
     for identity, result in results.items():
+        if identity in skipped:
+            check(checks, "evidence", "not-run-by-choice", skipped[identity], "NOT_RUN")
+            continue
+        if result.get("status") == "NOT_RUN":
+            check(checks, "evidence", "unexplained-not-run",
+                  f"{identity}: only a test type the user left out in the review may stay NOT_RUN", "FAIL")
+            continue
         index = result.get("evidence")
         if type(index) is not int or not 0 <= index < len(state.get("evidence", [])):
             check(checks, "evidence", "missing-result-evidence", identity, "FAIL")
+        elif state["phase"] == "implementation" and not any(
+                family(state["evidence"][index].get("kind")) in kinds for kinds in BUILD_CHECKS.values()):
+            continue  # a full, E2E or load run: judged again in /sdlc-test
         elif result.get("status") != "PASS" or state["evidence"][index].get("exit_code") != 0:
             check(checks, "evidence", "failed-test-result", identity, "FAIL")
 
@@ -996,6 +1100,8 @@ def validate_closed(root: Path, state: Json, closure: Json, checks: list[Json]) 
               f"Closed {closure['closed_at']}: {closure['response_ref']}")
         for gap in closure["gaps"]:
             check(checks, "closure", "closed-with-gap", f"Known at closing: {gap}")
+        for item in closure.get("not_run", []):
+            check(checks, "closure", "closed-not-run", f"Left out by the user: {item}", "NOT_RUN")
 
 
 def validate_project(root: Path, state: Any, framework_root: Path | None = None) -> Json:

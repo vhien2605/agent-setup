@@ -127,7 +127,7 @@ dùng section tương ứng trong bộ ba file của nó.
 | `/sdlc-spec` | `/sdlc-discover` → `/sdlc-brd` → `/sdlc-prd` | discovery → business → product | `01-discovery.md` → `02-prd.md` |
 | `/sdlc-plan` | `/sdlc-domain` → `/sdlc-architect` → `/sdlc-srs` → `/sdlc-design` → `/sdlc-api-design` nếu cần → `/sdlc-test-design` → `/sdlc-tasks` | domain → architecture → requirements → design → interfaces nếu cần → test-design → planning | `03-design.md` + `04-epics.md` → `05-srs.md` → `06-testcases.md` → `07-impl-plan.md`; theo thứ tự VSAF: SRS suy ra từ PRD, ADR và epics |
 | `/sdlc-build` | `/sdlc-implement` lặp cho từng vertical slice | implementation lặp theo vertical slice | Code/tests/migrations thực tế; TASK/TDD/evidence trong `07-impl-plan.md` |
-| `/sdlc-test` | `/sdlc-verify` | Chỉ verification | Results/traceability trong `08-review.md`; không tự sửa code |
+| `/sdlc-test` | `/sdlc-verify` | Chỉ verification; hỏi có chạy E2E và đo tải không | Results/traceability trong `08-review.md`; không tự sửa code |
 | `/sdlc-review` | `/sdlc-code-review` → `/sdlc-security` → `/sdlc-performance` (theo rủi ro) | code-review → security → performance, độ sâu theo rủi ro | Các section trong `08-review.md`; checkpoint từng phase |
 | `/sdlc-ship` | `/sdlc-complete` → `/sdlc-release` | completion → release readiness | Shared knowledge/context updates và `09-ship.md`; không tự deploy |
 
@@ -142,6 +142,16 @@ Ví dụ chạy từng stage:
 /sdlc-review payment-retry standard
 /sdlc-ship payment-retry standard
 ```
+
+Mỗi pha chạy loại test nào:
+
+| Pha | Luôn chạy | Phải hỏi trước | Không chạy |
+|---|---|---|---|
+| `/sdlc-build` | Unit test và integration test phủ code vừa thêm hoặc sửa; build/compile | Không có | Cả bộ test cũ, Playwright, đo tải |
+| `/sdlc-test` | Toàn bộ unit test và integration test, một lần | Playwright, đo tải | Loại nào bạn không chọn |
+
+Loại không chọn không chặn bước sau, nhưng báo cáo ghi rõ là chưa đo. Ghi sẵn trong lệnh thì
+không bị hỏi, ví dụ `/sdlc-test payment-retry standard only e2e` hoặc `no e2e no load`.
 
 Nếu thiếu prerequisite đã được duyệt, agent dừng để bổ sung; thứ tự câu lệnh
 không thay thế validation. SRS phụ thuộc quyết định kiến trúc thì có preliminary

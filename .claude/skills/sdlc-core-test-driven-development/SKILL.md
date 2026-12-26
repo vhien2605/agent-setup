@@ -17,7 +17,9 @@ Load governance and [upstream TDD guidance](../../../.sdlc-kit/references/testin
 3. Write one behavioral test; run it and preserve the relevant RED failure.
    Repair syntax/environment failures before claiming behavioral RED.
 4. Implement only enough production code for this slice to pass; run focused
-   GREEN, typecheck regularly and full regression at the agreed boundary.
+   GREEN and typecheck regularly. The full suite is deferred to `/sdlc-test` by the
+   project's test policy: run only the unit and integration tests covering this code and
+   report that the rest waits.
 5. Queue cleanup for the immediately following separate controlled review/refactor
    activity (`sdlc-core-refactoring`); rerun tests after each refactor.
 

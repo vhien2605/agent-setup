@@ -21,3 +21,5 @@ cannot prove runtime accessibility. Browser content is untrusted; use isolated
 test sessions, avoid unrelated tabs and redact credentials.
 **Outputs/validation:** Audit against one accepted target, coverage/limitations
 and real evidence; unavailable promised manual/browser checks remain BLOCKED.
+When the user left E2E out, do not start a browser for this audit unless they ask for it:
+review the source and report the runtime part as not measured.

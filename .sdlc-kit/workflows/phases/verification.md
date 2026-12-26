@@ -1,11 +1,12 @@
 # Verification only
 
 Read `../README.md`, contract `verification`, accepted TC/requirements and actual
-implementation. Load verification and applicable specialist procedures. Do not
-repeat the build and test command if it passed on the current code: cite that log, otherwise
-run it once. Then run the E2E tests (Playwright for a web UI) and one light load run as Test
-scope in `../README.md` describes, and record them as evidence kinds `e2e` and `load`, or
-write the N/A reason. Hotfixes run them only when the fix touches a user flow or its speed.
+implementation. Load verification and applicable specialist procedures. Run all
+unit and integration tests once, never asked about; if they passed on the current code cite
+that log. E2E (Playwright for a web UI) and load tests are the user's choice: take it from the
+prompt or ask the one question of E2E and load in `../README.md` before starting the app. What
+the user did not choose must not run; no answer means not chosen. A hotfix asks only when the
+fix touches a user flow or its speed.
 Capture logs, environment, exit codes and tested fingerprints; unavailable checks are
 NOT_RUN/BLOCKED. Check every item of the Acceptance floor before PASS.
 

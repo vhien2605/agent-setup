@@ -20,12 +20,13 @@ Validate and ask its own checkpoint. Repeat only after actual Accept when a
 composite has another slice; atomic implement stops here. No automatic commit.
 
 ## Test scope
-Per slice run only its own test files and typecheck. Run the build and test command once,
-after the last slice: that is the test gate. If the plan asks for more in every TASK, report
-it and propose the lean command. Write the slice's E2E scripts here, but run them in
-`/sdlc-test`. Do not repeat a passing command on unchanged code. After the
-gate, walk the main flow in the running app. See Test scope and its Acceptance floor in
-`../README.md`.
+Run only the unit and integration tests that cover the code just added or changed, plus the
+build or compile with typecheck. Never the whole suite, E2E or load tests here, not after the
+last slice and not in the background; do not write E2E or load scripts either. The full suite
+is deferred to `/sdlc-test`: report the focused checks that ran and say that it waits. Record
+them as evidence kinds `unit`, `integration` and `build` (a suffix such as `unit-cart` is
+fine); in `required_evidence` list the ones this slice owes. Do not repeat a passing command on
+unchanged code. See Test scope and its Acceptance floor in `../README.md`.
 
 ## Task branch (mandatory in git projects)
 Before writing any code you MUST run
@@ -35,10 +36,10 @@ reports `NO_GIT`: work directly, do not run `git init`. It keeps uncommitted cha
 never commits or pushes; if git refuses to switch, report it and ask, without stashing or
 discarding.
 
-After the slice's tests pass, commit on that branch and run
+After the slice's tests and build pass, commit on that branch and run
 `python3 .sdlc-kit/scripts/git_branch.py push` before the checkpoint; this flow is the
-authority for that commit and push. When the user says the result is OK, ask one question
-to merge, then run `python3 .sdlc-kit/scripts/git_branch.py merge --user-approved`. The
+authority for that commit and push. Offer the merge only after `/sdlc-test` passed on
+the branch; when the user says the result is OK, ask one question to merge, then run `python3 .sdlc-kit/scripts/git_branch.py merge --user-approved`. The
 validator fails the checkpoint with `not-on-task-branch` or `not-pushed`.
 
 ## Code graph (mandatory when the project has one)

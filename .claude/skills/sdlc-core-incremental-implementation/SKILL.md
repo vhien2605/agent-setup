@@ -13,7 +13,8 @@ Load governance, `sdlc-core-test-driven-development`, and
 1. Confirm one task and its accepted prerequisite hashes; inspect baseline status.
 2. Define the thin end-to-end slice, risk-first/contract-first where justified.
 3. Execute RED before production change, then minimal GREEN under the TDD skill.
-4. Check build/targeted tests/typecheck; record actual modified source, tests,
+4. Check build, typecheck and only the unit and integration tests that cover the changed
+   code; the full suite waits for `/sdlc-test`. Record actual modified source, tests,
    migration paths and evidence hashes. Use safe defaults and approved flags.
 5. Run the immediately following controlled review/refactor activity separately;
    retain passing regression evidence and checkpoint this independently verifiable slice.

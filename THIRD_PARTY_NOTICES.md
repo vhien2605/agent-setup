@@ -15,7 +15,8 @@ non-executable reference code block in `sdlc/references/security.md`.
 ## Addy Osmani — agent-skills
 
 Source: https://github.com/addyosmani/agent-skills
-Revision: `57d90c8b288b6d87787e6451f24af6e095ef4488`
+Revision: `57d90c8b288b6d87787e6451f24af6e095ef4488`; `skills/test-driven-development/SKILL.md` is
+quoted from `702dac3bb2282d8c88c003acb15070e21331cd08`
 
 MIT License
 

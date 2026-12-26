@@ -170,21 +170,26 @@ def _sdlc_rules() -> str:
         "do not suggest it again).",
         "- In a git project, before writing code you MUST be on a task branch: "
         "`python3 .sdlc-kit/scripts/git_branch.py start <scope> --type feat|fix|hotfix|refactor|perf|chore|docs|test`. "
-        "Never build on the default branch or a detached HEAD. After the tests pass, commit on that branch and "
-        "run `python3 .sdlc-kit/scripts/git_branch.py push`. Merge only after the user says OK, with "
+        "Never build on the default branch or a detached HEAD. After the slice's tests and build pass, commit on that "
+        "branch and run `python3 .sdlc-kit/scripts/git_branch.py push`. Merge only after `/sdlc-test` passed and the "
+        "user says OK, with "
         "`python3 .sdlc-kit/scripts/git_branch.py merge --user-approved`. Never force-push. Without git, "
         "work directly.",
-        "- Test enough to trust the change, then stop. Per slice run only its test files and typecheck; run the "
-        "full build and test command once when all slices are done. Do not repeat a passing command on "
-        "unchanged code; `/sdlc-test` cites that result, then runs E2E (Playwright for a web UI, every in-scope "
-        "user story with its important failure branches) and one light load run.",
+        "- Test enough to trust the change, then stop. While building run only the unit and integration tests that "
+        "cover the code just added or changed, plus the build or compile with typecheck. Never run the whole suite, "
+        "E2E or load tests there, not after the last slice and not in the background. `/sdlc-test` runs all unit "
+        "and integration tests once. Do not repeat a passing command on unchanged code.",
+        "- E2E (Playwright for a web UI) and load tests are the user's choice: `/sdlc-test` takes it from the prompt "
+        "or asks one multi-select question with estimated times. What the user did not choose must not run in any "
+        "phase, and no answer means not chosen. E2E covers only the main flows of the user stories the change "
+        "touches. A type left out does not block, but report it as not measured, never as passed.",
         "- Cover the main path, the error path and the edge cases that matter. Race tests only for contended "
         "writes. "
         "No mutation testing unless the user asks.",
         "- Lean is not a lower bar. Before PASS: every in-scope criterion has a passing test or a real manual "
-        "result, no test is skipped or weakened, you start the real app and walk the main user flow once, and "
-        "authorization, money, contended writes and data migration have their own tests. A required check that "
-        "did not run is a gap to report.",
+        "result, no test is skipped or weakened, integration tests cover how the parts work together, and "
+        "authorization, money, contended writes and data migration have their own tests. Any other required "
+        "check that did not run is a gap to report.",
         "- When a scope is finished, close it with `python3 .sdlc-kit/scripts/scope.py close <scope>` after the "
         "user agrees, so later work does not turn it red; do not change a closed scope before the user agrees "
         "to reopen it. When an accepted change to the overview, constraints or glossary leaves other scopes "

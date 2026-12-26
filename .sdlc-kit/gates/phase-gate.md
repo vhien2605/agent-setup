@@ -14,6 +14,7 @@ composite phases. `contracts/phases.json` adds the phase-specific semantic bar.
 PASS is conjunctive. NOT_APPLICABLE applies only to a conditional artifact/check,
 with rationale and actual reviewer acceptance. Mandatory phase acceptance and
 failed mandatory checks cannot be waived. NOT_RUN is reporting, not gate success.
+Only an E2E or load test the user did not choose may stay NOT_RUN without blocking.
 Read `contracts/content-quality.md` from the kit root. A global PASS note,
 generic "reviewed" rationale or file with headings alone cannot satisfy this gate.
 Drafts are assessed at their producing frontier, not silently presented as a

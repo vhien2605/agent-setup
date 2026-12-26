@@ -1,5 +1,19 @@
 # Behavioral TDD and evidence
 
+## Addy: skills/test-driven-development/SKILL.md, lines 24–34
+
+## Discover the Stack First
+
+The TDD cycle is universal; the commands are not. Before writing the first test, discover how *this* repository tests, and use its commands for every RED, GREEN, and verification step:
+
+- **Language and build system** — `package.json`, `pom.xml`/`build.gradle`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `Gemfile`, a `Makefile`
+- **Checked-in wrappers** — prefer `./gradlew`, `./mvnw`, `make test`, or a repo script over globally installed tools
+- **Test framework and configuration** — and how it runs a single focused test vs the full suite
+- **Existing conventions** — where tests live, how files are named, what patterns neighboring tests follow
+- **Documented commands and test policy** — check repository instructions such as `AGENTS.md`, README, and CONTRIBUTING, along with CI workflows, for which checks run and when
+
+Run the repository's focused-test command during the loop. Follow the repository's test policy for when to run the full suite, using its own test command. Run the full suite before completion when the policy leaves timing unspecified. If the full suite is deferred to CI or awaits an explicit request, report which focused checks ran and why the full suite was deferred. Never assume a default like `npm test` — a Gradle, Cargo, or pytest project has its own equivalent.
+
 ## Addy: skills/test-driven-development/SKILL.md, lines 49–84
 
 ### Step 1: RED — Write a Failing Test
@@ -37,6 +51,54 @@ export async function createTask(input: { title: string }): Promise<Task> {
   return task;
 }
 ```
+
+## Addy: skills/test-driven-development/SKILL.md, lines 144–186
+
+## The Test Pyramid
+
+Invest testing effort according to the pyramid — most tests should be small and fast, with progressively fewer tests at higher levels:
+
+```
+          ╱╲
+         ╱  ╲         E2E Tests (~5%)
+        ╱    ╲        Full user flows, real browser
+       ╱──────╲
+      ╱        ╲      Integration Tests (~15%)
+     ╱          ╲     Component interactions, API boundaries
+    ╱────────────╲
+   ╱              ╲   Unit Tests (~80%)
+  ╱                ╲  Pure logic, isolated, milliseconds each
+ ╱──────────────────╲
+```
+
+**The Beyonce Rule:** If you liked it, you should have put a test on it. Infrastructure changes, refactoring, and migrations are not responsible for catching your bugs — your tests are. If a change breaks your code and you didn't have a test for it, that's on you.
+
+### Test Sizes (Resource Model)
+
+Beyond the pyramid levels, classify tests by what resources they consume:
+
+| Size | Constraints | Speed | Example |
+|------|------------|-------|---------|
+| **Small** | Single process, no I/O, no network, no database | Milliseconds | Pure function tests, data transforms |
+| **Medium** | Multi-process OK, localhost only, no external services | Seconds | API tests with test DB, component tests |
+| **Large** | Multi-machine OK, external services allowed | Minutes | E2E tests, performance benchmarks, staging integration |
+
+Small tests should make up the vast majority of your suite. They're fast, reliable, and easy to debug when they fail.
+
+### Decision Guide
+
+```
+Is it pure logic with no side effects?
+  → Unit test (small)
+
+Does it cross a boundary (API, database, file system)?
+  → Integration test (medium)
+
+Is it a critical user flow that must work end-to-end?
+  → E2E test (large) — limit these to critical paths
+```
+
+**Note:** Run each test command after a change that could affect the result. After a clean run, don't repeat the same command unless the code has changed since — re-running on unchanged code adds no confidence.
 
 ## Matt: skills/engineering/tdd/SKILL.md, lines 18–39 (normalized pointers)
 
@@ -98,7 +160,9 @@ Don't mock:
 - Internal collaborators
 - Anything you control
 
-**Local policy:** Use stack-native commands and prove bug regression detection.
+**Local policy:** The repository's test policy named above is Test scope in
+`../workflows/README.md`: the full suite is deferred from the build to `/sdlc-test`, and Large
+tests (E2E, load) run only when the user chooses them. Use stack-native commands and prove bug regression detection.
 Choose coverage at agreed behavioral seams and use resource size to control run
 cost. Refactoring follows immediately as a separate controlled activity with
 tests rerun. Preserve actual RED/GREEN/evidence; illustrative code is not evidence.

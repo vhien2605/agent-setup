@@ -18,9 +18,9 @@ because the file exists.
 |---|---|---|---|---|
 | <actual check/TC> | <executed command, versions and data> | <actual status/exit> | <real log path> | <tested content/revision> |
 
-Include the test gate, the E2E run (user stories and branches covered) and the load run
-(endpoints, level, p95, error rate). If one does not apply, write it as a list line:
-`- E2E: N/A — <reason>` or `- Load: N/A — <reason>`.
+Include the test gate, and the E2E run (user stories covered) and load run (endpoints, level,
+p95, error rate) when the user chose them. Otherwise write a list line:
+`- E2E: NOT_RUN — <the user's answer>`, or `- Load: N/A — <reason>` when it cannot apply.
 Record time, duration where relevant, failures,
 skipped tests and tool errors. NOT_RUN is never a mandatory-gate success.
 
