@@ -57,6 +57,8 @@ def use(folder):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # only this report; the kit's scripts keep the default
+    sys.stderr.reconfigure(encoding="utf-8")
     spec = sys.argv[1]
     if Path(spec).is_file():
         spec = str(Path(spec).resolve())
