@@ -247,6 +247,7 @@ class ChoiceTests(GraphProject):
             self.assertIn("PolyForm Noncommercial 1.0.0", output)
             self.assertIn("[y/N]", output)
 
+    @unittest.skipIf(os.name == "nt", "needs a pseudo-terminal")
     def test_no_answer_leaves_it_off_and_undecided(self):
         self.assertEqual(self.answer(b"\x04")[0], 0)
         self.assertIsNone(self.setting())

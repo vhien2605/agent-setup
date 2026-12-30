@@ -260,7 +260,9 @@ class InstallationTests(unittest.TestCase):
                 self.assertNotIn("framework-design", path)
                 self.assertNotIn(".sdlc/", path)
             with tarfile.open(root / metadata["filename"]) as archive:
-                archive.extractall(root / "unpacked", filter="data")
+                # Python before 3.10.12 has no filter; the archive was packed just above.
+                archive.extractall(root / "unpacked",
+                                   **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
             project = root / "project"
             project.mkdir()
             result = subprocess.run([
