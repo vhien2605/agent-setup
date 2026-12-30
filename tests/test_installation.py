@@ -3,13 +3,16 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 import tempfile
 import tarfile
 import unittest
 
 
 ROOT = Path(__file__).parents[1]
+NPM = shutil.which("npm") or "npm"  # npm.cmd on Windows
 
 
 class InstallationTests(unittest.TestCase):
@@ -26,7 +29,7 @@ class InstallationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             packed = subprocess.run(
-                ["npm", "pack", "--json", "--pack-destination", str(root)],
+                [NPM, "pack", "--json", "--pack-destination", str(root)],
                 cwd=ROOT, capture_output=True, text=True, check=True,
             )
             tarball = root / json.loads(packed.stdout)[0]["filename"]
@@ -34,7 +37,7 @@ class InstallationTests(unittest.TestCase):
             project.mkdir()
             (project / "package.json").write_text('{"name":"fixture","version":"1.0.0"}\n')
             result = subprocess.run([
-                "npm", "install", "--save-dev", "--foreground-scripts",
+                NPM, "install", "--save-dev", "--foreground-scripts",
                 "--no-audit", "--no-fund", str(tarball),
             ], cwd=project, capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -74,14 +77,14 @@ class InstallationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             packed = subprocess.run(
-                ["npm", "pack", "--json", "--pack-destination", str(root)],
+                [NPM, "pack", "--json", "--pack-destination", str(root)],
                 cwd=ROOT, capture_output=True, text=True, check=True,
             )
             tarball = root / json.loads(packed.stdout)[0]["filename"]
             project = root / "project"
             project.mkdir()
             result = subprocess.run([
-                "npm", "exec", "--yes", "--cache", str(root / "cache"),
+                NPM, "exec", "--yes", "--cache", str(root / "cache"),
                 "--package", str(tarball), "--", "sdlc-kit",
             ], cwd=project, capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -125,7 +128,7 @@ class InstallationTests(unittest.TestCase):
             for path in (project / ".sdlc-kit").rglob("*.md"):
                 self.assertNotIn("..sdlc-kit/", path.read_text(), str(path))
             gate = subprocess.run([
-                "python3", str(project / ".sdlc-kit/scripts/validate.py"),
+                sys.executable, str(project / ".sdlc-kit/scripts/validate.py"),
                 "--project", str(project), "--framework",
             ], capture_output=True, text=True)
             self.assertEqual(gate.returncode, 0, gate.stdout + gate.stderr)
@@ -150,7 +153,7 @@ class InstallationTests(unittest.TestCase):
                                "dependencies": [], "traceability": []}],
             }))
             checked = subprocess.run([
-                "python3", str(project / ".sdlc-kit/scripts/validate.py"),
+                sys.executable, str(project / ".sdlc-kit/scripts/validate.py"),
                 "--project", str(project), "--state", "state.json",
             ], capture_output=True, text=True)
             self.assertEqual(checked.returncode, 1)
@@ -189,7 +192,7 @@ class InstallationTests(unittest.TestCase):
             project = Path(directory)
             self.assertEqual(self.install(project).returncode, 0)
             result = subprocess.run(
-                ["python3", str(project / ".sdlc-kit/scripts/context.py"), "read", "demo",
+                [sys.executable, str(project / ".sdlc-kit/scripts/context.py"), "read", "demo",
                  "--project", str(project)], text=True, capture_output=True)
             self.assertEqual(result.returncode, 2)
             self.assertEqual(json.loads(result.stderr)["code"], "MISSING")
@@ -209,7 +212,7 @@ class InstallationTests(unittest.TestCase):
             self.assertIn(f"sdlc-kit {version}", result.stdout)
             record = project / ".sdlc-kit/installation.json"
             self.assertEqual(json.loads(record.read_text())["version"], version)
-            command = ["python3", str(project / ".sdlc-kit/scripts/validate.py"), "--version"]
+            command = [sys.executable, str(project / ".sdlc-kit/scripts/validate.py"), "--version"]
             shown = subprocess.run(command, text=True, capture_output=True)
             self.assertEqual((shown.returncode, shown.stdout.strip()), (0, f"sdlc-kit {version}"))
             old = json.loads(record.read_text())
@@ -243,7 +246,7 @@ class InstallationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             packed = subprocess.run(
-                ["npm", "pack", "--json", "--pack-destination", str(root)],
+                [NPM, "pack", "--json", "--pack-destination", str(root)],
                 cwd=ROOT, capture_output=True, text=True,
             )
             self.assertEqual(packed.returncode, 0, packed.stderr)
@@ -266,7 +269,7 @@ class InstallationTests(unittest.TestCase):
             ], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             gate = subprocess.run([
-                "python3", str(project / ".sdlc-kit/scripts/validate.py"),
+                sys.executable, str(project / ".sdlc-kit/scripts/validate.py"),
                 "--project", str(project), "--framework",
             ], capture_output=True, text=True)
             self.assertEqual(gate.returncode, 0, gate.stdout + gate.stderr)

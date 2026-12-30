@@ -12,7 +12,7 @@ import secrets
 import stat
 import subprocess
 import sys
-from typing import Any, Callable
+from typing import Any, Callable, Union
 
 PHASES = {
     "onboarding", "constraints", "discovery", "business", "product", "requirements",
@@ -27,6 +27,11 @@ TRACKED_LIMIT = 128  # paths fingerprinted one by one; beyond it code files shar
 DIGEST_CHARS = 16  # per code file in that record: enough to notice drift, never evidence
 SHOWN_PATHS = 50
 UNSUPPORTED = {errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP, errno.EXDEV, errno.EINVAL}
+# Windows has no directory descriptors. There a folder is held as its path, checked level by level;
+# a folder swapped between the check and the use is not caught, which navigation notes can bear.
+HAS_DIR_FD = os.open in os.supports_dir_fd and hasattr(os, "O_DIRECTORY") and hasattr(os, "O_NOFOLLOW")
+JUNCTION = 0xA0000003  # stat.IO_REPARSE_TAG_MOUNT_POINT, a constant Python defines only on Windows
+Folder = Union[int, Path]
 
 
 class ContextError(Exception):
@@ -64,8 +69,34 @@ def _json(data: bytes, limit: int, what: str) -> Any:
         raise _invalid(f"{what} is not valid JSON") from None
 
 
-def _directory(parent: int, name: str, create: bool = False) -> int:
+def _linked(info: os.stat_result) -> bool:
+    """A symlink or a Windows junction; other reparse points, such as cloud files, are not links."""
+    return stat.S_ISLNK(info.st_mode) or getattr(info, "st_reparse_tag", 0) == JUNCTION
+
+
+def _lstat(folder: Folder, name: str) -> os.stat_result:
+    if isinstance(folder, Path):
+        return os.lstat(folder / name)
+    return os.stat(name, dir_fd=folder, follow_symlinks=False)
+
+
+def _close(folder: Folder) -> None:
+    if isinstance(folder, int):
+        os.close(folder)
+
+
+def _directory(parent: Folder, name: str, create: bool = False) -> Folder:
     try:
+        if isinstance(parent, Path):
+            if create:
+                try:
+                    os.mkdir(parent / name, 0o700)
+                except FileExistsError:
+                    pass
+            info = _lstat(parent, name)
+            if _linked(info) or not stat.S_ISDIR(info.st_mode):
+                raise _error("UNSAFE_PATH")
+            return parent / name
         if create:
             try:
                 os.mkdir(name, 0o700, dir_fd=parent)
@@ -80,19 +111,24 @@ def _directory(parent: int, name: str, create: bool = False) -> int:
         raise _error("IO_ERROR", 4) from None
 
 
-def _root(project: Path) -> int:
+def _root(project: Path) -> Folder:
     try:
         absolute = os.path.abspath(project)
-        root = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        if not HAS_DIR_FD:
+            folder: Folder = Path(Path(absolute).anchor)
+            for part in Path(absolute).parts[1:]:
+                folder = _directory(folder, part)
+            return folder
+        root: Folder = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
             for part in absolute.split("/"):
                 if part:
                     child = _directory(root, part)
-                    os.close(root)
+                    _close(root)
                     root = child
             return root
         except BaseException:
-            os.close(root)
+            _close(root)
             raise
     except FileNotFoundError:
         raise _error("MISSING") from None
@@ -102,8 +138,14 @@ def _root(project: Path) -> int:
         raise _error("IO_ERROR", 4) from None
 
 
-def _read_file(directory: int, name: str, limit: int | None = None) -> bytes:
+def _read_file(directory: Folder, name: str, limit: int | None = None) -> bytes:
     try:
+        if isinstance(directory, Path):
+            info = _lstat(directory, name)
+            if _linked(info) or not stat.S_ISREG(info.st_mode):
+                raise _error("UNSAFE_PATH")
+            with open(directory / name, "rb") as source:
+                return source.read() if limit is None else source.read(limit + 1)
         fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
         with os.fdopen(fd, "rb") as source:
             if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
@@ -127,33 +169,36 @@ def _path(value: Any) -> str:
     parts = value.split("/")
     if value.startswith("/") or any(part in ("", ".", "..") for part in parts) or "\0" in value:
         raise _error("UNSAFE_PATH")
+    # Windows also splits at a backslash, reads "C:" as a drive and drops a final dot or space.
+    if not HAS_DIR_FD and any("\\" in part or ":" in part or part[-1] in ". " for part in parts):
+        raise _error("UNSAFE_PATH")
     if parts[:2] == [".sdlc", "context"]:
         raise _error("UNSAFE_PATH")
     return value
 
 
-def _with_parent(root: int, path: str) -> tuple[int, str]:
+def _with_parent(root: Folder, path: str) -> tuple[Folder, str]:
     parts = _path(path).split("/")
-    parent = os.dup(root)
+    parent = os.dup(root) if isinstance(root, int) else root
     try:
         for part in parts[:-1]:
             child = _directory(parent, part)
-            os.close(parent)
+            _close(parent)
             parent = child
         return parent, parts[-1]
     except BaseException:
-        os.close(parent)
+        _close(parent)
         raise
 
 
-def _file(root: int, path: str, *, metadata: bool = False, limit: int | None = None,
+def _file(root: Folder, path: str, *, metadata: bool = False, limit: int | None = None,
           drift: bool = False) -> bytes | None:
     try:
         parent, name = _with_parent(root, path)
         try:
             if metadata or drift:
-                info = os.stat(name, dir_fd=parent, follow_symlinks=False)
-                if stat.S_ISLNK(info.st_mode):
+                info = _lstat(parent, name)
+                if _linked(info):
                     raise _error("UNSAFE_PATH")
                 if not stat.S_ISREG(info.st_mode):
                     if drift:
@@ -163,7 +208,7 @@ def _file(root: int, path: str, *, metadata: bool = False, limit: int | None = N
                     return b""
             return _read_file(parent, name, limit)
         finally:
-            os.close(parent)
+            _close(parent)
     except FileNotFoundError:
         if drift:
             return None
@@ -195,7 +240,7 @@ def _phase(value: Any, field: str) -> str:
     return value
 
 
-def _summary(summary: Any, root: int, *, saving: bool) -> None:
+def _summary(summary: Any, root: Folder, *, saving: bool) -> None:
     required = {"phase", "task", "completed", "in_progress", "blockers",
                 "decisions", "verification", "next_action"}
     if not isinstance(summary, dict):
@@ -273,7 +318,7 @@ def _tracked(state: Any, scope: str, summary: dict[str, Any]) -> tuple[set[str],
     return documents - {own}, code - documents - {own}
 
 
-def _digest(root: int, path: str) -> str:
+def _digest(root: Folder, path: str) -> str:
     try:
         body = _file(root, path)
     except ContextError as exc:
@@ -285,7 +330,7 @@ def _digest(root: int, path: str) -> str:
 def _head(project: Path) -> str | None:
     try:
         result = subprocess.run(["git", "-C", str(project), "rev-parse", "--verify", "HEAD"],
-                                capture_output=True, text=True, check=False)
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     except OSError:
         raise _error("IO_ERROR", 4) from None
     if result.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", result.stdout.strip()):
@@ -295,11 +340,11 @@ def _head(project: Path) -> str | None:
     if result.returncode == 128 and "Needed a single revision" in result.stderr:
         try:
             ref = subprocess.run(["git", "-C", str(project), "symbolic-ref", "-q", "HEAD"],
-                                 capture_output=True, text=True, check=False)
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
             if ref.returncode == 0 and ref.stdout.strip().startswith("refs/heads/"):
                 check = subprocess.run(["git", "-C", str(project), "show-ref", "--verify",
                                         "--quiet", ref.stdout.strip()],
-                                       capture_output=True, text=True, check=False)
+                                       capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
                 if check.returncode == 1 and not check.stderr:
                     return None
         except OSError:
@@ -307,10 +352,13 @@ def _head(project: Path) -> str | None:
     raise _error("IO_ERROR", 4)
 
 
-def publish_snapshot(directory: int, temporary: str, final: str) -> None:
+def publish_snapshot(directory: Folder, temporary: str, final: str) -> None:
     """Atomically publish an already-fsynced sibling without overwriting."""
     try:
-        os.link(temporary, final, src_dir_fd=directory, dst_dir_fd=directory, follow_symlinks=False)
+        if isinstance(directory, Path):
+            os.link(directory / temporary, directory / final)
+        else:
+            os.link(temporary, final, src_dir_fd=directory, dst_dir_fd=directory, follow_symlinks=False)
     except FileExistsError:
         raise _error("COLLISION", 4) from None
     except (NotImplementedError, TypeError):
@@ -321,7 +369,7 @@ def publish_snapshot(directory: int, temporary: str, final: str) -> None:
 
 def save_snapshot(project: Path, scope: str, summary: Any, *,
                   clock: Callable[[], datetime.datetime] | None = None,
-                  publish: Callable[[int, str, str], None] = publish_snapshot) -> dict[str, Any]:
+                  publish: Callable[[Folder, str, str], None] = publish_snapshot) -> dict[str, Any]:
     _scope(scope)
     project = Path(project)
     root = _root(project)
@@ -363,7 +411,11 @@ def save_snapshot(project: Path, scope: str, summary: Any, *,
         descriptors.append(target)
         temporary = f".{secrets.token_hex(16)}.tmp"
         try:
-            fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=target)
+            if isinstance(target, Path):
+                fd = os.open(target / temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            else:
+                fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600,
+                             dir_fd=target)
             with os.fdopen(fd, "wb") as output:
                 output.write(body)
                 output.flush()
@@ -372,15 +424,18 @@ def save_snapshot(project: Path, scope: str, summary: Any, *,
                 except OSError as exc:
                     raise _error("ATOMIC_UNSUPPORTED" if exc.errno in UNSUPPORTED else "IO_ERROR", 4) from None
             publish(target, temporary, f"{stamp}.json")
-            os.unlink(temporary, dir_fd=target)
+            if isinstance(target, Path):
+                os.unlink(target / temporary)
+            else:
+                os.unlink(temporary, dir_fd=target)
         except ContextError:
             raise
         except OSError:
             raise _error("IO_ERROR", 4) from None
         return {"status": "SAVED", "snapshot_path": f".sdlc/context/{scope}/{stamp}.json"}
     finally:
-        for fd in reversed(descriptors):
-            os.close(fd)
+        for folder in reversed(descriptors):
+            _close(folder)
 
 
 def _valid_files(files: Any) -> bool:
@@ -390,7 +445,7 @@ def _valid_files(files: Any) -> bool:
             len(files["digests"]) == files["count"] * DIGEST_CHARS)
 
 
-def _changed_files(root: int, scope: str, snapshot: dict[str, Any]) -> list[str]:
+def _changed_files(root: Folder, scope: str, snapshot: dict[str, Any]) -> list[str]:
     """Code files that drifted. The unchanged state supplies their order, so no path is stored twice."""
     data = _file(root, f".sdlc/state/{scope}.json", limit=STATE_LIMIT)
     assert data is not None
@@ -478,8 +533,8 @@ def read_snapshot(project: Path, scope: str) -> dict[str, Any]:
     except OSError:
         raise _error("IO_ERROR", 4) from None
     finally:
-        for fd in reversed(descriptors):
-            os.close(fd)
+        for folder in reversed(descriptors):
+            _close(folder)
 
 
 def main() -> int:

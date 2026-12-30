@@ -6,6 +6,7 @@ import datetime
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -103,6 +104,7 @@ class ContextCliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertEqual(json.loads(result.stderr)["code"], "INVALID_INPUT")
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "needs named pipes in the file system")
     def test_fifo_newest_is_rejected_without_blocking(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory) / ".sdlc/context/demo"
@@ -495,7 +497,7 @@ class PublicationTests(unittest.TestCase):
     def spawn(self, project, name, go, summary):
         ready = project.parent / f"{project.name}-{name}.ready"
         proc = subprocess.Popen(
-            ["python3", "-c", CHILD, str(ROOT / ".sdlc-kit/scripts/context.py"), str(project),
+            [sys.executable, "-c", CHILD, str(ROOT / ".sdlc-kit/scripts/context.py"), str(project),
              str(ready), str(go), "save", json.dumps(summary)],
             stdout=subprocess.PIPE, text=True)
         return proc, ready
@@ -567,7 +569,7 @@ class PublicationTests(unittest.TestCase):
             project = make_project(directory)
             def publish(fd, temporary, final):
                 context.publish_snapshot(fd, temporary, final)
-                os.unlink(temporary, dir_fd=fd)  # makes the caller's unlink fail
+                (project / ".sdlc/context/demo" / temporary).unlink()  # makes the caller's unlink fail
             with self.assertRaises(context.ContextError) as caught:
                 context.save_snapshot(project, "demo", SUMMARY, clock=lambda: FIXED, publish=publish)
             self.assertEqual((caught.exception.code, caught.exception.exit_code), ("IO_ERROR", 4))
@@ -616,7 +618,7 @@ class NewestOnlyTests(unittest.TestCase):
             (target / "notes.json").write_text("{")
             other = project / ".sdlc/context/other"
             other.mkdir(); (other / "20270101T000000000000Z.json").write_text("{")
-            result = subprocess.run(["python3", "-c", READER, str(ROOT / ".sdlc-kit/scripts/context.py"), str(project)],
+            result = subprocess.run([sys.executable, "-c", READER, str(ROOT / ".sdlc-kit/scripts/context.py"), str(project)],
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             lines = result.stdout.splitlines()

@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -45,7 +46,7 @@ GLOSSARY = """# Glossary
 
 
 def run(root, *args):
-    return subprocess.run(["python3", str(SCRIPT), *args, "--project", str(root)],
+    return subprocess.run([sys.executable, str(SCRIPT), *args, "--project", str(root)],
                           text=True, capture_output=True)
 
 
@@ -257,7 +258,7 @@ class HookNoticeTests(unittest.TestCase):
     HOOK = ROOT / ".sdlc-kit/scripts/context_hook.py"
 
     def start(self, root):
-        result = subprocess.run(["python3", str(self.HOOK)], text=True, capture_output=True,
+        result = subprocess.run([sys.executable, str(self.HOOK)], text=True, capture_output=True,
                                 input=json.dumps({"hook_event_name": "SessionStart", "cwd": str(root)}),
                                 env={**os.environ, "CLAUDE_PROJECT_DIR": str(root)})
         self.assertEqual(result.returncode, 0)

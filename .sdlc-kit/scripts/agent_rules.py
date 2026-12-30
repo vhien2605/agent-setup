@@ -324,9 +324,10 @@ def _inspect(root: Path, name: str, body: str) -> tuple[str, str, Path]:
 
 
 def _write(path: Path, text: str) -> None:
+    newline = "\r\n" if path.exists() and b"\r\n" in path.read_bytes() else "\n"  # keep the file's own
     handle, temp = tempfile.mkstemp(dir=path.parent, prefix=".agent-rules-")
     try:
-        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+        with os.fdopen(handle, "w", encoding="utf-8", newline=newline) as stream:
             stream.write(text)
         if path.exists():
             os.chmod(temp, path.stat().st_mode & 0o777)

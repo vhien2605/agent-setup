@@ -22,7 +22,8 @@ Chạy trên **Claude Code** và **OpenCode** với cùng một bộ quy trình.
 
 ## Cài đặt
 
-Yêu cầu: Node.js 18+, Python 3.10+ (validator cần thêm PyYAML).
+Yêu cầu: Node.js 18+, Python 3.10+ (validator cần thêm PyYAML: `python3 -m pip install PyYAML`;
+installer sẽ nhắc nếu thiếu). Chạy trên Linux, macOS và Windows.
 
 ```bash
 # Cài vào dự án, tự thiết lập khi cài (chạy tại root repo)
@@ -39,6 +40,12 @@ Hoặc từ GitHub:
 git clone https://github.com/vhien2605/agent-setup.git
 node agent-setup/.sdlc-kit/bin/sdlc-kit.mjs --project /path/to/app
 ```
+
+**Windows:** nếu máy không có lệnh `python3`, dùng `python` hoặc `py -3` ở mọi chỗ tài liệu
+viết `python3`; `npx` tự tìm và in ra tên dùng được. Không cần đặt `PYTHONUTF8`. Các lệnh
+`rm -rf`, `<` trong tài liệu chạy trong Git Bash. Nếu dùng chung repo với máy khác, thêm
+`* text=auto eol=lf` vào `.gitattributes`: approval gắn với hash của file, đổi LF thành CRLF
+làm hash lệch.
 
 Sau khi cài, mở lại project hoặc session để Claude Code / OpenCode nhận lệnh mới.
 Installer không ghi đè file có sẵn; nếu tên đã tồn tại, nó dừng trước khi ghi.
@@ -360,7 +367,7 @@ Snapshot chỉ là ghi chú điều hướng, không thay thế approval; agent 
 state. Không đưa secrets hoặc toàn bộ chat vào summary.
 
 Muốn Claude Code tự đọc khi mở session và nhắc lưu khi dừng, thêm vào
-`.claude/settings.json` của project:
+`.claude/settings.json` của project (Windows không có `python3` thì đổi thành `python`):
 
 ```json
 {

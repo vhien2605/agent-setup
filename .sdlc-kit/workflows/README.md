@@ -20,6 +20,7 @@ Load `sdlc-governance` before any producing phase. Engineering procedures live i
    existing homes; completion updates them without a separate numbered document.
 3. Read `.sdlc/state/<scope>.json` and historical approvals if present. Validate
    with `python3 .sdlc-kit/scripts/validate.py --project . --state .sdlc/state/<scope>.json`.
+   Where `python3` is missing, as often on Windows, use `python` or `py -3` instead.
    Read `../contracts/runtime-state.md` for the public state shape. A missing
    validator or malformed state is BLOCKED, never a reason to claim success.
    Recheck exact snapshots and upstream dependencies transitively. Skip only

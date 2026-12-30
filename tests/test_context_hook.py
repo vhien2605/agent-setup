@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -26,12 +27,12 @@ def project(directory):
 
 def run_hook(root, event, **extra):
     payload = {"hook_event_name": event, "cwd": str(root), **extra}
-    return subprocess.run(["python3", str(HOOK)], input=json.dumps(payload), text=True,
+    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload), text=True,
                           capture_output=True, env={**os.environ, "CLAUDE_PROJECT_DIR": str(root)})
 
 
 def save(root):
-    return subprocess.run(["python3", str(CONTEXT), "save", "demo", "--project", str(root)],
+    return subprocess.run([sys.executable, str(CONTEXT), "save", "demo", "--project", str(root)],
                           input=json.dumps(SUMMARY), text=True, capture_output=True, check=True)
 
 
@@ -96,7 +97,7 @@ class SessionStartTests(unittest.TestCase):
             self.assertEqual((result.returncode, result.stdout.strip()), (0, ""))
 
     def test_malformed_input_never_breaks_the_session(self):
-        result = subprocess.run(["python3", str(HOOK)], input="{not json", text=True, capture_output=True)
+        result = subprocess.run([sys.executable, str(HOOK)], input="{not json", text=True, capture_output=True)
         self.assertEqual((result.returncode, result.stdout.strip()), (0, ""))
 
     def test_hook_is_read_only(self):

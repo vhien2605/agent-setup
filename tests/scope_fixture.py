@@ -5,6 +5,7 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -105,7 +106,7 @@ class ScopeProject(unittest.TestCase):
         return sorted({c["code"] for c in self.validate(scope)["checks"] if c["outcome"] != "PASS"})
 
     def scope(self, *args):
-        result = subprocess.run(["python3", str(SCRIPTS / "scope.py"), *args, "--project", str(self.root)],
+        result = subprocess.run([sys.executable, str(SCRIPTS / "scope.py"), *args, "--project", str(self.root)],
                                 text=True, capture_output=True)
         output = result.stdout if result.stdout.strip() else result.stderr
         self.assertNotIn("Traceback", result.stderr)

@@ -34,6 +34,10 @@ class GraphProject(unittest.TestCase):
         self.fake = base / "gitnexus"
         self.fake.write_text(FAKE.format(python=sys.executable))
         self.fake.chmod(0o755)
+        if os.name == "nt":  # npm installs a batch launcher there
+            launcher = base / "gitnexus.cmd"
+            launcher.write_text(f'@"{sys.executable}" "{self.fake}" %*\n')
+            self.fake = launcher
         self.choose("enabled")
 
     def choose(self, value):
@@ -44,7 +48,7 @@ class GraphProject(unittest.TestCase):
     def run_graph(self, *args, binary=None, fail=0, extra=None):
         env = {**os.environ, **(extra or {}), "SDLC_GITNEXUS": str(binary or self.fake),
                "FAKE_LOG": str(self.log), "FAKE_EXIT": str(fail)}
-        return subprocess.run(["python3", str(SCRIPT), *args, "--project", str(self.project)],
+        return subprocess.run([sys.executable, str(SCRIPT), *args, "--project", str(self.project)],
                               text=True, capture_output=True, env=env)
 
     def calls(self):
@@ -158,9 +162,10 @@ class ChoiceTests(GraphProject):
     def run_without_gitnexus(self, *args, env):
         merged = {**os.environ, **env}
         merged.pop("SDLC_GITNEXUS", None)
-        return subprocess.run(["python3", str(SCRIPT), *args, "--project", str(self.project)],
+        return subprocess.run([sys.executable, str(SCRIPT), *args, "--project", str(self.project)],
                               text=True, capture_output=True, env=merged, stdin=subprocess.DEVNULL)
 
+    @unittest.skipIf(os.name == "nt", "the fake npm is a shell script")
     def test_enable_installs_for_this_user_only_when_missing(self):
         env = self.fake_npm(f'mkdir -p "$HOME/.local/bin" && cp {self.fake} "$HOME/.local/bin/gitnexus"')
         env["PATH"] = f"{env['PATH'].split(':')[0]}:/usr/bin:/bin"
@@ -173,6 +178,7 @@ class ChoiceTests(GraphProject):
         self.assertEqual(again.returncode, 0)
         self.assertEqual(len((self.project.parent / "npm.log").read_text().splitlines()), 1)
 
+    @unittest.skipIf(os.name == "nt", "the fake npm is a shell script")
     def test_failed_install_does_not_enable(self):
         env = self.fake_npm("exit 1")
         env["PATH"] = f"{env['PATH'].split(':')[0]}:/usr/bin:/bin"
@@ -217,7 +223,7 @@ class ChoiceTests(GraphProject):
         parent, child = pty.openpty()
         env = {**os.environ, "SDLC_GITNEXUS": str(self.fake), "FAKE_LOG": str(self.log)}
         env.pop("CI", None)
-        process = subprocess.Popen(["python3", str(SCRIPT), "choose", "--project", str(self.project)],
+        process = subprocess.Popen([sys.executable, str(SCRIPT), "choose", "--project", str(self.project)],
                                    stdin=child, stdout=child, stderr=child, env=env)
         os.close(child)
         os.write(parent, text)
@@ -233,6 +239,7 @@ class ChoiceTests(GraphProject):
         os.close(parent)
         return process.wait(timeout=20), output.decode()
 
+    @unittest.skipIf(os.name == "nt", "needs a pseudo-terminal")
     def test_the_prompt_records_yes_no_and_the_default(self):
         for typed, expected in ((b"y\n", "enabled"), (b"n\n", "disabled"), (b"\n", "disabled")):
             code, output = self.answer(typed)
@@ -302,7 +309,7 @@ class CodeGraphTests(GraphProject):
         help_text = subprocess.run(["node", str(ROOT / ".sdlc-kit/bin/sdlc-kit.mjs"), "--help"],
                                    text=True, capture_output=True).stdout
         self.assertIn("code-graph", help_text)
-        subprocess.run(["python3", str(ROOT / ".sdlc-kit/scripts/agent_rules.py"), "sync",
+        subprocess.run([sys.executable, str(ROOT / ".sdlc-kit/scripts/agent_rules.py"), "sync",
                         "--project", str(self.project)], check=True, capture_output=True)
         self.assertIn("code_graph.py impact", (self.project / "AGENTS.md").read_text())
 
@@ -358,7 +365,7 @@ class MandatoryGraphTests(GraphProject):
     def test_stop_hook_blocks_until_changed_code_is_indexed(self):
         def stop(active=False):
             result = subprocess.run(
-                ["python3", str(ROOT / ".sdlc-kit/scripts/context_hook.py")], text=True,
+                [sys.executable, str(ROOT / ".sdlc-kit/scripts/context_hook.py")], text=True,
                 capture_output=True, input=json.dumps({"hook_event_name": "Stop",
                 "cwd": str(self.project), "stop_hook_active": active}),
                 env={**os.environ, "CLAUDE_PROJECT_DIR": str(self.project)})
@@ -373,7 +380,7 @@ class MandatoryGraphTests(GraphProject):
         self.assertEqual(stop(active=True), "")
 
     def test_rules_are_stated_as_mandatory(self):
-        subprocess.run(["python3", str(ROOT / ".sdlc-kit/scripts/agent_rules.py"), "sync",
+        subprocess.run([sys.executable, str(ROOT / ".sdlc-kit/scripts/agent_rules.py"), "sync",
                         "--project", str(self.project)], check=True, capture_output=True)
         self.assertIn("you MUST", (self.project / "AGENTS.md").read_text())
         for name in ("implementation", "refactoring"):

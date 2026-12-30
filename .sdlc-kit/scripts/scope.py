@@ -11,10 +11,12 @@ from __future__ import annotations
 import argparse
 import datetime
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 from typing import Any
 
 Json = dict[str, Any]
@@ -95,7 +97,7 @@ def kit_root(root: Path) -> Path:
 def git_head(root: Path) -> str | None:
     try:
         result = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", "HEAD"],
-                                capture_output=True, text=True, check=False)
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     except OSError:
         return None
     return result.stdout.strip() if result.returncode == 0 else None
@@ -302,6 +304,8 @@ def main(argv: list[str] | None = None) -> int:
                                  answer, args.source)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         code, result = 4, {"status": "ERROR", "message": str(error)}
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")  # a Windows pipe defaults to a legacy code page
     print(json.dumps(result, indent=1, ensure_ascii=False))
     return code
 

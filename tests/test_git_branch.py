@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -28,7 +29,7 @@ class TaskBranchTests(unittest.TestCase):
         self.git("init", "-q", "-b", "main")
 
     def run_script(self, *args):
-        return subprocess.run(["python3", str(SCRIPT), *args, "--project", str(self.project)],
+        return subprocess.run([sys.executable, str(SCRIPT), *args, "--project", str(self.project)],
                               text=True, capture_output=True)
 
     def codes(self, phase="implementation", workflow="sdlc-build", path="app.py"):
@@ -124,7 +125,7 @@ class TaskBranchTests(unittest.TestCase):
         self.assertIn(".sdlc-kit/scripts/git_branch.py",
                       json.loads((ROOT / "package.json").read_text())["files"])
         self.init()
-        subprocess.run(["python3", str(ROOT / ".sdlc-kit/scripts/agent_rules.py"), "sync",
+        subprocess.run([sys.executable, str(ROOT / ".sdlc-kit/scripts/agent_rules.py"), "sync",
                         "--project", str(self.project)], check=True, capture_output=True)
         self.assertIn("git_branch.py start", (self.project / "AGENTS.md").read_text())
 
@@ -156,7 +157,7 @@ class RemoteFlowTests(unittest.TestCase):
         self.git("commit", "-q", "-m", name)
 
     def run_script(self, *args):
-        return subprocess.run(["python3", str(SCRIPT), *args, "--project", str(self.project)],
+        return subprocess.run([sys.executable, str(SCRIPT), *args, "--project", str(self.project)],
                               text=True, capture_output=True)
 
     def codes(self):
@@ -219,7 +220,7 @@ class RemoteFlowTests(unittest.TestCase):
         self.assertEqual(self.git("status", "--porcelain"), "")
 
     def test_rules_describe_the_whole_flow(self):
-        subprocess.run(["python3", str(ROOT / ".sdlc-kit/scripts/agent_rules.py"), "sync",
+        subprocess.run([sys.executable, str(ROOT / ".sdlc-kit/scripts/agent_rules.py"), "sync",
                         "--project", str(self.project)], check=True, capture_output=True)
         text = (self.project / "AGENTS.md").read_text()
         for expected in ("git_branch.py push", "git_branch.py merge --user-approved"):

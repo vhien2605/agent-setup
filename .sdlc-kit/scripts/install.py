@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
+import io
 import json
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 
 import code_graph
@@ -16,6 +19,22 @@ SOURCE = Path(__file__).resolve().parents[2]
 
 def source_version() -> str:
     return str(json.loads((SOURCE / "package.json").read_text(encoding="utf-8"))["version"])
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def write(path: Path, text: str) -> None:
+    """The same bytes on every system; Windows would otherwise use its code page and CRLF."""
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def yaml_missing() -> bool:
+    try:
+        return importlib.util.find_spec("yaml") is None
+    except ValueError:
+        return True
 
 
 def install(project: Path) -> None:
@@ -45,20 +64,21 @@ def install(project: Path) -> None:
         # Only the notice link changes when installed alongside the copied notice.
         for path in kit.rglob("*"):
             if path.suffix in {".md", ".json", ".py"} and path.is_file():
-                path.write_text(path.read_text().replace(
+                write(path, read(path).replace(
                     "../../THIRD_PARTY_NOTICES.md", "../THIRD_PARTY_NOTICES.md"))
         shutil.copy2(SOURCE / "THIRD_PARTY_NOTICES.md", kit / "THIRD_PARTY_NOTICES.md")
         shutil.copy2(SOURCE / "LICENSE", kit / "LICENSE")
         for source in skills:
             name = source.parent.name
-            text = source.read_text()
+            text = read(source)
             procedure = kit / "skills" / name / "SKILL.md"
             procedure.parent.mkdir(parents=True)
-            procedure.write_text(text)
+            write(procedure, text)
             metadata = text.split("---", 2)[1]
             adapter = stage / ".claude/skills" / name / "SKILL.md"
             adapter.parent.mkdir(parents=True)
-            adapter.write_text(
+            write(
+                adapter,
                 f"---{metadata}---\n"
                 f"Read and follow [the project-local procedure]"
                 f"(../../../.sdlc-kit/skills/{name}/SKILL.md).\n"
@@ -70,9 +90,9 @@ def install(project: Path) -> None:
         for source in commands:
             adapter = stage / ".opencode/commands" / source.name
             adapter.parent.mkdir(parents=True, exist_ok=True)
-            adapter.write_text(source.read_text())
+            write(adapter, read(source))
         provenance_path = kit / "references/provenance.json"
-        provenance = json.loads(provenance_path.read_text())
+        provenance = json.loads(read(provenance_path))
         for asset in provenance["assets"]:
             path = stage / asset["local_path"]
             asset["local_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -83,8 +103,8 @@ def install(project: Path) -> None:
             "Project-local paths and links transformed by installer; local hashes "
             "recomputed for installed bytes. Original upstream revisions/hashes retained."
         )
-        provenance_path.write_text(json.dumps(provenance, indent=2) + "\n")
-        (kit / "installation.json").write_text(json.dumps({
+        write(provenance_path, json.dumps(provenance, indent=2) + "\n")
+        write(kit / "installation.json", json.dumps({
             "schema_version": 1, "layout": "project-local",
             "source": "agent-setup", "version": source_version(), "skills": 59, "commands": 37,
             "note": "Existing installations are not overwritten. No global configuration changed.",
@@ -105,11 +125,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, required=True)
     args = parser.parse_args()
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")  # a Windows pipe defaults to a legacy code page
     try:
         install(args.project)
     except (OSError, ValueError, KeyError) as error:
         parser.exit(1, f"Install failed: {error}\n")
     print(f"Installed sdlc-kit {source_version()} in {args.project.resolve()}")
+    if yaml_missing():
+        print(f'The validator needs PyYAML. Install it with: "{sys.executable}" -m pip install PyYAML')
     # The kit is installed whatever happens here; GitNexus stays off without an answer.
     if code_graph.interactive():
         try:

@@ -8,9 +8,13 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import sys
 from typing import Any, Callable
 
-import yaml
+try:
+    import yaml
+except ImportError:
+    raise ImportError(f'PyYAML is missing; run: "{sys.executable}" -m pip install PyYAML') from None
 
 Json = dict[str, Any]
 STATUSES = {"DRAFT", "IN_REVIEW", "ACCEPTED", "REJECTED", "BLOCKED", "SUPERSEDED"}
@@ -220,7 +224,7 @@ def content_rules(contract: Json, phase: str | None) -> Json:
 
 
 def load_contracts(root: Path) -> Json:
-    contracts: Json = json.loads((root / ".sdlc-kit/contracts/artifacts.json").read_text())[
+    contracts: Json = json.loads((root / ".sdlc-kit/contracts/artifacts.json").read_text(encoding="utf-8"))[
         "contracts"]
     profiles: Json = {}
     policy_hash = ""
@@ -229,7 +233,7 @@ def load_contracts(root: Path) -> Json:
         selected = contract.get("content_profile")
         if selected:
             if not profiles:
-                document = json.loads((root / ".sdlc-kit/contracts/content-rules.json").read_text())
+                document = json.loads((root / ".sdlc-kit/contracts/content-rules.json").read_text(encoding="utf-8"))
                 if document.get("schema_version") != 1 or not isinstance(document.get("profiles"), dict):
                     raise ValueError("Invalid content-profile schema")
                 profiles = document["profiles"]
@@ -425,7 +429,7 @@ def last_exits(state: Json) -> Json:
 def test_notes(root: Path, artifact: Json, word: str) -> dict[str, str]:
     """What a review says per test type: `- Load: NOT_RUN — <answer>` or `- Load: N/A — <reason>`."""
     path = contained(root, artifact["path"])
-    section = document_sections(path.read_text()).get("test execution", "") if path.is_file() else ""
+    section = document_sections(path.read_text(encoding="utf-8")).get("test execution", "") if path.is_file() else ""
     notes = {}
     for kind, label in TEST_TYPES.items():
         found = re.search(rf"^[ \t]*[-*][ \t]+{label}:[ \t]*`?{word}`?[ \t]*(?:—|–|-|:)[ \t]*(.+)$",
@@ -616,7 +620,7 @@ def validate_artifact(root: Path, artifact: Json, contracts: Json,
     contract = contracts.get(str(artifact.get("contract", "")))
     if not isinstance(contract, dict):
         raise ValueError(f"Unknown artifact contract: {artifact.get('contract')}")
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     format_name = contract.get("format", "markdown")
     if format_name != "markdown":
         if format_name == "json":
@@ -673,7 +677,7 @@ def amendments(root: Path) -> list[Json]:
     records = []
     folder = contained(root, ".sdlc/amendments")
     for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
-        record = json.loads(contained(root, f".sdlc/amendments/{path.name}").read_text())
+        record = json.loads(contained(root, f".sdlc/amendments/{path.name}").read_text(encoding="utf-8"))
         if (not isinstance(record, dict) or record.get("schema_version") != 1
                 or record.get("decision") != "Accept"
                 or any(not isinstance(record.get(key), str) or not record[key].strip()
@@ -851,7 +855,7 @@ def validate_review_and_evidence(root: Path, state: Json, hashes: Json,
                   f"{artifact['id']}: content contract was not reviewed at its current hash",
                   "BLOCKED")
         path = contained(root, artifact["path"])
-        sections = document_sections(path.read_text()) if path.is_file() else {}
+        sections = document_sections(path.read_text(encoding="utf-8")) if path.is_file() else {}
         for criterion in criteria:
             entry = reviews.get(artifact["id"], {}).get(criterion)
             if not isinstance(entry, dict):
@@ -1075,7 +1079,7 @@ def load_closure(root: Path, scope: str) -> Json | None:
     path = contained(root, f".sdlc/closed/{scope}.json")
     if not path.exists():
         return None
-    record = json.loads(path.read_text())
+    record = json.loads(path.read_text(encoding="utf-8"))
     if (not isinstance(record, dict) or record.get("schema_version") != 1
             or record.get("scope") != scope or not isinstance(record.get("documents"), dict)
             or not record["documents"] or not isinstance(record.get("gaps"), list)
@@ -1167,8 +1171,8 @@ def validate_project(root: Path, state: Any, framework_root: Path | None = None)
 def validate_framework(root: Path) -> Json:
     checks: list[Json] = []
     try:
-        commands = json.loads((root / ".sdlc-kit/workflows/catalog.json").read_text())["commands"]
-        phases = json.loads((root / ".sdlc-kit/contracts/phases.json").read_text())["phases"]
+        commands = json.loads((root / ".sdlc-kit/workflows/catalog.json").read_text(encoding="utf-8"))["commands"]
+        phases = json.loads((root / ".sdlc-kit/contracts/phases.json").read_text(encoding="utf-8"))["phases"]
         phase_ids = [phase["id"] for phase in phases]
         command_ids = [command["id"] for command in commands]
         if set(phase_ids) != PHASES or len(phase_ids) != len(PHASES):
@@ -1190,7 +1194,7 @@ def validate_framework(root: Path) -> Json:
             resources.extend(f".claude/skills/{name}/SKILL.md"
                              for name in phase["skills"] + phase.get("conditional_skills", []))
         contracts = load_contracts(root)
-        outputs = json.loads((root / ".sdlc-kit/contracts/output-map.json").read_text())
+        outputs = json.loads((root / ".sdlc-kit/contracts/output-map.json").read_text(encoding="utf-8"))
         for kind, count in (("feature", 9), ("hotfix", 3)):
             documents = outputs[kind]["markdown_files"]
             if len(documents) != count or len({doc["path"] for doc in documents}) != count:
@@ -1205,7 +1209,7 @@ def validate_framework(root: Path) -> Json:
                     raise ValueError(f"Missing content profile: {doc['path']}")
                 template = contained(root, doc["template"])
                 if template.is_file():
-                    headings = document_sections(template.read_text())
+                    headings = document_sections(template.read_text(encoding="utf-8"))
                     required = list(contract["required_sections"])
                     for rules in contract["content_rules"].get("by_phase", {}).values():
                         required.extend(rules.get("sections", []))
@@ -1223,7 +1227,7 @@ def validate_framework(root: Path) -> Json:
         check(checks, "structural", "missing-skills", "No SDLC skills discovered", "FAIL")
     for path in skills:
         try:
-            metadata, body = frontmatter(path.read_text())
+            metadata, body = frontmatter(path.read_text(encoding="utf-8"))
             name = metadata.get("name", "")
             if not isinstance(name, str) or not re.fullmatch(
                     r"[a-z0-9]+(?:-[a-z0-9]+)*", name) or len(name) > 64 or name != path.parent.name:
@@ -1245,7 +1249,7 @@ def validate_framework(root: Path) -> Json:
     provenance_path = root / ".sdlc-kit/references/provenance.json"
     if provenance_path.is_file():
         try:
-            provenance = json.loads(provenance_path.read_text())
+            provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
             for asset in provenance["assets"]:
                 path = contained(root, asset["local_path"])
                 if not path.is_file() or digest(path) != asset["local_sha256"]:
@@ -1279,7 +1283,7 @@ def main() -> int:
         else:
             if args.state is None:
                 parser.error("--state or --framework is required")
-            state = json.loads(contained(args.project, args.state).read_text())
+            state = json.loads(contained(args.project, args.state).read_text(encoding="utf-8"))
             result = validate_project(args.project, state, args.framework_root)
     except (OSError, ValueError, TypeError) as error:
         result = report([dict(category="structural", code="invalid-input",

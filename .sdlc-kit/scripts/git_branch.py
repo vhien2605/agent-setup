@@ -26,7 +26,7 @@ BY_WORKFLOW = {
 
 
 def _git(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", "-C", str(project), *args], text=True,
+    return subprocess.run(["git", "-C", str(project), *args], text=True, encoding="utf-8", errors="replace",
                           capture_output=True, timeout=60, check=False)
 
 

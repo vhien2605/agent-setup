@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -46,6 +47,7 @@ SKIP = {"node_modules", "target", "build", "dist", "out", "venv", "__pycache__",
 FILE_LIMIT = 1048576
 MAX_FILES = 20000
 MAX_LOOKUPS = 50
+BATCH_SPECIAL = set('"%&|<>^\r\n')  # cmd.exe interprets these even in an argument
 
 
 def tracked(relative: str) -> bool:
@@ -188,7 +190,9 @@ def binary() -> str | None:
     configured = os.environ.get("SDLC_GITNEXUS")
     if configured:
         return shutil.which(configured)
-    return shutil.which("gitnexus") or shutil.which(str(Path.home() / ".local/bin/gitnexus"))
+    local = Path.home() / ".local"  # on Windows npm puts its launchers directly in the prefix
+    return (shutil.which("gitnexus") or shutil.which(str(local / "bin/gitnexus"))
+            or shutil.which(str(local / "gitnexus.cmd")))
 
 
 def status(project: Path) -> dict[str, Any]:
@@ -296,10 +300,16 @@ def main(argv: list[str] | None = None) -> int:
         if tool is None:
             print(json.dumps({"status": "UNAVAILABLE", "hint": HINT}))
             return 0
+        if tool.lower().endswith((".cmd", ".bat")) and BATCH_SPECIAL & set("".join(arguments)):
+            raise ValueError("On Windows the search text and project path cannot contain "
+                             "\" % & | < > ^ or a line break")
         searching = args.action == "query"
         result = subprocess.run([tool, *arguments], cwd=project, timeout=TIMEOUT, check=False,
-                                stdout=subprocess.PIPE if searching else None, text=True)
+                                stdout=subprocess.PIPE if searching else None,
+                                text=True, encoding="utf-8", errors="replace")
         if searching:
+            if isinstance(sys.stdout, io.TextIOWrapper):
+                sys.stdout.reconfigure(encoding="utf-8")
             sys.stdout.write(result.stdout)
         if result.returncode != 0:
             raise ValueError(f"gitnexus exited with {result.returncode}")

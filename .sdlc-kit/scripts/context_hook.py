@@ -61,6 +61,8 @@ def _describe(module: Any, project: Path, scope: str) -> tuple[str, dict[str, An
         result = module.read_snapshot(project, scope)
     except module.ContextError as error:
         return error.code, {"code": error.code}
+    except Exception as error:  # say so: a silent hook looks like a project without snapshots
+        return "ERROR", {"code": type(error).__name__}
     return result["status"], result
 
 
@@ -112,7 +114,7 @@ def graph_decision(project: Path) -> dict[str, str] | None:
 
 def main() -> int:
     try:
-        event = json.loads(sys.stdin.read(65537))
+        event = json.loads(sys.stdin.buffer.read(65537))
         name = event.get("hook_event_name")
         project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or event.get("cwd") or ".")
         scope = _scope(project)
