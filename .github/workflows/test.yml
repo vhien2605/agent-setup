@@ -38,3 +38,32 @@ jobs:
               body = "".join(p[:1800] for p in parts[start:start + max(1, -(-len(parts) // 9))])
               print("::error::" + body.replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
           EOF
+
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # A plain Windows machine has no python3 of its own; PyYAML is left out on purpose.
+      - if: runner.os == 'Windows'
+        run: rm -f "$(dirname "$(command -v python)")"/python3*.exe
+      - run: |
+          npm pack --silent
+          python tests/smoke_install.py hienvm6-sdlc-kit-*.tgz 2>&1 | tee smoke.log
+      - if: always()
+        run: |
+          python -X utf8 - <<'EOF'
+          text = open("smoke.log", encoding="utf-8", errors="replace").read()[-6000:]
+          kind = "notice" if "OK: npm install" in text else "error"
+          print(f"::{kind}::" + text.replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
+          EOF
